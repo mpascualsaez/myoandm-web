@@ -56,7 +56,8 @@ aside nav button:hover{background:#16306e}aside nav button[aria-current=page]{ba
 aside nav button:focus-visible{outline:2px solid #5fd0c9}
 aside .num{font-family:"JetBrains Mono";font-size:12px;color:#9fb0d0}aside nav button[aria-current=page] .num{color:#d9efee}
 .st{font-size:11.5px;border-radius:10px;padding:1px 7px;white-space:nowrap}.st.p{background:#24386e;color:#9fb3a9}.st.e{background:#5a4a10;color:#f2d777}.st.c{background:#0f4c4a;color:#9ee6e0}.st.l{background:#3a2a24;color:#e3b3a5}
-aside .who{margin-top:auto;border-top:1px solid #24386e;padding:12px 8px 0;font-size:14px}aside .who b{color:#fff}aside .who button{all:unset;color:#5fd0c9;cursor:pointer;font-size:13.5px;margin-top:6px}
+aside .who{margin-top:auto;border-top:1px solid #24386e;padding:12px 8px 0;font-size:14px}aside .who b{color:#fff}aside .who .salir-web{display:block;color:#9fb0d0;font-size:13px;margin-top:6px;text-decoration:none}aside .who .salir-web:hover{color:#fff}.chip.web{color:var(--g);text-decoration:none;font-weight:600}.g2l{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.g2l{grid-template-columns:1fr}}
+aside .who button{all:unset;color:#5fd0c9;cursor:pointer;font-size:13.5px;margin-top:6px}
 .sync{font-size:12.5px;color:#9fb0d0}
 header.ah{background:var(--card);border-bottom:1px solid var(--line);padding:12px clamp(16px,3vw,32px);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;position:sticky;top:0;z-index:5}
 .ah .asset{display:flex;flex-direction:column}.ah .asset b{font-size:17px}.ah .asset span{font-size:13.5px;color:var(--mut)}
@@ -247,14 +248,19 @@ const setp=(o,p,v)=>{const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{if
 const filled=v=>v!=null&&String(v).trim()!=='';
 
 /* ================= estado ================= */
-function nuevoEquipo(n){return{n,nombre:'Equipo '+n,miembros:[],activoId:'',activo:{nombre:'',ubic:'',fab:'',mod:'',problema:'',datos:''},
+function nuevoEquipo(n,nombre){return{n,nombre:nombre||'Equipo '+n,email:'',miembros:[],activoId:'',activo:{nombre:'',ubic:'',fab:'',mod:'',problema:'',datos:''},
  ficha:{input:{nombre:'',fab:'',mod:''},component:{nombre:'',serie:'',instalacion:'',etiqueta:''},type:{nombre:'',fab:'',mod:'',vida:'',categoria:''},system:{nombre:'',categoria:''},space:{nombre:'',planta:''},
   atributos:[],jobs:[],repuestos:[],garantia:{garante:'',duracion:'',inicio:''},jer:{edificio:'Campus ETSAM · edificio principal',sistema:'',subsistema:'',equipo:'',componente:''},tarifa:String(TARIFA_DEF),src:{}},
  tickets:{},rend:{diag:'',pred:'',reco:'',decision:'',motivo:''},audit:{},auditNotas:{},
  negocio:{paradas:'',inef:'',riesgo:'',reposicion:'',vidaUtil:'',sol:{},ahorro:{},base:{},justif:{},conocimiento:'',planB:''},
  gob:{},cambio:{},hipotesis:{},pres:{distinto:'',preguntas:[],rubricas:{}},updatedAt:0}}
-const S={user:null,sec:'ficha',jerSel:'edif',pista:null,teams:{1:nuevoEquipo(1),2:nuevoEquipo(2),3:nuevoEquipo(3),4:nuevoEquipo(4)},control:{bloq:{}},mode:'local',db:null,sample:null,dl:null,tab:'desc',viewTeam:1,timer:{phase:'pres',left:600,run:false}};
-const T=()=>S.teams[S.user?.team]||S.teams[S.viewTeam];
+const S={user:null,sec:'ficha',jerSel:'edif',pista:null,teams:{},control:{bloq:{}},mode:'local',db:null,sample:null,dl:null,tab:'desc',viewTeam:'',timer:{phase:'pres',left:600,run:false}};
+const IDS=()=>Object.keys(S.teams);
+const ck=n=>/^\d+$/.test(String(n))?'e'+n:String(n); // clave del documento en el servidor
+const dk=k=>/^e\d+$/.test(k)?k.slice(1):k;
+function idTecnico(email){let a=0x811c9dc5,b=0x01000193;for(const c of email.toLowerCase()){a=Math.imul(a^c.charCodeAt(0),16777619)>>>0;b=Math.imul(b^c.charCodeAt(0),2246822519)>>>0}return 't'+(a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0')).slice(0,12)}
+const VACIO=nuevoEquipo('-','Sin técnicos todavía');
+const T=()=>S.teams[S.user?.team]||S.teams[S.viewTeam]||S.teams[IDS()[0]]||VACIO;
 const isResp=()=>S.user?.role==='resp';
 S.ses=null;S.ver={};S.base={};
 try{S.ses=JSON.parse(localStorage.getItem('opera.sesion')||'null')}catch(e){}
@@ -277,20 +283,20 @@ function touch(n){const t=S.teams[n];t.updatedAt=Date.now();dirty.add(n);clearTi
 function local(){try{localStorage.setItem('opera.teams',JSON.stringify(S.teams));localStorage.setItem('opera.control',JSON.stringify(S.control))}catch(e){}}
 async function subir(clave,leer,poner){for(let i=0;i<4;i++){const data=leer();const{r,j}=await api('/doc',{method:'POST',body:JSON.stringify({clave,version:S.ver[clave]||0,data})});
   if(r.ok){S.ver[clave]=j.version;S.base[clave]=clon(data);return true}
-  if(r.status===409){const suyo=j.data||{};const m=fusion(S.base[clave]??(clave==='control'?{bloq:{}}:nuevoEquipo(+clave.slice(1))),leer(),suyo);S.ver[clave]=j.version;S.base[clave]=clon(suyo);poner(m);continue}
+  if(r.status===409){const suyo=j.data||{};const m=fusion(S.base[clave]??(clave==='control'?{bloq:{}}:nuevoEquipo(dk(clave))),leer(),suyo);S.ver[clave]=j.version;S.base[clave]=clon(suyo);poner(m);continue}
   throw new Error(j?.error?.message||('Error '+r.status))}throw new Error('Demasiados cambios a la vez; se reintentará.')}
 async function flush(){local();if(S.mode!=='db'||guardando)return;guardando=true;
- try{for(const n of [...dirty]){dirty.delete(n);try{await subir('e'+n,()=>S.teams[n],v=>{S.teams[n]=Object.assign(nuevoEquipo(n),v)})}catch(e){dirty.add(n);setSync('Sin conexión: se guarda en este navegador y se enviará al reconectar');clearTimeout(saveT);saveT=setTimeout(flush,8000);return}}
+ try{for(const n of [...dirty]){dirty.delete(n);try{await subir(ck(n),()=>S.teams[n],v=>{S.teams[n]=Object.assign(nuevoEquipo(n),v)})}catch(e){dirty.add(n);setSync('Sin conexión: se guarda en este navegador y se enviará al reconectar');clearTimeout(saveT);saveT=setTimeout(flush,8000);return}}
   setSync('Guardado · compartido');local();softRender()}finally{guardando=false}}
 async function saveControl(){local();if(S.mode!=='db')return;if(!isResp()){toast('Solo la responsable puede cambiar los bloqueos.');return}
  try{await subir('control',()=>S.control,v=>{S.control=Object.assign({bloq:{}},v)});setSync('Guardado · compartido')}catch(e){toast('No se pudo guardar el bloqueo: '+e.message)}}
 function setSync(t){const e=$('#sync');if(e)e.textContent=t}
 async function leerEstado(){if(!S.ses?.curso||!S.user)return;try{const{r,j}=await api('/estado');if(!r.ok)throw new Error(j?.error?.message||r.status);
-  if(S.mode!=='db'){S.mode='db';const sinSubir=[1,2,3,4].filter(n=>S.teams[n].updatedAt&&!(j.docs['e'+n]));sinSubir.forEach(n=>dirty.add(n))}
+  if(S.mode!=='db'){S.mode='db';const sinSubir=IDS().filter(n=>S.teams[n].updatedAt&&!(j.docs[ck(n)]));sinSubir.forEach(n=>dirty.add(n))}
   let cambio=false;
-  for(const n of [1,2,3,4]){const d=j.docs['e'+n];if(!d||d.version<=(S.ver['e'+n]||0))continue;
-   S.ver['e'+n]=d.version;if(dirty.has(n)){continue} // lo fusionará la próxima subida
-   S.base['e'+n]=clon(d.data);S.teams[n]=Object.assign(nuevoEquipo(n),d.data);cambio=true}
+  for(const[k,d]of Object.entries(j.docs)){if(k==='control')continue;const n=dk(k);if(!d||d.version<=(S.ver[k]||0))continue;
+   S.ver[k]=d.version;if(dirty.has(n)){continue} // lo fusionará la próxima subida
+   S.base[k]=clon(d.data);S.teams[n]=Object.assign(nuevoEquipo(n),d.data);cambio=true}
   const c=j.docs.control;if(c&&c.version>(S.ver.control||0)){S.ver.control=c.version;S.base.control=clon(c.data);S.control=Object.assign({bloq:{}},c.data);cambio=true}
   if(dirty.size)flush();else setSync('Conectado · compartido');if(cambio){local();softRender()}}
  catch(e){if(S.mode==='db'){S.mode='local';render()}setSync('Sin conexión con el servidor: se guarda en este navegador')}}
@@ -332,15 +338,15 @@ let after=()=>{};
 function render(){const r=$('#root');if(!S.user){r.innerHTML=vLogin();after=()=>{};return}
  if(S.user.role!=='resp'&&!T().activo.nombre&&S.sec!=='jer')S.sec='jer';
  r.innerHTML=vShell();after();}
+const RESP_URL=new URLSearchParams(location.search).has('responsable');
 function vLogin(){return `<div class="login"><div class="brand"><img class="brand-logo" src="assets/opera-logo-claro.png" alt="OPERA by myO&amp;M" width="240" height="73">
  <div><h1>Operación inteligente de activos</h1><p>Ficha COBie de cada activo, incidencias, KPIs, caso de negocio y gobernanza del dato, en equipo y en tiempo real.</p></div>
  <div class="meta"><a href="https://myoandm.es">myoandm.es</a> · <a href="https://myoandm.es/aviso-legal/">Aviso legal</a> · <a href="https://myoandm.es/privacidad/">Privacidad</a> · <a href="https://myoandm.es/cookies/">Cookies</a></div></div>
- <form id="fLogin" novalidate><h2>Iniciar sesión</h2><p class="mut">Escribe el código de acceso, elige tu equipo y escribe tu nombre.</p>
+ <form id="fLogin" novalidate><h2>Iniciar sesión</h2><p class="mut">Escribe el código de acceso y tus datos de técnico.</p>
  <div><label class="f" for="lCurso">Código de acceso</label><input id="lCurso" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(S.ses?.curso||'')}" style="text-transform:uppercase;letter-spacing:1px"></div>
- <div class="teams" role="radiogroup" aria-label="Equipo">${[1,2,3,4].map(n=>`<label><input type="radio" name="team" value="${n}"><span><b>Equipo ${n}</b><br><span class="small mut">${esc(S.teams[n].nombre!=='Equipo '+n?S.teams[n].nombre:'')}</span></span></label>`).join('')}
- <label style="grid-column:1/-1"><input type="radio" name="team" value="resp"><span><b>Responsable del módulo</b><br><span class="small mut">Acceso con clave</span></span></label></div>
- <div><label class="f" for="lName">Nombre</label><input id="lName" autocomplete="name" placeholder="Nombre y apellido"></div>
- <div id="lKeyW" hidden><label class="f" for="lKey">Clave de la responsable</label><input id="lKey" type="password" autocomplete="off"></div>
+ ${RESP_URL?'':`<div class="g2l"><div><label class="f" for="lName">Nombre</label><input id="lName" autocomplete="given-name"></div><div><label class="f" for="lApe">Apellidos</label><input id="lApe" autocomplete="family-name"></div></div>
+ <div><label class="f" for="lMail">Email</label><input id="lMail" type="email" autocomplete="email" inputmode="email"></div>`}
+ ${RESP_URL?'<div><label class="f" for="lName">Nombre</label><input id="lName" autocomplete="name"></div><div><label class="f" for="lKey">Clave de la responsable</label><input id="lKey" type="password" autocomplete="off"></div>':''}
  <p class="err" id="lErr" role="alert"></p><button class="pri" type="submit">Entrar</button></form></div>`}
 function vElegir(){const t=T();return `<div style="max-width:1000px;margin:0 auto;padding:40px 20px"><img src="assets/opera-logo.png" alt="OPERA by myO&amp;M" width="200" height="61" style="display:block;height:auto">
  <h2>Selección del activo · ${esc(t.nombre)}</h2><p class="mut">Elige el activo del edificio con el que trabajará el equipo durante el módulo, o introduce uno propio. Los datos son los facilitados por la propiedad; lo que falta lo completa el equipo.</p>
@@ -355,11 +361,11 @@ function propioForm(){return `<form class="card" id="fPropio" novalidate><h3>O i
  <div class="row" style="margin-top:12px"><button class="pri" type="submit" data-free>Usar este activo</button><span class="err" id="pErr"></span></div></form>`}
 function vShell(){const resp=isResp();const t=T();const a=t.activo;
  const nav=resp?[['panel','Panel de equipos'],['jer','Jerarquía funcional'],...SECS]:[['jer','Jerarquía funcional'],...SECS];const numOf=k=>k==='panel'?'··':k==='jer'?'00':String(SECS.findIndex(s=>s[0]===k)+1).padStart(2,'0');
- return `<div class="shell"><aside><img class="side-logo" src="assets/opera-logo-claro.png" alt="OPERA by myO&amp;M" width="150" height="46"><div class="mod">Inteligencia operativa y caso de negocio</div>
+ return `<div class="shell"><aside><img class="side-logo" src="assets/opera-logo-claro.png" alt="OPERA by myO&amp;M" width="150" height="46">
  <nav aria-label="Secciones">${nav.map(([k,l],i)=>{const st=k==='panel'||k==='jer'?'':secStatus(t,k);return `<button data-sec="${k}" ${S.sec===k?'aria-current="page"':''}><span class="num">${numOf(k)}</span><span>${esc(l)}</span>${st&&k!=='exp'?`<span class="st ${st}">${ST[st]}</span>`:''}</button>`}).join('')}</nav>
- <div class="who">${resp?'<b>Responsable del módulo</b>':`<b>${esc(t.nombre)}</b>`}<br>${esc(S.user.name)}<div class="sync" id="sync">${S.mode==='db'?'Conectado · compartido':'Guardado en este navegador'}</div><button data-act="logout">Cerrar sesión</button></div></aside>
- <div><header class="ah"><div class="asset"><span>${resp&&S.sec!=='panel'?`Viendo: ${esc(t.nombre)}`:'Activo seleccionado'}</span><b>${esc(a.nombre||'Sin activo')}${a.fab||a.mod?' · '+esc([a.fab,a.mod].filter(Boolean).join(' ')):''}</b><span>${esc(a.ubic||'Ubicación a completar')} · Campus ETSAM · edificio principal</span></div><span class="sp"></span>
- <div class="chips">${resp?`<label class="chip">Equipo <select data-act="viewTeam" style="width:auto;padding:2px 6px;font-size:13px;border:0;background:transparent">${[1,2,3,4].map(n=>`<option value="${n}" ${S.viewTeam==n?'selected':''}>${esc(S.teams[n].nombre)}</option>`).join('')}</select></label>`:''}<span class="chip">${ab('LOI')} ${loiTotal(t)} %</span><span class="chip">Presupuesto O&amp;M ${eur(presupuesto(t))}/año</span></div></header>
+ <div class="who">${resp?'<b>Responsable del módulo</b>':`<b>${esc(t.nombre)}</b>`}<br>${esc(S.user.name)}<div class="sync" id="sync">${S.mode==='db'?'Conectado · compartido':'Guardado en este navegador'}</div><button data-act="logout">Cerrar sesión</button><a class="salir-web" href="https://myoandm.es/">Volver a myoandm.es</a></div></aside>
+ <div><header class="ah"><div class="asset"><span>${resp&&S.sec!=='panel'?`Viendo: ${esc(t.nombre)}`:'Activo seleccionado'}</span><b>${esc(a.nombre||'Sin activo')}${a.fab||a.mod?' · '+esc([a.fab,a.mod].filter(Boolean).join(' ')):''}</b><span>${esc(a.ubic||'Ubicación a completar')}</span></div><span class="sp"></span>
+ <div class="chips">${resp?`<label class="chip">Técnico <select data-act="viewTeam" style="width:auto;padding:2px 6px;font-size:13px;border:0;background:transparent">${IDS().map(n=>`<option value="${n}" ${T().n==n?'selected':''}>${esc(S.teams[n].nombre)}</option>`).join('')}</select></label>`:''}<span class="chip">${ab('LOI')} ${loiTotal(t)} %</span><span class="chip">Presupuesto O&amp;M ${eur(presupuesto(t))}/año</span><a class="chip web" href="https://myoandm.es/">Volver a myoandm.es</a></div></header>
  <main id="main">${vSec()}</main></div></div>`}
 function lockNote(k){return S.control.bloq?.[k]?(isResp()?'<p class="note w">Sección bloqueada para los equipos. Solo la responsable puede editar.</p>':'<p class="note w">La responsable ha bloqueado esta sección. Puedes consultarla pero no editarla.</p>'):''}
 const ro=k=>S.control.bloq?.[k]&&!isResp();
@@ -494,7 +500,7 @@ function guion(t){const g=firstGap(t),c=negocio(t),a=t.activo;const ab3=AUDIT.ma
   ['Coste del problema frente a la solución',`Problema hoy ${eur(c.problema)}/año · inversión ${eur(c.inv)} · ahorro ${eur(c.ahorro)}/año · recuperación ${isFinite(c.payback)?nf(c.payback,1)+' años':'no calculable'}. Plan B: ${t.negocio.planB||'pendiente'}.`],
   ['Qué habríais hecho distinto desde el diseño',t.pres.distinto||'Pendiente de redactar.']]}
 function fmtT(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function vPres(){const t=T(),G=guion(t),me=isResp()?'resp':'e'+S.user.team;const tm=S.timer;
+function vPres(){const t=T(),G=guion(t),me=isResp()?'resp':ck(S.user.team);const tm=S.timer;
  return `${head('pres','Presentación y evaluación','Guion generado con lo registrado, cronómetro y rúbrica (20 % cada criterio).')}
  <div class="g2"><div class="card"><h3>Guion de cinco láminas</h3>${G.map((g,i)=>`<div class="slide"><div class="k">Lámina ${i+1}</div><b>${esc(g[0])}</b><p style="margin:4px 0 0">${esc(g[1])}</p></div>`).join('')}
  <label class="f" for="pd">Lámina 5 · Qué habríais hecho distinto desde el diseño</label><textarea id="pd" data-b="pres.distinto" rows="3">${esc(t.pres.distinto)}</textarea></div>
@@ -502,8 +508,8 @@ function vPres(){const t=T(),G=guion(t),me=isResp()?'resp':'e'+S.user.team;const
  <div class="timer ${tm.left<=60?'warn':''}" id="tmr" style="margin:14px 0">${fmtT(tm.left)}</div><div class="row"><button class="pri" data-free data-tm="toggle">${tm.run?'Pausar':'Iniciar'}</button><button data-free data-tm="next">${tm.phase==='pres'?'Pasar a preguntas':'Volver a presentación'}</button><button data-free data-tm="reset">Reiniciar</button></div></div></div>
  <div class="card"><h3>Rúbrica · evaluar a otro equipo</h3><p class="small mut" style="margin-top:0">Evalúas como <b>${isResp()?'responsable del módulo':esc(S.teams[S.user.team].nombre)}</b>. Puntuación de 0 a 10 por criterio; cada criterio pesa un 20 %.</p>
  <div class="scroll"><table><thead><tr><th>Equipo evaluado</th>${RUB.map(r=>`<th class="n">${r[1]}</th>`).join('')}<th class="n">Nota</th></tr></thead><tbody>
- ${[1,2,3,4].filter(n=>isResp()||n!=S.user.team).map(n=>{const r=S.teams[n].pres.rubricas?.[me]||{};const v=RUB.map(([k])=>num(r[k]));const okv=v.filter(isFinite);return `<tr><td>${esc(S.teams[n].nombre)}<br><span class="small mut">${esc(S.teams[n].activo.nombre||'')}</span></td>${RUB.map(([k,l])=>`<td><input data-free data-rub="${n}.${k}" value="${esc(r[k]??'')}" inputmode="decimal" style="max-width:70px;text-align:right" aria-label="${l} ${esc(S.teams[n].nombre)}"></td>`).join('')}<td class="n"><b>${okv.length===5?nf(okv.reduce((a,b)=>a+b,0)/5,1):'—'}</b></td></tr>`}).join('')}</tbody></table></div></div>
- <div class="card"><h3>Preguntas para cada presentación</h3><div class="g2">${[1,2,3,4].filter(n=>isResp()||n!=S.user.team).map(n=>`<form data-q="${n}" data-free><label class="f" for="q${n}">Pregunta para ${esc(S.teams[n].nombre)}</label><div class="row"><input id="q${n}" data-free class="grow" style="width:auto;flex:1"><button class="sm" data-free type="submit">Enviar</button></div></form>`).join('')}</div>
+ ${IDS().filter(n=>isResp()||n!=S.user.team).map(n=>{const r=S.teams[n].pres.rubricas?.[me]||{};const v=RUB.map(([k])=>num(r[k]));const okv=v.filter(isFinite);return `<tr><td>${esc(S.teams[n].nombre)}<br><span class="small mut">${esc(S.teams[n].activo.nombre||'')}</span></td>${RUB.map(([k,l])=>`<td><input data-free data-rub="${n}.${k}" value="${esc(r[k]??'')}" inputmode="decimal" style="max-width:70px;text-align:right" aria-label="${l} ${esc(S.teams[n].nombre)}"></td>`).join('')}<td class="n"><b>${okv.length===5?nf(okv.reduce((a,b)=>a+b,0)/5,1):'—'}</b></td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="card"><h3>Preguntas para cada presentación</h3><div class="g2">${IDS().filter(n=>isResp()||n!=S.user.team).map(n=>`<form data-q="${n}" data-free><label class="f" for="q${n}">Pregunta para ${esc(S.teams[n].nombre)}</label><div class="row"><input id="q${n}" data-free class="grow" style="width:auto;flex:1"><button class="sm" data-free type="submit">Enviar</button></div></form>`).join('')}</div>
  <h3 style="margin-top:16px">Preguntas recibidas por ${esc(t.nombre)}</h3>${t.pres.preguntas.length?`<ul>${t.pres.preguntas.map(q=>`<li><b>${esc(q.de)}:</b> ${esc(q.texto)}</li>`).join('')}</ul>`:'<p class="mut small">Todavía no hay preguntas.</p>'}</div>`}
 
 /* ---------- Expediente ---------- */
@@ -518,21 +524,21 @@ function rubAvg(n){const r=S.teams[n].pres.rubricas||{};const per=Object.entries
 function vPanel(){return `<div class="sechead"><h2>Panel de equipos</h2><p class="mut" style="margin:0">Los cuatro expedientes en paralelo, bloqueo de secciones y puntuación de la rúbrica.</p></div>
  ${S.mode==='local'?'<p class="note w">Sin conexión con el servidor. Si los equipos trabajan sin conexión, importa aquí los JSON que te entreguen.</p>':'<p class="note i">Conectado al almacenamiento compartido: los datos de los equipos se actualizan en tiempo real.</p>'}
  <div class="card"><h3>Secciones abiertas para los equipos</h3><div class="row">${SECS.filter(s=>s[0]!=='exp').map(([k,l])=>`<label class="row chip" style="gap:6px;padding:6px 10px"><input type="checkbox" data-lock="${k}" ${S.control.bloq?.[k]?'':'checked'} style="width:18px;height:18px">${l}</label>`).join('')}</div><p class="small mut" style="margin:8px 0 0">Desmarca una sección para bloquearla.</p></div>
- <div class="cols4">${[1,2,3,4].map(n=>{const t=S.teams[n],c=negocio(t),g=firstGap(t),ts=ticketStats(t),r=rubAvg(n);return `<div class="card" style="margin:0"><h3>${esc(t.nombre)}</h3><p class="small mut" style="margin-top:-4px">${esc(t.miembros.join(', ')||'Sin miembros')}</p>
+ <div class="cols4">${IDS().length?'':'<p class="mut">Todavía no ha entrado ningún técnico.</p>'}${IDS().map(n=>{const t=S.teams[n],c=negocio(t),g=firstGap(t),ts=ticketStats(t),r=rubAvg(n);return `<div class="card" style="margin:0"><h3>${esc(t.nombre)}</h3><p class="small mut" style="margin-top:-4px">${esc(t.miembros.join(', ')||'Sin miembros')}</p>
  <p style="margin:0 0 8px"><b>${esc(t.activo.nombre||'Sin activo')}</b><br><span class="small mut">${esc([t.activo.fab,t.activo.mod].filter(Boolean).join(' ')||'—')}</span></p>
  <table class="small"><tbody>${SECS.filter(s=>s[0]!=='exp').map(([k,l])=>`<tr><td>${l}</td><td><span class="st ${secStatus(t,k)==='l'?'p':secStatus(t,k)}">${ST[secStatus(t,k)==='l'?'p':secStatus(t,k)]}</span></td></tr>`).join('')}
  <tr><td>${ab('LOI')}</td><td class="n">${loiTotal(t)} %</td></tr><tr><td>Presupuesto O&amp;M</td><td class="n">${eur(presupuesto(t))}</td></tr><tr><td>Tickets validados</td><td class="n">${ts.val} · ${ts.pct} % corr.</td></tr>
  <tr><td>Primer gap</td><td>${g?esc(g.cap):'—'}</td></tr><tr><td>Recuperación</td><td class="n">${isFinite(c.payback)?nf(c.payback,1)+' años':'—'}</td></tr>
  <tr><td>Rúbrica equipos</td><td class="n">${isFinite(r.eq)?nf(r.eq,1)+' ('+r.n+')':'—'}</td></tr><tr><td>Rúbrica responsable</td><td class="n">${isFinite(r.resp)?nf(r.resp,1):'—'}</td></tr></tbody></table>
  <div class="row" style="margin-top:10px"><button class="sm" data-view="${n}">Abrir expediente</button><button class="sm" data-expteam="${n}">Exportar</button></div></div>`}).join('')}</div>
- <div class="card" style="margin-top:16px"><h3>Datos</h3><div class="row"><button data-act="exportJson">Exportar todo (JSON)</button><label class="row" style="gap:8px"><span class="small">Importar JSON de un equipo o de todos</span><input type="file" accept="application/json,.json" data-act="importJson" style="width:auto"></label><span class="grow"></span><button data-act="resetAll">Vaciar los cuatro equipos</button></div><p class="small mut" id="expMsg"></p></div>`}
+ <div class="card" style="margin-top:16px"><h3>Datos</h3><div class="row"><button data-act="exportJson">Exportar todo (JSON)</button><label class="row" style="gap:8px"><span class="small">Importar JSON de un equipo o de todos</span><input type="file" accept="application/json,.json" data-act="importJson" style="width:auto"></label><span class="grow"></span><button data-act="resetAll">Vaciar todos los expedientes</button></div><p class="small mut" id="expMsg"></p></div>`}
 
 /* ================= exportación ================= */
 function expHTML(n){const t=S.teams[n],c=negocio(t),L=loi(t),G=guion(t),ts=ticketStats(t),g=firstGap(t),r=rubAvg(n);
  const tb=(rows,hd)=>`<table>${hd?`<tr>${hd.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:''}${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
  const f=t.ficha,src=p=>({ia:'IA sin validar',val:'IA validado',user:'Usuario'}[f.src[p]]||'');
  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Expediente OPERA by myO&amp;M · ${esc(t.nombre)}</title><style>body{font:13px/1.5 Arial,sans-serif;color:#13201B;margin:0}main{max-width:900px;margin:0 auto;padding:28px}h1{font-size:22px;margin:0}h2{font-size:16px;border-bottom:2px solid #017D79;padding-bottom:3px;margin:22px 0 8px;break-after:avoid}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #dfe5e1;padding:4px 6px;text-align:left;vertical-align:top}th{background:#D7EBE1}.m{color:#5d6b65}.d{background:#fff6d6;padding:1px 5px;font-size:11px}tr{break-inside:avoid}</style></head><body><main>
- <h1>Expediente OPERA · ${esc(t.nombre)}</h1><p class="m">Módulo «Inteligencia operativa y caso de negocio» · Campus ETSAM, edificio principal · Exportado el ${esc(new Date().toLocaleString('es-ES'))}<br>Miembros: ${esc(t.miembros.join(', ')||'—')}</p>
+ <h1>Expediente OPERA · ${esc(t.nombre)}</h1><p class="m">OPERA by myO&amp;M · Exportado el ${esc(new Date().toLocaleString('es-ES'))}<br>Miembros: ${esc(t.miembros.join(', ')||'—')}</p>
  <h2>Activo</h2>${tb([['Activo',t.activo.nombre],['Ubicación',t.activo.ubic],['Fabricante / modelo',[t.activo.fab,t.activo.mod].filter(Boolean).join(' ')],['Datos de partida',t.activo.datos],['Problema más frecuente',t.activo.problema]])}
  <h2>Jerarquía funcional e hipótesis</h2>${t.activoId?`<p>${esc(ruta('e-'+t.activoId).map(x=>x.n).join(' → '))}</p>`:''}${Object.keys(t.hipotesis||{}).length?tb(Object.entries(t.hipotesis).filter(([,v])=>v).map(([k,v])=>[nombreNodo(k),v]),['Equipo analizado','Hipótesis del equipo']):'<p class="m">Sin hipótesis registradas.</p>'}
  <h2>1. Ficha del activo (AIM / COBie)</h2><p>LOI global ${loiTotal(t)} % · Presupuesto anual de O&amp;M ${esc(eur(presupuesto(t)))}</p>${tb(L.map(x=>[x.k,x.p+' %','Calidad '+x.q+'/5']),['Sección','Completitud','Calidad'])}
@@ -564,31 +570,35 @@ async function genIA(){const t=T(),f=t.ficha,a=t.activo,m=$('#genMsg'),b=$('#bGe
 
 /* ================= eventos ================= */
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
- if(f.id==='fLogin'){const team=f.querySelector('input[name=team]:checked')?.value,name=$('#lName').value.trim(),err=$('#lErr');
-  if(!team){err.textContent='Elige tu equipo.';return}if(!name){err.textContent='Escribe tu nombre.';$('#lName').focus();return}
+ if(f.id==='fLogin'){const name=$('#lName').value.trim(),err=$('#lErr');
   const curso=$('#lCurso').value.trim().toUpperCase();if(!curso){err.textContent='Escribe el código de acceso.';$('#lCurso').focus();return}
-  entrar(f,{team,name,curso,clave:team==='resp'?$('#lKey').value.trim():''});return}
+  if(!name){err.textContent='Escribe tu nombre.';$('#lName').focus();return}
+  if(RESP_URL){entrar(f,{team:'resp',name,curso,clave:$('#lKey').value.trim()});return}
+  const ape=$('#lApe').value.trim(),email=$('#lMail').value.trim().toLowerCase();
+  if(!ape){err.textContent='Escribe tus apellidos.';$('#lApe').focus();return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Escribe un email válido.';$('#lMail').focus();return}
+  entrar(f,{team:idTecnico(email),name:name+' '+ape,email,curso,clave:''});return}
  if(f.id==='fPropio'){const nom=$('#pNom').value.trim();if(!nom){$('#pErr').textContent='Indica el nombre del activo.';return}
   const t=T();t.activoId='';t.activo={nombre:nom,ubic:$('#pUb').value.trim(),fab:$('#pFab').value.trim(),mod:$('#pMod').value.trim(),problema:$('#pPro').value.trim(),datos:''};initFicha(t);touch(t.n);render();return}
  if(f.dataset.q){const inp=f.querySelector('input'),txt=inp.value.trim();if(!txt)return;const tt=S.teams[f.dataset.q];tt.pres.preguntas.push({de:isResp()?'Responsable':S.teams[S.user.team].nombre+' · '+S.user.name,texto:txt.slice(0,500)});touch(tt.n);inp.value='';toast('Pregunta enviada a '+tt.nombre);render()}});
-async function entrar(f,{team,name,curso,clave}){const err=$('#lErr'),b=f.querySelector('button[type=submit]');b.disabled=true;err.textContent='Comprobando…';
+async function entrar(f,{team,name,email,curso,clave}){const err=$('#lErr'),b=f.querySelector('button[type=submit]');b.disabled=true;err.textContent='Comprobando…';
  const previo=S.ses?.curso;S.ses={curso,resp:clave||''};
  try{const{r,j}=await api('/entrar',{method:'POST',body:JSON.stringify({rol:team==='resp'?'resp':'eq'})});
   if(!r.ok){S.ses=null;err.textContent=j?.error?.message||'No se ha podido entrar.';b.disabled=false;return}
   S.ia=!!j.ia}
  catch(x){S.ses=null;err.textContent='No hay conexión con el servidor. Inténtalo de nuevo.';b.disabled=false;return}
- if(previo!==curso){[1,2,3,4].forEach(n=>S.teams[n]=nuevoEquipo(n));S.control={bloq:{}};S.ver={};S.base={};dirty.clear()} // otro curso: no mezclar datos
+ if(previo!==curso){S.teams={};S.control={bloq:{}};S.ver={};S.base={};dirty.clear()} // otro curso: no mezclar datos
  try{localStorage.setItem('opera.sesion',JSON.stringify(S.ses))}catch(x){}
- S.mode='local';S.user=team==='resp'?{role:'resp',name}:{role:'eq',team:+team,name};await initDb(); // primero se lee lo que ya hay en el servidor
+ S.mode='local';S.user=team==='resp'?{role:'resp',name}:{role:'eq',team,name,email};await initDb(); // primero se lee lo que ya hay en el servidor
  if(team==='resp'){S.sec='panel'}
- else{S.jerSel=S.teams[team].activoId?'e-'+S.teams[team].activoId:'edif';const t=S.teams[team];if(!t.miembros.includes(name)){t.miembros.push(name);touch(+team)}S.sec='ficha'}
+ else{if(!S.teams[team])S.teams[team]=nuevoEquipo(team,name);const t=S.teams[team];S.jerSel=t.activoId?'e-'+t.activoId:'edif';if(t.nombre!==name||t.email!==email||!t.miembros.includes(name)){t.nombre=name;t.email=email;if(!t.miembros.includes(name))t.miembros.push(name);touch(team)}S.sec='ficha'}
  try{localStorage.setItem('opera.user',JSON.stringify(S.user))}catch(x){}render()}
 function initFicha(t){const a=t.activo,f=t.ficha;f.input={nombre:a.nombre,fab:a.fab,mod:a.mod};f.type.fab=a.fab;f.type.mod=a.mod;f.space.nombre=a.ubic;f.system.nombre=ACTIVOS.find(x=>x.id===t.activoId)?.sistema||'';f.jer.sistema=f.system.nombre;f.jer.equipo=a.nombre;
  ['input.nombre','input.fab','input.mod','type.fab','type.mod','space.nombre','system.nombre','jer.sistema','jer.equipo'].forEach(p=>{if(filled(get(f,p)))f.src['ficha.'+p]='user'})}
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='team'){const k=$('#lKeyW');if(k)k.hidden=t.value!=='resp'}
  if(t.dataset.lock){S.control.bloq=S.control.bloq||{};S.control.bloq[t.dataset.lock]=!t.checked;saveControl();render()}
- if(t.dataset.act==='viewTeam'){S.viewTeam=+t.value;render()}
- if(t.dataset.act==='importJson'&&t.files?.[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);const list=d.teams?Object.values(d.teams):[d];let c=0;list.forEach(x=>{if(x&&[1,2,3,4].includes(+x.n)){S.teams[x.n]=Object.assign(nuevoEquipo(+x.n),x);touch(+x.n);c++}});$('#expMsg').textContent=c?`Importados ${c} expediente(s).`:'El archivo no contiene expedientes de OPERA.';render()}catch(x){$('#expMsg').textContent='No se pudo leer el archivo JSON.'}};fr.readAsText(t.files[0])}
+ if(t.dataset.act==='viewTeam'){S.viewTeam=t.value;render()}
+ if(t.dataset.act==='importJson'&&t.files?.[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);const list=d.teams?Object.values(d.teams):[d];let c=0;list.forEach(x=>{if(x&&x.n!=null&&x.n!=='-'){S.teams[x.n]=Object.assign(nuevoEquipo(x.n),x);touch(x.n);c++}});$('#expMsg').textContent=c?`Importados ${c} expediente(s).`:'El archivo no contiene expedientes de OPERA.';render()}catch(x){$('#expMsg').textContent='No se pudo leer el archivo JSON.'}};fr.readAsText(t.files[0])}
  if(t.dataset.b&&(t.tagName==='SELECT'||t.type==='radio'))bind(t)});
 function bind(el){const p=el.dataset.b,t=T();setp(t,p,el.value);
  if(p.startsWith('ficha.')){const m=p.match(/^ficha\.(atributos|jobs|repuestos)\.(\d+)/);const k=m?`ficha.${m[1]}.${m[2]}`:p;if(t.ficha.src[k]!=='user')t.ficha.src[k]='user'}
@@ -597,7 +607,7 @@ function refreshLight(el){/* recalcula indicadores sin perder el foco */const se
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset.b&&el.tagName!=='SELECT'&&el.type!=='radio')bind(el);
  if(el.dataset.tb){const[id,k]=el.dataset.tb.split('.');const t=T();t.tickets[id]=t.tickets[id]||{};t.tickets[id][k]=el.value;touch(t.n);refreshLight(el)}
  if(el.dataset.hip){const t=T();t.hipotesis=t.hipotesis||{};t.hipotesis[el.dataset.hip]=el.value;touch(t.n)}
- if(el.dataset.rub){const[n,k]=el.dataset.rub.split('.');const me=isResp()?'resp':'e'+S.user.team;const tt=S.teams[n];tt.pres.rubricas=tt.pres.rubricas||{};tt.pres.rubricas[me]=tt.pres.rubricas[me]||{};let v=num(el.value);if(isFinite(v))v=Math.max(0,Math.min(10,v));tt.pres.rubricas[me][k]=el.value.trim()===''?'':String(v);touch(tt.n);refreshLight(el)}});
+ if(el.dataset.rub){const[n,k]=el.dataset.rub.split('.');const me=isResp()?'resp':ck(S.user.team);const tt=S.teams[n];tt.pres.rubricas=tt.pres.rubricas||{};tt.pres.rubricas[me]=tt.pres.rubricas[me]||{};let v=num(el.value);if(isFinite(v))v=Math.max(0,Math.min(10,v));tt.pres.rubricas[me][k]=el.value.trim()===''?'':String(v);touch(tt.n);refreshLight(el)}});
 let tmI=null;function tick(){const tm=S.timer;if(!tm.run)return;tm.left=Math.max(0,tm.left-1);const e=$('#tmr');if(e){e.textContent=fmtT(tm.left);e.classList.toggle('warn',tm.left<=60)}if(tm.left===0){tm.run=false;clearInterval(tmI);toast(tm.phase==='pres'?'Fin de los 10 minutos de presentación':'Fin del turno de preguntas');render()}}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.sec){S.sec=d.sec;render();scrollTo({top:0});return}
@@ -610,8 +620,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(d.act==='exportExp'){const t=T();saveFile(`Expediente-OPERA-${slug(t.nombre)}.html`,expHTML(t.n),'text/html');return}
  if(d.expteam){const t=S.teams[d.expteam];saveFile(`Expediente-OPERA-${slug(t.nombre)}.html`,expHTML(t.n),'text/html');return}
  if(d.act==='exportJson'){const data=isResp()?{app:'OPERA',exportado:new Date().toISOString(),teams:S.teams}:T();saveFile(isResp()?'OPERA-todos-los-equipos.json':`OPERA-${slug(T().nombre)}.json`,JSON.stringify(data,null,1),'application/json');return}
- if(d.act==='resetAll'){if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Pulsa otra vez para vaciar todo';setTimeout(()=>{b.dataset.confirm='';b.textContent='Vaciar los cuatro equipos'},4000);return}[1,2,3,4].forEach(n=>{S.teams[n]=nuevoEquipo(n);touch(n)});render();toast('Los cuatro equipos están vacíos.');return}
- if(d.view){S.viewTeam=+d.view;S.sec='ficha';render();return}
+ if(d.act==='resetAll'){if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Pulsa otra vez para vaciar todo';setTimeout(()=>{b.dataset.confirm='';b.textContent='Vaciar todos los expedientes'},4000);return}IDS().forEach(n=>{S.teams[n]=Object.assign(nuevoEquipo(n,S.teams[n].nombre),{email:S.teams[n].email,miembros:S.teams[n].miembros});touch(n)});render();toast('Todos los expedientes están vacíos.');return}
+ if(d.view){S.viewTeam=d.view;S.sec='ficha';render();return}
  if(d.add){if(ro('ficha'))return;const t=T();t.ficha[d.add].push({});touch(t.n);render();return}
  if(d.del){const[k,i]=d.del.split('.');const t=T();t.ficha[k].splice(+i,1);const src={};Object.entries(t.ficha.src).forEach(([p,v])=>{const m=p.match(new RegExp(`^ficha\\.${k}\\.(\\d+)$`));if(!m)src[p]=v;else if(+m[1]<+i)src[p]=v;else if(+m[1]>+i)src[`ficha.${k}.${m[1]-1}`]=v});t.ficha.src=src;touch(t.n);render();return}
  if(d.src){const t=T();if(t.ficha.src[d.src]==='ia'){t.ficha.src[d.src]='val';touch(t.n);render()}return}
