@@ -100,7 +100,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
     <div class="kpi"><b>${S.registros.length ? esc(fecha(S.registros[0].actualizado)) : '—'}</b><span>Último análisis</span></div></div>
     <div class="row" style="margin-bottom:12px"><input id="q" placeholder="Buscar" value="${esc(S.filtro)}" style="flex:1;min-width:200px" aria-label="Buscar"><button id="bRe">Actualizar</button></div>
     <div class="tabs" role="tablist"><button role="tab" data-t="interes" aria-selected="${S.tab === 'interes'}">Interesados en el libro (${int.length})</button><button role="tab" data-t="registros" aria-selected="${S.tab === 'registros'}">Análisis de la aplicación (${reg.length})</button></div>
-    ${S.tab === 'interes' ? `<div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Interesados en «O&amp;M con BIM»</h3><span class="sp"></span><button id="bCsv">Descargar CSV</button></div>
+    ${S.tab === 'interes' ? `<div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Interesados en «El edificio en uso»</h3><span class="sp"></span><button id="bCsv">Descargar CSV</button></div>
       ${int.length ? `<div class="scroll"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Correo</th><th>Organización</th><th>Perfil</th><th>Comentario</th></tr></thead><tbody>${int.map((x) => `<tr><td class="n">${esc(fecha(x.fecha))}</td><td>${esc(x.nombre)}</td><td>${esc(x.email)}</td><td>${esc(x.organizacion)}</td><td>${esc(x.perfil)}</td><td>${esc(x.comentario)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Todavía no hay interesados.</p>'}</div>`
     : `<div class="card"><h3>Análisis generados en la Suite O&amp;M</h3>
       ${reg.length ? `<div class="scroll"><table><thead><tr><th>Actualizado</th><th>Activo</th><th>Fabricante · modelo</th><th class="n">Tareas</th><th class="n">Coste anual</th><th class="n">Incidencias</th><th>Último evento</th><th></th></tr></thead><tbody>${reg.map((x) => `<tr><td class="n">${esc(fecha(x.actualizado))}</td><td>${esc(x.activo)}</td><td>${esc([x.fabricante, x.modelo].filter(Boolean).join(' · ') || '—')}</td><td class="n">${esc(x.tareas)}</td><td class="n">${eur(x.costeAnual)}</td><td class="n">${esc(x.incidencias)}</td><td>${esc({ analisis: 'Análisis', edicion: 'Edición', exportacion: 'Exportación' }[x.evento] || x.evento)}</td><td><button data-id="${esc(x.id)}">Ver</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Todavía no hay análisis guardados.</p>'}</div>
@@ -120,7 +120,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1
   function csv() {
     const cols = ['fecha', 'nombre', 'email', 'organizacion', 'perfil', 'comentario', 'consentimiento'];
     const cel = (v) => { let t = String(v ?? ''); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-    descargar('interesados-libro-om-con-bim.csv', '﻿' + [cols.join(';'), ...S.interes.map((f) => cols.map((c) => cel(f[c])).join(';'))].join('\r\n'), 'text/csv;charset=utf-8');
+    descargar('interesados-libro-el-edificio-en-uso.csv', '﻿' + [cols.join(';'), ...S.interes.map((f) => cols.map((c) => cel(f[c])).join(';'))].join('\r\n'), 'text/csv;charset=utf-8');
   }
 
   async function detalle(id) {
