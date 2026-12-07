@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OPERA by myO&amp;M · Operación inteligente de activos</title>
-<link rel="icon" href="../assets/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
 <meta name="claude:search" content="OPERA es una plataforma de gestión de activos para clase: cada equipo entra con su nombre, elige un activo del edificio y completa su ficha COBie, una bandeja de incidencias, KPIs de rendimiento, una auditoría del ecosistema, un caso de negocio, la gobernanza y la presentación con rúbrica. Estética de software CAFM o GMAO con barra lateral verde oscuro, tablas y tarjetas de estado. La responsable ve los cuatro expedientes en paralelo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: software profesional de gestión de activos, sobrio, sin elementos de juego.
    IDEA: un CAFM/GMAO real: barra lateral de módulo, cabecera con el activo y expediente que se rellena.
    PICTURE: la propia herramienta: formularios, tablas, tarjetas de KPI y estados.
-   COLOUR and TYPE: tinta #13201B, verde #2F6B55, menta #D7EBE1, ámbar #F2B705 solo para avisos; Bricolage Grotesque, DM Sans y JetBrains Mono (identidad del curso).
+   COLOUR and TYPE: tinta #13201B, verde #017D79, menta #D7EBE1, ámbar #F2B705 solo para avisos; Bricolage Grotesque, DM Sans y JetBrains Mono (identidad del curso).
    LAYOUT: barra lateral fija, cabecera de activo, contenido en tarjetas hasta 1240px; apilado en móvil. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f5f2,#0d1512);--card:light-dark(#fff,#15211c);--ink:light-dark(#13201B,#e4ece8);--mut:light-dark(#5d6b65,#97a8a0);--line:light-dark(#dfe5e1,#26352f);--g:light-dark(#2F6B55,#6fbf9c);--g2:light-dark(#D7EBE1,#1b3529);--side:#13201B;--amb:#F2B705;--ambbg:light-dark(#fff6d6,#3a3010);--ambink:light-dark(#7a5a00,#f2cf62);--bad:light-dark(#8c2f1c,#f0a08c);--badbg:light-dark(#fbe9e4,#3b1f18);--okbg:light-dark(#e3f1e9,#183326)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0d1820);--card:light-dark(#fff,#13222c);--ink:light-dark(#16232c,#e6ecef);--mut:light-dark(#56656f,#9aabb5);--line:light-dark(#dcd8ce,#24343f);--g:light-dark(#017D79,#4fc3bd);--g2:light-dark(#d9efee,#123532);--side:#0A183D;--amb:#F2B705;--ambbg:light-dark(#fff6d6,#3a3010);--ambink:light-dark(#7a5a00,#f2cf62);--bad:light-dark(#8c2f1c,#f0a08c);--badbg:light-dark(#fbe9e4,#3b1f18);--okbg:light-dark(#dcf1ef,#12302e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",sans-serif;line-height:1.1;margin:0 0 .45em;text-wrap:balance}h2{font-size:clamp(24px,2.4vw,32px)}h3{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0 0 .45em;text-wrap:balance}h2{font-size:clamp(24px,2.4vw,32px)}h3{font-size:18px}
 .mono{font-family:"JetBrains Mono",monospace;font-size:.92em}.mut{color:var(--mut)}.small{font-size:14px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
 textarea{resize:vertical}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
@@ -32,10 +32,10 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 <body>
 <style>
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.login .brand{background:var(--side);color:#e4ece8;padding:clamp(32px,6vw,80px);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
-.logo{font-family:"Bricolage Grotesque";font-weight:700;font-size:30px;letter-spacing:.5px}.logo .by{font-family:"DM Sans",sans-serif;font-weight:500;font-size:.48em;letter-spacing:0;opacity:.75;margin-left:.6em;vertical-align:.25em}.logo b{color:#7fc4a4}
-.login .brand h1{font-size:clamp(30px,3.6vw,46px);color:#fff}.login .brand p{color:#b7c9c0;max-width:30em}
-.login .brand .meta{font-size:14px;color:#8aa197}
+.login .brand{background:radial-gradient(1200px 600px at 80% 40%,#16306e,transparent 60%),#0A183D;color:#eef3f5;padding:clamp(32px,6vw,80px);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.logo{font-family:Archivo;font-weight:700;font-size:30px;letter-spacing:.5px}.logo .by{font-family:"Source Sans 3",sans-serif;font-weight:500;font-size:.48em;letter-spacing:0;opacity:.75;margin-left:.6em;vertical-align:.25em}.logo b{color:#5fd0c9}
+.login .brand h1{font-size:clamp(30px,3.6vw,46px);color:#fff}.login .brand p{color:#c7d0e4;max-width:30em}.brand-logo{display:block;width:min(240px,60vw);height:auto}.side-logo{display:block;width:150px;height:auto;margin:2px 8px}
+.login .brand .meta{font-size:14px;color:#9fb0d0}.login .brand .meta a{color:#9fb0d0}
 .login form{padding:clamp(32px,6vw,80px);display:flex;flex-direction:column;justify-content:center;gap:16px;max-width:560px}
 .teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .teams label{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;gap:10px;align-items:center;cursor:pointer;background:var(--card)}
@@ -48,16 +48,16 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 
 <style>
 .shell{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh}
-aside{background:var(--side);color:#cfdcd5;padding:18px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
-aside .logo{font-size:22px;color:#fff;padding:2px 8px}aside .mod{font-size:13px;color:#8aa197;padding:0 8px}
+aside{background:var(--side);color:#dbe6ec;padding:18px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside .logo{font-size:22px;color:#fff;padding:2px 8px}aside .mod{font-size:13px;color:#9fb0d0;padding:0 8px}
 aside nav{display:flex;flex-direction:column;gap:2px}
-aside nav button{all:unset;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:14.5px;color:#cfdcd5}
-aside nav button:hover{background:#1c2e27}aside nav button[aria-current=page]{background:#2F6B55;color:#fff}
-aside nav button:focus-visible{outline:2px solid #7fc4a4}
-aside .num{font-family:"JetBrains Mono";font-size:12px;color:#8aa197}aside nav button[aria-current=page] .num{color:#d7ebe1}
-.st{font-size:11.5px;border-radius:10px;padding:1px 7px;white-space:nowrap}.st.p{background:#26352f;color:#9fb3a9}.st.e{background:#5a4a10;color:#f2d777}.st.c{background:#1f4d3c;color:#aee0c7}.st.l{background:#3a2a24;color:#e3b3a5}
-aside .who{margin-top:auto;border-top:1px solid #26352f;padding:12px 8px 0;font-size:14px}aside .who b{color:#fff}aside .who button{all:unset;color:#7fc4a4;cursor:pointer;font-size:13.5px;margin-top:6px}
-.sync{font-size:12.5px;color:#8aa197}
+aside nav button{all:unset;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:14.5px;color:#dbe6ec}
+aside nav button:hover{background:#16306e}aside nav button[aria-current=page]{background:#017D79;color:#fff}
+aside nav button:focus-visible{outline:2px solid #5fd0c9}
+aside .num{font-family:"JetBrains Mono";font-size:12px;color:#9fb0d0}aside nav button[aria-current=page] .num{color:#d9efee}
+.st{font-size:11.5px;border-radius:10px;padding:1px 7px;white-space:nowrap}.st.p{background:#24386e;color:#9fb3a9}.st.e{background:#5a4a10;color:#f2d777}.st.c{background:#0f4c4a;color:#9ee6e0}.st.l{background:#3a2a24;color:#e3b3a5}
+aside .who{margin-top:auto;border-top:1px solid #24386e;padding:12px 8px 0;font-size:14px}aside .who b{color:#fff}aside .who button{all:unset;color:#5fd0c9;cursor:pointer;font-size:13.5px;margin-top:6px}
+.sync{font-size:12.5px;color:#9fb0d0}
 header.ah{background:var(--card);border-bottom:1px solid var(--line);padding:12px clamp(16px,3vw,32px);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;position:sticky;top:0;z-index:5}
 .ah .asset{display:flex;flex-direction:column}.ah .asset b{font-size:17px}.ah .asset span{font-size:13.5px;color:var(--mut)}
 .ah .sp{flex:1}.ah .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -83,16 +83,16 @@ td.n,th.n{text-align:right;white-space:nowrap;font-family:"JetBrains Mono";font-
 .loi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .loi .it{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card)}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}.bar i{display:block;height:100%}
-.lv1{background:#b4513a}.lv2{background:#d0802f}.lv3{background:#d6b13a}.lv4{background:#6a9e57}.lv5{background:#2F6B55}
+.lv1{background:#b4513a}.lv2{background:#d0802f}.lv3{background:#d6b13a}.lv4{background:#6a9e57}.lv5{background:#017D79}
 .src{font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px;font-weight:600;cursor:pointer;border:0;min-height:0;vertical-align:1px}
 .src.ia{background:var(--ambbg);color:var(--ambink)}.src.val{background:var(--okbg);color:var(--g)}.src.user{background:var(--g2);color:var(--g)}
-.kpi{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}.kpi b{display:block;font-family:"Bricolage Grotesque";font-size:28px;line-height:1.1}.kpi span{font-size:13.5px;color:var(--mut)}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}.kpi b{display:block;font-family:Archivo;font-size:28px;line-height:1.1}.kpi span{font-size:13.5px;color:var(--mut)}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;flex:none}.tabs button[aria-selected=true]{border-bottom-color:var(--g);font-weight:600}
 .abc{display:inline-flex;gap:4px}.abc button{min-width:42px;min-height:36px;font-family:"JetBrains Mono";font-weight:600;padding:0}
-.abc button[aria-pressed=true][data-v=A]{background:#2F6B55;color:#fff;border-color:#2F6B55}.abc button[aria-pressed=true][data-v=B]{background:#d6b13a;color:#13201B;border-color:#d6b13a}.abc button[aria-pressed=true][data-v=C]{background:#b4513a;color:#fff;border-color:#b4513a}
+.abc button[aria-pressed=true][data-v=A]{background:#017D79;color:#fff;border-color:#017D79}.abc button[aria-pressed=true][data-v=B]{background:#d6b13a;color:#13201B;border-color:#d6b13a}.abc button[aria-pressed=true][data-v=C]{background:#b4513a;color:#fff;border-color:#b4513a}
 .tk{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--card)}.tk.ok{border-left:4px solid var(--g)}.tk.co{border-left:4px solid var(--amb)}.tk.re{border-left:4px solid #b4513a}
 .tk q{display:block;font-size:16.5px;quotes:"«" "»";margin-bottom:8px}
-.big{font-family:"Bricolage Grotesque";font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1}
+.big{font-family:Archivo;font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1}
 .timer{font-family:"JetBrains Mono";font-size:clamp(48px,8vw,88px);font-weight:600;line-height:1}
 .slide{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:10px;background:var(--card)}.slide .k{font-family:"JetBrains Mono";font-size:12px;color:var(--g)}
 .cols4{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;overflow-x:auto}
@@ -100,7 +100,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-family:"JetBrains Mono";font-
 .jgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:start}.jtree{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto;padding:12px}
 ul.tree,ul.tree ul{list-style:none;margin:0;padding:0}ul.tree ul{padding-left:16px;border-left:1px solid var(--line);margin-left:8px}
 ul.tree summary{list-style:none;cursor:pointer}ul.tree summary::-webkit-details-marker{display:none}
-.jn{all:unset;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;width:100%;box-sizing:border-box;font-size:14.5px}.jn:hover{background:var(--g2)}.jn.on{background:var(--g);color:#fff}.jn.on .lv,.jn.on .mut{color:#d7ebe1}.jn:focus-visible{outline:2px solid var(--g)}
+.jn{all:unset;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;width:100%;box-sizing:border-box;font-size:14.5px}.jn:hover{background:var(--g2)}.jn.on{background:var(--g);color:#fff}.jn.on .lv,.jn.on .mut{color:#d9efee}.jn:focus-visible{outline:2px solid var(--g)}
 .jn .lv{font-family:"JetBrains Mono";font-size:11px;color:var(--mut);min-width:78px}.jn .nm{flex:1;min-width:140px}
 @media(max-width:900px){.jgrid{grid-template-columns:minmax(0,1fr)}.jtree{position:static;max-height:none}}
 </style>
@@ -297,7 +297,7 @@ async function leerEstado(){if(!S.ses?.curso||!S.user)return;try{const{r,j}=awai
 let syncI=null;function initDb(){clearInterval(syncI);if(!S.ses?.curso)return Promise.resolve();syncI=setInterval(()=>{if(!document.hidden)leerEstado()},SYNC_MS);return leerEstado()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)leerEstado()});
 function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render()}
-let toastT;function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#13201B;color:#fff;padding:10px 16px;border-radius:8px;z-index:60;max-width:90vw;font-size:14.5px';document.body.appendChild(e)}e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4500)}
+let toastT;function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0A183D;color:#fff;padding:10px 16px;border-radius:8px;z-index:60;max-width:90vw;font-size:14.5px';document.body.appendChild(e)}e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4500)}
 
 /* ================= cálculos ================= */
 const FICHA_SECS=[['Component',t=>[t.ficha.component.nombre,t.ficha.component.serie,t.ficha.component.instalacion,t.ficha.component.etiqueta]],['Type',t=>[t.ficha.type.nombre,t.ficha.type.fab,t.ficha.type.mod,t.ficha.type.vida,t.ficha.type.categoria]],['System',t=>[t.ficha.system.nombre,t.ficha.system.categoria]],['Space',t=>[t.ficha.space.nombre,t.ficha.space.planta]],
@@ -332,17 +332,17 @@ let after=()=>{};
 function render(){const r=$('#root');if(!S.user){r.innerHTML=vLogin();after=()=>{};return}
  if(S.user.role!=='resp'&&!T().activo.nombre&&S.sec!=='jer')S.sec='jer';
  r.innerHTML=vShell();after();}
-function vLogin(){return `<div class="login"><div class="brand"><div class="logo">OPERA<b>.</b><span class="by">by myO&amp;M</span></div>
- <div><h1>Plataforma de operación inteligente de activos</h1><p>Módulo activo: <b style="color:#fff">Inteligencia operativa y caso de negocio</b>. Campus ETSAM · edificio principal.</p></div>
- <div class="meta">Máster en Metodología y Gestión BIM · ETSAM · BIM para Operación y Mantenimiento · Sesiones 4 y 5</div></div>
- <form id="fLogin" novalidate><h2>Iniciar sesión</h2><p class="mut">Escribe el código del curso que te ha dado la responsable, elige tu equipo y escribe tu nombre.</p>
- <div><label class="f" for="lCurso">Código del curso</label><input id="lCurso" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(S.ses?.curso||'')}" style="text-transform:uppercase;letter-spacing:1px"></div>
+function vLogin(){return `<div class="login"><div class="brand"><img class="brand-logo" src="assets/opera-logo-claro.png" alt="OPERA by myO&amp;M" width="240" height="73">
+ <div><h1>Operación inteligente de activos</h1><p>Ficha COBie de cada activo, incidencias, KPIs, caso de negocio y gobernanza del dato, en equipo y en tiempo real.</p></div>
+ <div class="meta"><a href="https://myoandm.es">myoandm.es</a> · <a href="https://myoandm.es/aviso-legal/">Aviso legal</a> · <a href="https://myoandm.es/privacidad/">Privacidad</a> · <a href="https://myoandm.es/cookies/">Cookies</a></div></div>
+ <form id="fLogin" novalidate><h2>Iniciar sesión</h2><p class="mut">Escribe el código de acceso, elige tu equipo y escribe tu nombre.</p>
+ <div><label class="f" for="lCurso">Código de acceso</label><input id="lCurso" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(S.ses?.curso||'')}" style="text-transform:uppercase;letter-spacing:1px"></div>
  <div class="teams" role="radiogroup" aria-label="Equipo">${[1,2,3,4].map(n=>`<label><input type="radio" name="team" value="${n}"><span><b>Equipo ${n}</b><br><span class="small mut">${esc(S.teams[n].nombre!=='Equipo '+n?S.teams[n].nombre:'')}</span></span></label>`).join('')}
  <label style="grid-column:1/-1"><input type="radio" name="team" value="resp"><span><b>Responsable del módulo</b><br><span class="small mut">Acceso con clave</span></span></label></div>
  <div><label class="f" for="lName">Nombre</label><input id="lName" autocomplete="name" placeholder="Nombre y apellido"></div>
  <div id="lKeyW" hidden><label class="f" for="lKey">Clave de la responsable</label><input id="lKey" type="password" autocomplete="off"></div>
  <p class="err" id="lErr" role="alert"></p><button class="pri" type="submit">Entrar</button></form></div>`}
-function vElegir(){const t=T();return `<div style="max-width:1000px;margin:0 auto;padding:40px 20px"><div class="logo" style="color:var(--g)">OPERA<b style="color:var(--amb)">.</b><span class="by">by myO&amp;M</span></div>
+function vElegir(){const t=T();return `<div style="max-width:1000px;margin:0 auto;padding:40px 20px"><img src="assets/opera-logo.png" alt="OPERA by myO&amp;M" width="200" height="61" style="display:block;height:auto">
  <h2>Selección del activo · ${esc(t.nombre)}</h2><p class="mut">Elige el activo del edificio con el que trabajará el equipo durante el módulo, o introduce uno propio. Los datos son los facilitados por la propiedad; lo que falta lo completa el equipo.</p>
  <div class="g3">${ACTIVOS.map(a=>`<button class="card" style="text-align:left;height:auto;padding:16px;display:block" data-pick="${a.id}"><b>${esc(a.nombre)}</b><br><span class="small mut">${esc([a.ubic,[a.fab,a.mod].filter(Boolean).join(' ')].filter(Boolean).join(' · ')||'Ubicación a completar')}</span><br><span class="small">${esc(a.datos)}</span>${a.completar?'<br><span class="small warn">Fabricante y modelo: a completar por el equipo</span>':''}</button>`).join('')}</div>
  <form class="card" id="fPropio" novalidate><h3>Activo propio</h3><div class="g3">
@@ -355,7 +355,7 @@ function propioForm(){return `<form class="card" id="fPropio" novalidate><h3>O i
  <div class="row" style="margin-top:12px"><button class="pri" type="submit" data-free>Usar este activo</button><span class="err" id="pErr"></span></div></form>`}
 function vShell(){const resp=isResp();const t=T();const a=t.activo;
  const nav=resp?[['panel','Panel de equipos'],['jer','Jerarquía funcional'],...SECS]:[['jer','Jerarquía funcional'],...SECS];const numOf=k=>k==='panel'?'··':k==='jer'?'00':String(SECS.findIndex(s=>s[0]===k)+1).padStart(2,'0');
- return `<div class="shell"><aside><div class="logo">OPERA<b>.</b><span class="by">by myO&amp;M</span></div><div class="mod">Inteligencia operativa y caso de negocio</div>
+ return `<div class="shell"><aside><img class="side-logo" src="assets/opera-logo-claro.png" alt="OPERA by myO&amp;M" width="150" height="46"><div class="mod">Inteligencia operativa y caso de negocio</div>
  <nav aria-label="Secciones">${nav.map(([k,l],i)=>{const st=k==='panel'||k==='jer'?'':secStatus(t,k);return `<button data-sec="${k}" ${S.sec===k?'aria-current="page"':''}><span class="num">${numOf(k)}</span><span>${esc(l)}</span>${st&&k!=='exp'?`<span class="st ${st}">${ST[st]}</span>`:''}</button>`}).join('')}</nav>
  <div class="who">${resp?'<b>Responsable del módulo</b>':`<b>${esc(t.nombre)}</b>`}<br>${esc(S.user.name)}<div class="sync" id="sync">${S.mode==='db'?'Conectado · compartido':'Guardado en este navegador'}</div><button data-act="logout">Cerrar sesión</button></div></aside>
  <div><header class="ah"><div class="asset"><span>${resp&&S.sec!=='panel'?`Viendo: ${esc(t.nombre)}`:'Activo seleccionado'}</span><b>${esc(a.nombre||'Sin activo')}${a.fab||a.mod?' · '+esc([a.fab,a.mod].filter(Boolean).join(' ')):''}</b><span>${esc(a.ubic||'Ubicación a completar')} · Campus ETSAM · edificio principal</span></div><span class="sp"></span>
@@ -531,7 +531,7 @@ function vPanel(){return `<div class="sechead"><h2>Panel de equipos</h2><p class
 function expHTML(n){const t=S.teams[n],c=negocio(t),L=loi(t),G=guion(t),ts=ticketStats(t),g=firstGap(t),r=rubAvg(n);
  const tb=(rows,hd)=>`<table>${hd?`<tr>${hd.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:''}${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
  const f=t.ficha,src=p=>({ia:'IA sin validar',val:'IA validado',user:'Usuario'}[f.src[p]]||'');
- return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Expediente OPERA by myO&amp;M · ${esc(t.nombre)}</title><style>body{font:13px/1.5 Arial,sans-serif;color:#13201B;margin:0}main{max-width:900px;margin:0 auto;padding:28px}h1{font-size:22px;margin:0}h2{font-size:16px;border-bottom:2px solid #2F6B55;padding-bottom:3px;margin:22px 0 8px;break-after:avoid}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #dfe5e1;padding:4px 6px;text-align:left;vertical-align:top}th{background:#D7EBE1}.m{color:#5d6b65}.d{background:#fff6d6;padding:1px 5px;font-size:11px}tr{break-inside:avoid}</style></head><body><main>
+ return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Expediente OPERA by myO&amp;M · ${esc(t.nombre)}</title><style>body{font:13px/1.5 Arial,sans-serif;color:#13201B;margin:0}main{max-width:900px;margin:0 auto;padding:28px}h1{font-size:22px;margin:0}h2{font-size:16px;border-bottom:2px solid #017D79;padding-bottom:3px;margin:22px 0 8px;break-after:avoid}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #dfe5e1;padding:4px 6px;text-align:left;vertical-align:top}th{background:#D7EBE1}.m{color:#5d6b65}.d{background:#fff6d6;padding:1px 5px;font-size:11px}tr{break-inside:avoid}</style></head><body><main>
  <h1>Expediente OPERA · ${esc(t.nombre)}</h1><p class="m">Módulo «Inteligencia operativa y caso de negocio» · Campus ETSAM, edificio principal · Exportado el ${esc(new Date().toLocaleString('es-ES'))}<br>Miembros: ${esc(t.miembros.join(', ')||'—')}</p>
  <h2>Activo</h2>${tb([['Activo',t.activo.nombre],['Ubicación',t.activo.ubic],['Fabricante / modelo',[t.activo.fab,t.activo.mod].filter(Boolean).join(' ')],['Datos de partida',t.activo.datos],['Problema más frecuente',t.activo.problema]])}
  <h2>Jerarquía funcional e hipótesis</h2>${t.activoId?`<p>${esc(ruta('e-'+t.activoId).map(x=>x.n).join(' → '))}</p>`:''}${Object.keys(t.hipotesis||{}).length?tb(Object.entries(t.hipotesis).filter(([,v])=>v).map(([k,v])=>[nombreNodo(k),v]),['Equipo analizado','Hipótesis del equipo']):'<p class="m">Sin hipótesis registradas.</p>'}
@@ -566,7 +566,7 @@ async function genIA(){const t=T(),f=t.ficha,a=t.activo,m=$('#genMsg'),b=$('#bGe
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='fLogin'){const team=f.querySelector('input[name=team]:checked')?.value,name=$('#lName').value.trim(),err=$('#lErr');
   if(!team){err.textContent='Elige tu equipo.';return}if(!name){err.textContent='Escribe tu nombre.';$('#lName').focus();return}
-  const curso=$('#lCurso').value.trim().toUpperCase();if(!curso){err.textContent='Escribe el código del curso.';$('#lCurso').focus();return}
+  const curso=$('#lCurso').value.trim().toUpperCase();if(!curso){err.textContent='Escribe el código de acceso.';$('#lCurso').focus();return}
   entrar(f,{team,name,curso,clave:team==='resp'?$('#lKey').value.trim():''});return}
  if(f.id==='fPropio'){const nom=$('#pNom').value.trim();if(!nom){$('#pErr').textContent='Indica el nombre del activo.';return}
   const t=T();t.activoId='';t.activo={nombre:nom,ubic:$('#pUb').value.trim(),fab:$('#pFab').value.trim(),mod:$('#pMod').value.trim(),problema:$('#pPro').value.trim(),datos:''};initFicha(t);touch(t.n);render();return}
