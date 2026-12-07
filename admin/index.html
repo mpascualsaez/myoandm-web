@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administración · myoandm.es</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0d1820);--card:light-dark(#fff,#13222c);--ink:light-dark(#16232c,#e6ecef);--mut:light-dark(#56656f,#9aabb5);--line:light-dark(#dcd8ce,#24343f);--deep:#0f2a3a;--cu:#c27a45;--cu2:light-dark(#a4602f,#e0a06c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0 0 .5em}
+header{background:var(--deep);color:#eef3f5}header .w{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{font-family:Archivo;font-weight:700;font-size:19px;color:#fff;text-decoration:none}.logo span{color:var(--cu)}
+.w{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}.sp{flex:1}
+main{padding:28px 0 60px}.mut{color:var(--mut)}.small{font-size:14px}
+button,.btn{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.p{background:var(--cu);border-color:var(--cu);color:#fff;font-weight:600}header button{background:transparent;color:#eef3f5;border-color:#3b6176}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cu);outline-offset:1px}
+input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;flex:none}.tabs button[aria-selected=true]{border-bottom-color:var(--cu);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.kpi b{display:block;font-family:Archivo;font-size:28px;line-height:1.1}.kpi span{font-size:14px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{font-size:13px;color:var(--mut);white-space:nowrap}td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--cu2);font-weight:600}.login{max-width:520px;margin:40px auto;text-align:center}
+.det{border-left:4px solid var(--cu)}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="logo" href="../">my<span>O&amp;M</span></a><span class="mut" style="color:#9fb5c1">Administración</span><span class="sp"></span><span id="who" class="small" style="color:#c9d7de"></span><button id="bOut" hidden>Cerrar sesión</button></div></header>
+<main class="w" id="app">
+ <div class="card login" id="login">
+  <h2>Acceso de administración</h2>
+  <p class="mut">Inicia sesión con tu cuenta de Google. Solo la cuenta autorizada puede ver los datos.</p>
+  <div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div>
+  <p class="err" id="lerr" role="alert"></p>
+ </div>
+ <div id="panel" hidden></div>
+</main>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+{
+  const API = 'https://myoandm-ia.mpascualsaez.workers.dev';
+  const CLIENT_ID = '836474799764-6c66kv45vh66i7css6b5jvjv0tgbrmgh.apps.googleusercontent.com';
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const eur = (n) => (isFinite(n) ? Number(n).toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }) : '—');
+  const fecha = (s) => (s ? new Date(s).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+  const $ = (s) => document.querySelector(s);
+  const S = { token: null, email: '', tab: 'interes', interes: [], registros: [], filtro: '', detalle: null };
+  try { const t = JSON.parse(sessionStorage.getItem('myoandm.admin') || 'null'); if (t && t.exp > Date.now()) { S.token = t.token; S.email = t.email; } } catch (e) {}
+
+  async function api(ruta) {
+    const r = await fetch(API + ruta, { headers: { authorization: 'Bearer ' + S.token } });
+    if (r.status === 401) { salir('La sesión no es válida o la cuenta no está autorizada.'); throw new Error('401'); }
+    if (!r.ok) throw new Error('El servidor respondió ' + r.status);
+    return r.json();
+  }
+  function salir(msg) {
+    S.token = null;
+    try { sessionStorage.removeItem('myoandm.admin'); } catch (e) {}
+    try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+    $('#panel').hidden = true; $('#login').hidden = false; $('#bOut').hidden = true; $('#who').textContent = '';
+    $('#lerr').textContent = msg || '';
+  }
+  function decode(jwt) { try { return JSON.parse(decodeURIComponent(escape(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return {}; } }
+
+  window.onGoogle = async (resp) => {
+    const p = decode(resp.credential);
+    S.token = resp.credential; S.email = p.email || '';
+    try { sessionStorage.setItem('myoandm.admin', JSON.stringify({ token: S.token, email: S.email, exp: (p.exp || 0) * 1000 })); } catch (e) {}
+    await cargar();
+  };
+  function initGoogle() {
+    if (!window.google?.accounts?.id) { setTimeout(initGoogle, 300); return; }
+    google.accounts.id.initialize({ client_id: CLIENT_ID, callback: window.onGoogle, auto_select: false, ux_mode: 'popup' });
+    google.accounts.id.renderButton($('#gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'es' });
+  }
+
+  async function cargar() {
+    $('#login').hidden = true; $('#panel').hidden = false; $('#bOut').hidden = false; $('#who').textContent = S.email;
+    $('#panel').innerHTML = '<p class="mut">Cargando datos…</p>';
+    try {
+      const [a, b] = await Promise.all([api('/admin/interes'), api('/admin/registros')]);
+      S.interes = a.filas || []; S.registros = b.filas || [];
+      pintar();
+    } catch (e) { if (e.message !== '401') $('#panel').innerHTML = `<p class="err">No se pudieron cargar los datos: ${esc(e.message)}</p>`; }
+  }
+
+  function pintar() {
+    const f = S.filtro.toLowerCase();
+    const int = S.interes.filter((x) => !f || JSON.stringify(x).toLowerCase().includes(f));
+    const reg = S.registros.filter((x) => !f || JSON.stringify(x).toLowerCase().includes(f));
+    $('#panel').innerHTML = `
+    <div class="kpis"><div class="kpi"><b>${S.interes.length}</b><span>Interesados en el libro</span></div><div class="kpi"><b>${S.registros.length}</b><span>Análisis guardados en la aplicación</span></div>
+    <div class="kpi"><b>${S.registros.length ? esc(fecha(S.registros[0].actualizado)) : '—'}</b><span>Último análisis</span></div></div>
+    <div class="row" style="margin-bottom:12px"><input id="q" placeholder="Buscar" value="${esc(S.filtro)}" style="flex:1;min-width:200px" aria-label="Buscar"><button id="bRe">Actualizar</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-t="interes" aria-selected="${S.tab === 'interes'}">Interesados en el libro (${int.length})</button><button role="tab" data-t="registros" aria-selected="${S.tab === 'registros'}">Análisis de la aplicación (${reg.length})</button></div>
+    ${S.tab === 'interes' ? `<div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Interesados en «O&amp;M con BIM»</h3><span class="sp"></span><button id="bCsv">Descargar CSV</button></div>
+      ${int.length ? `<div class="scroll"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Correo</th><th>Organización</th><th>Perfil</th><th>Comentario</th></tr></thead><tbody>${int.map((x) => `<tr><td class="n">${esc(fecha(x.fecha))}</td><td>${esc(x.nombre)}</td><td>${esc(x.email)}</td><td>${esc(x.organizacion)}</td><td>${esc(x.perfil)}</td><td>${esc(x.comentario)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Todavía no hay interesados.</p>'}</div>`
+    : `<div class="card"><h3>Análisis generados en la Suite O&amp;M</h3>
+      ${reg.length ? `<div class="scroll"><table><thead><tr><th>Actualizado</th><th>Activo</th><th>Fabricante · modelo</th><th class="n">Tareas</th><th class="n">Coste anual</th><th class="n">Incidencias</th><th>Último evento</th><th></th></tr></thead><tbody>${reg.map((x) => `<tr><td class="n">${esc(fecha(x.actualizado))}</td><td>${esc(x.activo)}</td><td>${esc([x.fabricante, x.modelo].filter(Boolean).join(' · ') || '—')}</td><td class="n">${esc(x.tareas)}</td><td class="n">${eur(x.costeAnual)}</td><td class="n">${esc(x.incidencias)}</td><td>${esc({ analisis: 'Análisis', edicion: 'Edición', exportacion: 'Exportación' }[x.evento] || x.evento)}</td><td><button data-id="${esc(x.id)}">Ver</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Todavía no hay análisis guardados.</p>'}</div>
+      <div id="det"></div>
+      <p class="small mut">Los datos de OPERA (sesiones 4 y 5) se guardan en su propio panel de la responsable, dentro de la aplicación OPERA.</p>`}`;
+    $('#q').oninput = (e) => { S.filtro = e.target.value; const pos = e.target.selectionStart; pintar(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); };
+    $('#bRe').onclick = cargar;
+    document.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { S.tab = b.dataset.t; pintar(); }));
+    $('#bCsv') && ($('#bCsv').onclick = csv);
+    document.querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => detalle(b.dataset.id)));
+  }
+
+  function descargar(nombre, contenido, tipo) {
+    const u = URL.createObjectURL(new Blob([contenido], { type: tipo })), a = document.createElement('a');
+    a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  }
+  function csv() {
+    const cols = ['fecha', 'nombre', 'email', 'organizacion', 'perfil', 'comentario', 'consentimiento'];
+    const cel = (v) => { let t = String(v ?? ''); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+    descargar('interesados-libro-om-con-bim.csv', '﻿' + [cols.join(';'), ...S.interes.map((f) => cols.map((c) => cel(f[c])).join(';'))].join('\r\n'), 'text/csv;charset=utf-8');
+  }
+
+  async function detalle(id) {
+    const box = $('#det'); box.innerHTML = '<p class="mut">Cargando análisis…</p>';
+    try {
+      const r = await api('/admin/registro?id=' + encodeURIComponent(id));
+      const d = r.data || {}, tasks = d.tasks || [], inc = d.incidents || [], cobie = d.cobie || {}, twin = d.twin || {};
+      const hojas = Object.entries(cobie).filter(([, v]) => v && v.length).map(([k, v]) => `${esc(k)} (${v.length})`).join(', ') || 'Sin filas';
+      box.innerHTML = `<div class="card det"><div class="row"><h3 style="margin:0">${esc(r.activo)}</h3><span class="sp"></span><button id="bJson">Descargar JSON</button><button id="bCerrar">Cerrar</button></div>
+      <p class="mut small">${esc([r.fabricante, r.modelo].filter(Boolean).join(' · '))} · creado ${esc(fecha(r.creado))} · actualizado ${esc(fecha(r.actualizado))}</p>
+      ${r.form?.desc ? `<p><b>Contexto:</b> ${esc(r.form.desc)}</p>` : ''}<p><b>Hojas COBie con datos:</b> ${hojas}</p>
+      <h3>Plan de mantenimiento</h3>${tasks.length ? `<div class="scroll"><table><thead><tr><th>Tarea</th><th>Tipo</th><th>Frecuencia</th><th class="n">Int./año</th><th class="n">Horas</th><th>Perfil</th></tr></thead><tbody>${tasks.map((t) => `<tr><td>${esc(t.name)}</td><td>${esc(t.type)}</td><td>${esc(t.freq)}</td><td class="n">${esc(t.perYear)}</td><td class="n">${esc(t.hours)}</td><td>${esc(t.skill)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Sin tareas.</p>'}
+      <h3>Incidencias potenciales</h3>${inc.length ? `<ul>${inc.map((i) => `<li><b>${esc(i.symptom)}</b> · ${esc(i.component)} · ${esc(i.severity)}</li>`).join('')}</ul>` : '<p class="mut">Sin incidencias.</p>'}
+      <h3>Gemelo digital</h3>${(twin.domains || []).length ? `<div class="scroll"><table><thead><tr><th>Dominio</th><th class="n">Calidad</th><th>Gap</th><th>Prioridad</th></tr></thead><tbody>${twin.domains.map((x) => `<tr><td>${esc(x.label)}</td><td class="n">${esc(x.score === '' ? '—' : x.score)}</td><td>${esc(x.gap)}</td><td>${esc(x.priority)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Sin datos.</p>'}</div>`;
+      $('#bJson').onclick = () => descargar(`analisis-${String(r.activo || id).replace(/[^\w-]+/g, '-')}.json`, JSON.stringify(r, null, 1), 'application/json');
+      $('#bCerrar').onclick = () => (box.innerHTML = '');
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) { if (e.message !== '401') box.innerHTML = `<p class="err">No se pudo cargar: ${esc(e.message)}</p>`; }
+  }
+
+  $('#bOut').onclick = () => salir();
+  if (S.token) cargar();
+  initGoogle();
+}
+</script>
+</body>
+</html>

@@ -134,12 +134,18 @@ const NO_WEB='Extracción generada por IA sin búsqueda web ni consulta de catá
 
 /* ---------- estado ---------- */
 const S={form:{name:'',maker:'',model:'',desc:'',rate:45},data:null,view:'form',sheet:'Facility',sel:null,run:null,analyzedAt:null};
-function emptyData(){const cobie={};SHEETS.forEach(s=>cobie[s]=[]);
- return{cobie,tasks:[],incidents:[],twin:{domains:DOMAINS.map(([key,label])=>({key,label,source:'',system:'',score:'',coverage:'',freq:'',owner:'',gap:'',action:'',priority:'',dependency:''})),sensors:[]},
+function emptyData(){const cobie={};const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^a-z0-9-]/gi,'');SHEETS.forEach(s=>cobie[s]=[]);
+ return{id,cobie,tasks:[],incidents:[],twin:{domains:DOMAINS.map(([key,label])=>({key,label,source:'',system:'',score:'',coverage:'',freq:'',owner:'',gap:'',action:'',priority:'',dependency:''})),sensors:[]},
  tco:{capex:'',install:'',energy:'',maintMode:'plan',maintManual:'',infl:'',degr:'',aging:'',horizon:'15',life:'',lifeBasis:'',disc:'',low:'',high:''},
  notes:{cobie:[],mant:[],twin:[],tco:[]},pending:[],sourceNote:NO_WEB,sources:[]}}
 try{const raw=sessionStorage.getItem('suiteOM');if(raw){const o=JSON.parse(raw);if(o&&o.form){Object.assign(S.form,o.form);S.data=o.data||null;S.analyzedAt=o.analyzedAt||null;if(S.data)S.view='cobie'}}}catch(e){}
-let saveT;function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{sessionStorage.setItem('suiteOM',JSON.stringify({form:S.form,data:S.data,analyzedAt:S.analyzedAt}));$('#saveState').textContent='Cambios guardados en esta sesión'}catch(e){$('#saveState').textContent=''}},400)}
+/* Guardado del análisis para la responsable (solo en myoandm.es, a través del intermediario) */
+let remT=null;
+function remoteURL(){return /^https:\/\//.test(PROXY_URL)&&!sampleFn?PROXY_URL.replace(/\/$/,'')+'/registro':''}
+async function guardarRemoto(evento){const url=remoteURL();if(!url||!S.data)return;if(!S.data.id)S.data.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ const c=aiCfg().code;try{await fetch(url,{method:'POST',headers:{'content-type':'application/json',...(c?{'x-codigo':c}:{})},body:JSON.stringify({id:S.data.id,evento,form:S.form,resumen:{tareas:S.data.tasks.length,costeAnual:Math.round(mTot().c)||0,incidencias:S.data.incidents.length},data:S.data})})}catch(e){}}
+function programarRemoto(){if(!remoteURL())return;clearTimeout(remT);remT=setTimeout(()=>guardarRemoto('edicion'),60000)}
+let saveT;function persist(){programarRemoto();clearTimeout(saveT);saveT=setTimeout(()=>{try{sessionStorage.setItem('suiteOM',JSON.stringify({form:S.form,data:S.data,analyzedAt:S.analyzedAt}));$('#saveState').textContent='Cambios guardados en esta sesión'}catch(e){$('#saveState').textContent=''}},400)}
 addEventListener('beforeunload',e=>{if(S.data){e.preventDefault();e.returnValue=''}});
 
 /* ---------- modal ---------- */
@@ -170,6 +176,7 @@ function vForm(){after=()=>{};const F=S.form;return `
 </div>
 <details class="full" style="margin-top:14px"><summary class="small" style="cursor:pointer;min-height:32px">Conexión con la IA (opcional)</summary><p class="mut small" style="margin:8px 0 0">En myoandm.es la IA ya está incluida, con un límite diario de análisis. Si tienes tu propia clave de Anthropic, puedes usarla sin límite.</p><div class="grid2" style="margin-top:10px"><div><label for="aiKey">Clave de la API de Anthropic</label><input id="aiKey" data-ai="key" type="password" autocomplete="off" value="${esc(aiCfg().key||'')}" placeholder="sk-ant-…"></div><div><label for="aiModel">Modelo</label><input id="aiModel" data-ai="model" value="${esc(aiCfg().model||'')}" placeholder="${DEFAULT_MODEL}"></div><div><label for="aiCode">Código de acceso (si te lo han dado)</label><input id="aiCode" data-ai="code" autocomplete="off" value="${esc(aiCfg().code||'')}" placeholder="Opcional"></div><p class="full mut small" style="margin:0">La clave y el código se guardan solo en esta pestaña (sessionStorage). La clave se envía únicamente a api.anthropic.com. Dentro de Claude no hace falta nada de esto.</p></div></details>
 <p id="fErr" class="note err" hidden></p>
+<p class="mut small" style="margin:10px 0 0">En myoandm.es, los análisis que generes se guardan para que la responsable del curso pueda revisarlos. No introduzcas datos personales en la descripción.</p>
 <div class="row" style="margin-top:16px">
  ${S.data?`<button type="button" class="pri" data-act="continue">Continuar con los datos actuales</button><button type="button" data-act="analyze">Nuevo análisis</button>`:`<button type="submit" class="pri">Analizar activo</button>`}
  <span class="sp"></span><button type="button" class="ghost" data-act="blank">Empezar sin IA (estructura vacía)</button>
@@ -279,7 +286,7 @@ async function runFrom(i){const R=S.run;R.err='';const sample=await getSample();
   try{ctrl=new AbortController();const res=await sample(RUN[k][2](),{signal:ctrl.signal,modelTier:'default',onText:({text})=>{R.chars=text==='Thinking...'?'Analizando…':text.length.toLocaleString('es-ES')+' caracteres recibidos';const el=$('#pChars');if(el)el.textContent=R.chars}});
    if(res.truncated)throw new Error('La respuesta llegó truncada.');applyStep(RUN[k][0],parseJSON(res.text),R.data);R.status[k]='done'}
   catch(e){R.status[k]='err';R.err=(e&&e.code==='rate_limited'&&!e.message?'Demasiadas solicitudes seguidas; espera un momento y reintenta. ':e&&e.code==='not_granted'?'Permiso de IA no concedido. ':'')+(e?.message||'Error desconocido.');updProg();return}}
- S.data=R.data;S.analyzedAt=new Date().toISOString();S.run=null;persist();go('cobie')}
+ S.data=R.data;S.analyzedAt=new Date().toISOString();S.run=null;persist();guardarRemoto('analisis');go('cobie')}
 function vProgress(){after=updProg;return `<h2>Analizando «${esc(S.form.name)}»</h2><div class="card"><p class="mut">Se generan tres bloques en orden. Si alguno falla se muestra el error: no se sustituye por datos inventados.</p><ul class="prog" id="prog"></ul><p class="mut small" id="pChars"></p><div id="pErr"></div></div>`}
 function updProg(){const R=S.run,u=$('#prog');if(!R||!u)return;u.innerHTML=RUN.map((s,i)=>`<li><span class="dot ${R.status[i]}"></span><span>${esc(s[1])}</span><span class="sp"></span><span class="mut small">${{wait:'En espera',run:'En curso',done:'Completado',err:'Error'}[R.status[i]]}</span></li>`).join('');
  $('#pChars').textContent=R.status.includes('run')?R.chars:'';
@@ -457,7 +464,7 @@ function vExp(){after=async()=>{if(!dlChecked){try{dl=window.claude?.use?await w
 <div class="exp">${XP.map(([k,t,d],i)=>`<div class="card"><h3>${i+1}. ${t}</h3><p class="mut small">${d}</p><div class="row"><button class="pri" data-dl="${k}">Descargar .html</button><button data-copy="${k}">Copiar HTML</button></div><p class="small" data-dlmsg="${k}"></p></div>`).join('')}</div>
 ${foot(['tco','TCO'])}`}
 const slug=s=>(s||'activo').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'activo';
-async function download(k){const x=XP.find(e=>e[0]===k),m=document.querySelector(`[data-dlmsg="${k}"]`);const html=x[3](),fn=`${slug(S.form.name)}-${k==='cobie'?'COBie':k==='mant'?'Mantenimiento':k==='twin'?'Gemelo-digital':'TCO'}.html`;
+async function download(k){guardarRemoto('exportacion');const x=XP.find(e=>e[0]===k),m=document.querySelector(`[data-dlmsg="${k}"]`);const html=x[3](),fn=`${slug(S.form.name)}-${k==='cobie'?'COBie':k==='mant'?'Mantenimiento':k==='twin'?'Gemelo-digital':'TCO'}.html`;
  if(!dl){try{const u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);m.style.color='var(--ok)';m.textContent='Descargado: '+fn}catch(e){m.style.color='var(--red)';m.textContent='No se pudo descargar. Usa «Copiar HTML».'}return}
  try{await dl.save({filename:fn,data:new Blob([html],{type:'text/html'})});m.style.color='var(--ok)';m.textContent='Descargado: '+fn}catch(e){m.style.color='var(--red)';m.textContent=e?.code==='declined'?'Descarga cancelada.':e?.code==='rate_limited'?'Hay otra descarga en curso; espera un momento.':'No se pudo descargar ('+(e?.code||'error')+'). Usa «Copiar HTML».'}}
 
