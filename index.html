@@ -162,7 +162,7 @@ function vForm(){after=()=>{};const F=S.form;return `
  <div><label for="fRate">Tarifa OPEX (Asignación HH en €)</label><input id="fRate" data-f="rate" inputmode="decimal" value="${esc(F.rate)}" placeholder="€/hora"></div>
  <div class="mut small" style="align-self:end">Tarifa horaria por defecto para las tareas de mantenimiento. Cada tarea puede tener la suya.</div>
 </div>
-<details class="full" style="margin-top:14px"><summary class="small" style="cursor:pointer;min-height:32px">Conexión con la IA (solo si abres la app fuera de Claude)</summary><div class="grid2" style="margin-top:10px"><div><label for="aiKey">Clave de la API de Anthropic</label><input id="aiKey" data-ai="key" type="password" autocomplete="off" value="${esc(aiCfg().key||'')}" placeholder="sk-ant-…"></div><div><label for="aiModel">Modelo</label><input id="aiModel" data-ai="model" value="${esc(aiCfg().model||'')}" placeholder="${DEFAULT_MODEL}"></div><p class="full mut small" style="margin:0">La clave se guarda solo en esta pestaña (sessionStorage) y se envía únicamente a api.anthropic.com. Dentro de Claude no hace falta.</p></div></details>
+<details class="full" style="margin-top:14px"><summary class="small" style="cursor:pointer;min-height:32px">Conexión con la IA (opcional)</summary><p class="mut small" style="margin:8px 0 0">En myoandm.es la IA ya está incluida, con un límite diario de análisis. Si tienes tu propia clave de Anthropic, puedes usarla sin límite.</p><div class="grid2" style="margin-top:10px"><div><label for="aiKey">Clave de la API de Anthropic</label><input id="aiKey" data-ai="key" type="password" autocomplete="off" value="${esc(aiCfg().key||'')}" placeholder="sk-ant-…"></div><div><label for="aiModel">Modelo</label><input id="aiModel" data-ai="model" value="${esc(aiCfg().model||'')}" placeholder="${DEFAULT_MODEL}"></div><div><label for="aiCode">Código de acceso (si te lo han dado)</label><input id="aiCode" data-ai="code" autocomplete="off" value="${esc(aiCfg().code||'')}" placeholder="Opcional"></div><p class="full mut small" style="margin:0">La clave y el código se guardan solo en esta pestaña (sessionStorage). La clave se envía únicamente a api.anthropic.com. Dentro de Claude no hace falta nada de esto.</p></div></details>
 <p id="fErr" class="note err" hidden></p>
 <div class="row" style="margin-top:16px">
  ${S.data?`<button type="button" class="pri" data-act="continue">Continuar con los datos actuales</button><button type="button" data-act="analyze">Nuevo análisis</button>`:`<button type="submit" class="pri">Analizar activo</button>`}
@@ -177,13 +177,21 @@ const AIK='suiteOM.ai';
 function aiCfg(){try{return JSON.parse(sessionStorage.getItem(AIK)||'{}')}catch(e){return{}}}
 function setAiCfg(o){try{sessionStorage.setItem(AIK,JSON.stringify({...aiCfg(),...o}))}catch(e){}}
 const DEFAULT_MODEL='claude-sonnet-5-5';
+/* Intermediario de IA de myoandm.es (Cloudflare Worker): guarda la clave en el servidor. */
+const PROXY_URL='https://myoandm-ia.mpascualsaez.workers.dev/';
+function proxySample(url,code){return async(prompt,opts={})=>{let r;
+ try{r=await fetch(url,{method:'POST',signal:opts.signal,headers:{'content-type':'application/json',...(code?{'x-codigo':code}:{})},body:JSON.stringify({prompt})})}
+ catch(e){if(e?.name==='AbortError')throw new Error('Análisis cancelado.');throw new Error('No se pudo conectar con el servicio de IA de la web.')}
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok)throw{code:r.status===429?'rate_limited':r.status===401?'not_granted':'api_error',message:j?.error?.message||`El servicio de IA respondió ${r.status}.`};
+ opts.onText&&opts.onText({text:j.text||'',delta:j.text||''});return{text:j.text||'',truncated:!!j.truncated}}}
 function apiSample(key,model){return async(prompt,opts={})=>{let r;
  try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:opts.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model||DEFAULT_MODEL,max_tokens:16000,messages:[{role:'user',content:prompt}]})})}
  catch(e){if(e?.name==='AbortError')throw new Error('Análisis cancelado.');throw new Error('No se pudo conectar con la API de Anthropic ('+(e?.message||'red')+').')}
  if(!r.ok){let m='';try{m=(await r.json())?.error?.message||''}catch(e){}throw{code:r.status===429?'rate_limited':r.status===401?'not_granted':'api_error',message:`La API respondió ${r.status}${m?': '+m:''}.`}}
  const j=await r.json(),text=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');opts.onText&&opts.onText({text,delta:text});return{text,truncated:j.stop_reason==='max_tokens'}}}
 async function getSample(){if(!sampleChecked){try{sampleFn=window.claude?.use?await window.claude.use('sample'):null}catch(e){sampleFn=null}sampleChecked=true}
- if(sampleFn)return sampleFn;const c=aiCfg();return c.key?apiSample(c.key,c.model):null}
+ if(sampleFn)return sampleFn;const c=aiCfg();if(c.key)return apiSample(c.key,c.model);return /^https:\/\//.test(PROXY_URL)?proxySample(PROXY_URL,c.code):null}
 function ctx(){const F=S.form;return `ACTIVO
 - Nombre/tipo: ${F.name}
 - Fabricante: ${F.maker||'(no indicado)'}
@@ -264,7 +272,7 @@ async function runFrom(i){const R=S.run;R.err='';const sample=await getSample();
  for(let k=i;k<RUN.length;k++){R.i=k;R.status[k]='run';R.chars='Enviando…';updProg();
   try{ctrl=new AbortController();const res=await sample(RUN[k][2](),{signal:ctrl.signal,modelTier:'default',onText:({text})=>{R.chars=text==='Thinking...'?'Analizando…':text.length.toLocaleString('es-ES')+' caracteres recibidos';const el=$('#pChars');if(el)el.textContent=R.chars}});
    if(res.truncated)throw new Error('La respuesta llegó truncada.');applyStep(RUN[k][0],parseJSON(res.text),R.data);R.status[k]='done'}
-  catch(e){R.status[k]='err';R.err=(e&&e.code==='rate_limited'?'Demasiadas solicitudes seguidas; espera un momento y reintenta. ':e&&e.code==='not_granted'?'Permiso de IA no concedido. ':'')+(e?.message||'Error desconocido.');updProg();return}}
+  catch(e){R.status[k]='err';R.err=(e&&e.code==='rate_limited'&&!e.message?'Demasiadas solicitudes seguidas; espera un momento y reintenta. ':e&&e.code==='not_granted'?'Permiso de IA no concedido. ':'')+(e?.message||'Error desconocido.');updProg();return}}
  S.data=R.data;S.analyzedAt=new Date().toISOString();S.run=null;persist();go('cobie')}
 function vProgress(){after=updProg;return `<h2>Analizando «${esc(S.form.name)}»</h2><div class="card"><p class="mut">Se generan tres bloques en orden. Si alguno falla se muestra el error: no se sustituye por datos inventados.</p><ul class="prog" id="prog"></ul><p class="mut small" id="pChars"></p><div id="pErr"></div></div>`}
 function updProg(){const R=S.run,u=$('#prog');if(!R||!u)return;u.innerHTML=RUN.map((s,i)=>`<li><span class="dot ${R.status[i]}"></span><span>${esc(s[1])}</span><span class="sp"></span><span class="mut small">${{wait:'En espera',run:'En curso',done:'Completado',err:'Error'}[R.status[i]]}</span></li>`).join('');
