@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPERA · Operación inteligente de activos</title>
+<link rel="icon" href="../assets/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<meta name="claude:search" content="OPERA es una plataforma de gestión de activos para clase: cada equipo entra con su nombre, elige un activo del edificio y completa su ficha COBie, una bandeja de incidencias, KPIs de rendimiento, una auditoría del ecosistema, un caso de negocio, la gobernanza y la presentación con rúbrica. Estética de software CAFM o GMAO con barra lateral verde oscuro, tablas y tarjetas de estado. La responsable ve los cuatro expedientes en paralelo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: software profesional de gestión de activos, sobrio, sin elementos de juego.
+   IDEA: un CAFM/GMAO real: barra lateral de módulo, cabecera con el activo y expediente que se rellena.
+   PICTURE: la propia herramienta: formularios, tablas, tarjetas de KPI y estados.
+   COLOUR and TYPE: tinta #13201B, verde #2F6B55, menta #D7EBE1, ámbar #F2B705 solo para avisos; Bricolage Grotesque, DM Sans y JetBrains Mono (identidad del curso).
+   LAYOUT: barra lateral fija, cabecera de activo, contenido en tarjetas hasta 1240px; apilado en móvil. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f2,#0d1512);--card:light-dark(#fff,#15211c);--ink:light-dark(#13201B,#e4ece8);--mut:light-dark(#5d6b65,#97a8a0);--line:light-dark(#dfe5e1,#26352f);--g:light-dark(#2F6B55,#6fbf9c);--g2:light-dark(#D7EBE1,#1b3529);--side:#13201B;--amb:#F2B705;--ambbg:light-dark(#fff6d6,#3a3010);--ambink:light-dark(#7a5a00,#f2cf62);--bad:light-dark(#8c2f1c,#f0a08c);--badbg:light-dark(#fbe9e4,#3b1f18);--okbg:light-dark(#e3f1e9,#183326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",sans-serif;line-height:1.1;margin:0 0 .45em;text-wrap:balance}h2{font-size:clamp(24px,2.4vw,32px)}h3{font-size:18px}
+.mono{font-family:"JetBrains Mono",monospace;font-size:.92em}.mut{color:var(--mut)}.small{font-size:14px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+textarea{resize:vertical}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+input::placeholder,textarea::placeholder{color:var(--mut);opacity:.6}
+button{font:inherit;font-size:15px;min-height:42px;padding:0 14px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--g);border-color:var(--g);color:light-dark(#fff,#0d1512);font-weight:600}button.sm{min-height:34px;font-size:14px;padding:0 10px}button:disabled{opacity:.45;cursor:not-allowed}
+abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.login .brand{background:var(--side);color:#e4ece8;padding:clamp(32px,6vw,80px);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.logo{font-family:"Bricolage Grotesque";font-weight:700;font-size:30px;letter-spacing:.5px}.logo b{color:#7fc4a4}
+.login .brand h1{font-size:clamp(30px,3.6vw,46px);color:#fff}.login .brand p{color:#b7c9c0;max-width:30em}
+.login .brand .meta{font-size:14px;color:#8aa197}
+.login form{padding:clamp(32px,6vw,80px);display:flex;flex-direction:column;justify-content:center;gap:16px;max-width:560px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.teams label{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;gap:10px;align-items:center;cursor:pointer;background:var(--card)}
+.teams label:has(input:checked){border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g);background:var(--g2)}
+.teams input{width:18px;height:18px;margin:0}
+.err{color:var(--bad);min-height:1.4em;margin:0}
+@media(max-width:760px){.login{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="root"></div>
+
+<style>
+.shell{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#cfdcd5;padding:18px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside .logo{font-size:22px;color:#fff;padding:2px 8px}aside .mod{font-size:13px;color:#8aa197;padding:0 8px}
+aside nav{display:flex;flex-direction:column;gap:2px}
+aside nav button{all:unset;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:14.5px;color:#cfdcd5}
+aside nav button:hover{background:#1c2e27}aside nav button[aria-current=page]{background:#2F6B55;color:#fff}
+aside nav button:focus-visible{outline:2px solid #7fc4a4}
+aside .num{font-family:"JetBrains Mono";font-size:12px;color:#8aa197}aside nav button[aria-current=page] .num{color:#d7ebe1}
+.st{font-size:11.5px;border-radius:10px;padding:1px 7px;white-space:nowrap}.st.p{background:#26352f;color:#9fb3a9}.st.e{background:#5a4a10;color:#f2d777}.st.c{background:#1f4d3c;color:#aee0c7}.st.l{background:#3a2a24;color:#e3b3a5}
+aside .who{margin-top:auto;border-top:1px solid #26352f;padding:12px 8px 0;font-size:14px}aside .who b{color:#fff}aside .who button{all:unset;color:#7fc4a4;cursor:pointer;font-size:13.5px;margin-top:6px}
+.sync{font-size:12.5px;color:#8aa197}
+header.ah{background:var(--card);border-bottom:1px solid var(--line);padding:12px clamp(16px,3vw,32px);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;position:sticky;top:0;z-index:5}
+.ah .asset{display:flex;flex-direction:column}.ah .asset b{font-size:17px}.ah .asset span{font-size:13.5px;color:var(--mut)}
+.ah .sp{flex:1}.ah .chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:14px;padding:3px 10px;background:var(--bg);white-space:nowrap}
+main{padding:22px clamp(16px,3vw,32px) 60px;max-width:1280px}
+.sechead{position:relative;padding-right:min(38%,360px);margin-bottom:14px}
+.sigl{position:absolute;right:0;top:2px;max-width:min(38%,360px);font-size:12.5px;line-height:1.45;color:var(--mut);opacity:.85;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.card h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}
+label.f{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.grow{flex:1}
+.demo{display:inline-block;font-size:12px;font-weight:600;background:var(--ambbg);color:var(--ambink);border-radius:4px;padding:2px 7px;letter-spacing:.2px}
+.note{border-radius:8px;padding:10px 14px;font-size:14.5px;margin:10px 0}.note.w{background:var(--ambbg);color:var(--ambink)}.note.i{background:var(--g2)}.note.b{background:var(--badbg);color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{font-size:12.5px;color:var(--mut);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap;font-family:"JetBrains Mono";font-size:13.5px}
+.scroll{overflow-x:auto}
+.locked{position:relative}.locked::after{content:"";position:absolute;inset:0;background:transparent;cursor:not-allowed}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto}aside nav{flex-direction:row;overflow-x:auto}aside nav button{flex:none}.sechead{padding-right:0}.sigl{position:static;max-width:none;text-align:left;margin-top:4px}.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:12.5px}.stack td:empty{display:none}}
+</style>
+<style>
+.loi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.loi .it{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}.bar i{display:block;height:100%}
+.lv1{background:#b4513a}.lv2{background:#d0802f}.lv3{background:#d6b13a}.lv4{background:#6a9e57}.lv5{background:#2F6B55}
+.src{font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px;font-weight:600;cursor:pointer;border:0;min-height:0;vertical-align:1px}
+.src.ia{background:var(--ambbg);color:var(--ambink)}.src.val{background:var(--okbg);color:var(--g)}.src.user{background:var(--g2);color:var(--g)}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}.kpi b{display:block;font-family:"Bricolage Grotesque";font-size:28px;line-height:1.1}.kpi span{font-size:13.5px;color:var(--mut)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;flex:none}.tabs button[aria-selected=true]{border-bottom-color:var(--g);font-weight:600}
+.abc{display:inline-flex;gap:4px}.abc button{min-width:42px;min-height:36px;font-family:"JetBrains Mono";font-weight:600;padding:0}
+.abc button[aria-pressed=true][data-v=A]{background:#2F6B55;color:#fff;border-color:#2F6B55}.abc button[aria-pressed=true][data-v=B]{background:#d6b13a;color:#13201B;border-color:#d6b13a}.abc button[aria-pressed=true][data-v=C]{background:#b4513a;color:#fff;border-color:#b4513a}
+.tk{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--card)}.tk.ok{border-left:4px solid var(--g)}.tk.co{border-left:4px solid var(--amb)}.tk.re{border-left:4px solid #b4513a}
+.tk q{display:block;font-size:16.5px;quotes:"«" "»";margin-bottom:8px}
+.big{font-family:"Bricolage Grotesque";font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1}
+.timer{font-family:"JetBrains Mono";font-size:clamp(48px,8vw,88px);font-weight:600;line-height:1}
+.slide{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:10px;background:var(--card)}.slide .k{font-family:"JetBrains Mono";font-size:12px;color:var(--g)}
+.cols4{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;overflow-x:auto}
+.ok{color:var(--g)}.warn{color:var(--ambink)}.bad{color:var(--bad)}
+.jgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:start}.jtree{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto;padding:12px}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding:0}ul.tree ul{padding-left:16px;border-left:1px solid var(--line);margin-left:8px}
+ul.tree summary{list-style:none;cursor:pointer}ul.tree summary::-webkit-details-marker{display:none}
+.jn{all:unset;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;width:100%;box-sizing:border-box;font-size:14.5px}.jn:hover{background:var(--g2)}.jn.on{background:var(--g);color:#fff}.jn.on .lv,.jn.on .mut{color:#d7ebe1}.jn:focus-visible{outline:2px solid var(--g)}
+.jn .lv{font-family:"JetBrains Mono";font-size:11px;color:var(--mut);min-width:78px}.jn .nm{flex:1;min-width:140px}
+@media(max-width:900px){.jgrid{grid-template-columns:minmax(0,1fr)}.jtree{position:static;max-height:none}}
+</style>
+
+<script>
+(()=>{
+/* ================= configuración ================= */
+const API='https://myoandm-ia.mpascualsaez.workers.dev/opera'; // intermediario: código de curso, clave de la responsable, expedientes compartidos e IA
+const SYNC_MS=5000; // cada cuánto se leen los cambios de los demás
+const TARIFA_DEF=45; // €/h por defecto para el presupuesto de mantenimiento
+const SIGLAS={AIM:'Modelo de información del activo',COBie:'Intercambio de información de operación del edificio',GMAO:'Gestión del mantenimiento asistida por ordenador',LOI:'Nivel de información',OT:'Orden de trabajo',MTBF:'Tiempo medio entre fallos',MTTR:'Tiempo medio de reparación',OEE:'Eficiencia global del equipo',RUL:'Vida útil remanente',FDD:'Detección y diagnóstico de fallos',NLP:'Procesamiento del lenguaje natural',MDM:'Gestión de datos maestros',SLA:'Acuerdo de nivel de servicio',BIM:'Modelado de información de la construcción',IA:'Inteligencia artificial',ACS:'Agua caliente sanitaria',VRV:'Volumen de refrigerante variable',CGD:'Cuadro general de distribución',KPI:'Indicador clave de rendimiento',BMS:'Sistema de gestión del edificio',PCI:'Protección contra incendios',ROI:'Retorno de la inversión',N2:'Nivel 2 de autonomía: la IA recomienda y el gestor decide'};
+const ab=s=>`<abbr title="${esc(SIGLAS[s]||'')}">${s}</abbr>`;
+const sigl=list=>`<div class="sigl">${list.map(s=>`${s}: ${esc(SIGLAS[s])}`).join('<br>')}</div>`;
+
+const ACTIVOS=[
+ {id:'rad',nombre:'Radiador de agua',ubic:'Aula taller',sistema:'Calefacción central por agua caliente',fab:'',mod:'',datos:'Calefacción central por agua caliente',completar:true},
+ {id:'lum',nombre:'Luminaria LED',ubic:'Interior',sistema:'Iluminación',fab:'',mod:'',datos:'Detección de presencia y regulación',completar:true},
+ {id:'asc',nombre:'Ascensor',ubic:'Edificio principal',sistema:'Transporte vertical',fab:'Otis',mod:'Gen2',datos:'8 personas, 1 m/s, máquina sin engranajes, cintas de acero sin lubricación vigiladas 24 h'},
+ {id:'pro',nombre:'Proyector',ubic:'Aula magna',sistema:'Audiovisuales',fab:'Epson',mod:'EB-L200F',datos:'Láser 3LCD, 4.500 lúmenes, Full HD, 20.000 h de fuente de luz'},
+ {id:'det',nombre:'Detector de incendio',ubic:'',sistema:'Protección contra incendios',fab:'Fire-Lite',mod:'',datos:'Detección automática de humo'},
+ {id:'san',nombre:'Sanitarios',ubic:'Planta 2',sistema:'Fontanería y ACS',fab:'',mod:'',datos:'Válvulas de ACS y fluxores',completar:true},
+ {id:'cua',nombre:'Cuadro eléctrico',ubic:'Planta 1',sistema:'Baja tensión',fab:'',mod:'',datos:'CGD secundario; protecciones y contador de energía',completar:true},
+ {id:'fan',nombre:'Fancoil',ubic:'Sala de reuniones',sistema:'Climatización VRV',fab:'Daikin',mod:'FXAQ20M',datos:'Mural de sistema VRV, 2,2 kW frío / 2,5 kW calor'},
+ {id:'bom',nombre:'Bomba',ubic:'Cuarto técnico',sistema:'Circuito de calefacción',fab:'Grundfos',mod:'UPS 25-60',datos:'Circuito de calefacción, 3 velocidades, 6 m de altura máx., hasta 110 °C'}];
+
+/* Datos de demostración: KPIs, historial y predicción (no son mediciones reales) */
+const DEMO_KPI={rad:[8760,1.5,null,'—'],lum:[30000,0.5,null,'18 kWh/mes'],asc:[2100,3.2,94,'410 kWh/mes'],pro:[4200,1.0,96,'95 kWh/mes'],det:[43800,0.8,null,'—'],san:[2600,1.2,null,'—'],cua:[26000,2.5,99,'Medición del contador'],fan:[3900,2.0,91,'120 kWh/mes'],bom:[6500,1.8,97,'35 kWh/mes']};
+const DEMO_PRED={rad:[6,'36 meses'],lum:[3,'60 meses'],asc:[18,'14 meses (componente crítico)'],pro:[12,'8.200 h de fuente de luz'],det:[4,'48 meses'],san:[22,'10 meses (fluxores)'],cua:[5,'120 meses'],fan:[15,'20 meses (filtros y condensados)'],bom:[11,'26 meses']};
+const DEMO_HIST={rad:['Purga y equilibrado del circuito al inicio de temporada','Aviso por radiador frío en el aula taller'],lum:['Revisión de sensores de presencia','Aviso por luces encendidas sin ocupación'],asc:['Revisión mensual del mantenedor','Aviso por ruido al detenerse en planta','Parada no programada de 3 h'],pro:['Limpieza de filtros','Aviso por apagado durante una clase'],det:['Prueba trimestral de detectores','Aviso por pitido intermitente'],san:['Revisión de fluxores','Aviso por goteo en grifo de ACS','Aviso por fluxor que no corta'],cua:['Termografía anual','Disparo de diferencial en carga del taller'],fan:['Limpieza de filtros','Aviso por falta de frío en sala de reuniones'],bom:['Revisión de velocidad y presión','Aviso por zumbido en cuarto técnico']};
+
+const CATS=['Climatización','Calefacción','Eléctrico','Iluminación','Fontanería','Seguridad (PCI)','Transporte vertical','Audiovisuales','Otros'];
+const URG=['Baja','Media','Alta','Crítica'];
+const TICKETS=[ // datos de demostración; la propuesta es la de un clasificador automático, a veces equivocada
+ {id:'T-101',txt:'Hace mucho calor en la sala de reuniones y el aparato de la pared no enfría nada',p:['Climatización','Fancoil · sistema VRV','Sala de reuniones','Media']},
+ {id:'T-102',txt:'El ascensor hace ruido al parar en la segunda planta, como un golpe',p:['Transporte vertical','Ascensor','Edificio principal','Media']},
+ {id:'T-103',txt:'En el aula taller el radiador del fondo está frío desde el lunes',p:['Calefacción','Calefacción central','Aula taller','Baja']},
+ {id:'T-104',txt:'El proyector del aula magna se apaga solo a mitad de clase',p:['Eléctrico','Cuadro eléctrico','Aula magna','Media']},
+ {id:'T-105',txt:'Las luces del pasillo se quedan encendidas toda la noche aunque no haya nadie',p:['Iluminación','Luminarias LED','Interior','Baja']},
+ {id:'T-106',txt:'Gotea el grifo de agua caliente en los baños de la segunda planta',p:['Fontanería','Sanitarios · ACS','Planta 2','Media']},
+ {id:'T-107',txt:'Ha pitado un detector del pasillo un rato y luego ha dejado de sonar',p:['Otros','Sin identificar','Pasillo','Baja']},
+ {id:'T-108',txt:'Salta la luz en la planta 1 cada vez que enchufamos las máquinas del taller',p:['Eléctrico','Cuadro eléctrico · CGD secundario','Planta 1','Alta']},
+ {id:'T-109',txt:'Se oye un zumbido fuerte que sale del cuarto técnico',p:['Climatización','Fancoil · sistema VRV','Cuarto técnico','Media']},
+ {id:'T-110',txt:'El fluxor del baño de chicas no para de echar agua',p:['Fontanería','Sanitarios · fluxores','Planta 2','Alta']}];
+
+
+/* ================= jerarquía funcional del edificio (ejemplo docente) ================= */
+// Estructura tipo: Edificio → sistema → subsistema → equipo → componente. Los nueve activos del curso llevan
+// su id (asset); el resto son ejemplos (ej) sin datos técnicos, para dar contexto a la jerarquía.
+const C=(n,...h)=>({n,t:'Componente',h});
+const JER={id:'edif',n:'Campus ETSAM · edificio principal',t:'Edificio',h:[
+ {id:'s-cal',n:'Calefacción y climatización',t:'Sistema',h:[
+  {id:'ss-prod',n:'Producción de calor',t:'Subsistema',h:[
+   {id:'e-cal',n:'Caldera · sala de calderas',t:'Equipo',ej:1,clase:'caldera',h:[C('Quemador'),C('Intercambiador'),C('Vaso de expansión')]},
+   {id:'e-bom',n:'Bomba · circuito de calefacción · cuarto técnico',t:'Equipo',asset:'bom',clase:'bomba',h:[C('Motor'),C('Rodete'),C('Selector de velocidades')]},
+   {id:'e-bom2',n:'Bomba · circuito de ACS · cuarto técnico',t:'Equipo',ej:1,clase:'bomba',h:[C('Motor'),C('Rodete')]}]},
+  {id:'ss-dist',n:'Distribución y emisión de calor',t:'Subsistema',h:[
+   {id:'e-rad',n:'Radiador de agua · aula taller',t:'Equipo',asset:'rad',clase:'radiador',h:[C('Válvula termostática'),C('Purgador'),C('Detentor')]},
+   {id:'e-rad2',n:'Radiador de agua · aula 1.3',t:'Equipo',ej:1,clase:'radiador',h:[C('Válvula termostática'),C('Purgador')]},
+   {id:'e-col',n:'Colectores y montantes de calefacción',t:'Equipo',ej:1,clase:'tuberia',h:[]}]},
+  {id:'ss-vrv',n:'Climatización VRV',t:'Subsistema',h:[
+   {id:'e-uext',n:'Unidad exterior VRV · cubierta',t:'Equipo',ej:1,clase:'uext',h:[C('Compresor'),C('Batería condensadora'),C('Ventiladores')]},
+   {id:'e-fan',n:'Fancoil · sala de reuniones',t:'Equipo',asset:'fan',clase:'fancoil',h:[C('Filtro'),C('Bandeja de condensados'),C('Ventilador'),C('Válvula de expansión')]},
+   {id:'e-fan2',n:'Fancoil · despacho de dirección',t:'Equipo',ej:1,clase:'fancoil',h:[C('Filtro'),C('Bandeja de condensados')]}]}]},
+ {id:'s-ele',n:'Electricidad',t:'Sistema',h:[
+  {id:'ss-bt',n:'Distribución en baja tensión',t:'Subsistema',h:[
+   {id:'e-cgbt',n:'Cuadro general de baja tensión · planta baja',t:'Equipo',ej:1,clase:'cgbt',h:[C('Interruptor general'),C('Analizador de redes')]},
+   {id:'e-cua',n:'Cuadro eléctrico · CGD secundario · planta 1',t:'Equipo',asset:'cua',clase:'cuadro',h:[C('Interruptores diferenciales'),C('Magnetotérmicos'),C('Contador de energía')]},
+   {id:'e-cua2',n:'Cuadro eléctrico · secundario · planta 2',t:'Equipo',ej:1,clase:'cuadro',h:[C('Interruptores diferenciales')]}]},
+  {id:'ss-ilu',n:'Iluminación',t:'Subsistema',h:[
+   {id:'e-lum',n:'Luminaria LED · interior',t:'Equipo',asset:'lum',clase:'luminaria',h:[C('Driver'),C('Sensor de presencia'),C('Módulo LED')]},
+   {id:'e-lum2',n:'Luminarias LED · pasillo planta 2',t:'Equipo',ej:1,clase:'luminaria',h:[C('Sensor de presencia')]},
+   {id:'e-emer',n:'Alumbrado de emergencia',t:'Equipo',ej:1,clase:'emergencia',h:[]}]}]},
+ {id:'s-fon',n:'Fontanería',t:'Sistema',h:[
+  {id:'ss-san',n:'ACS y aparatos sanitarios',t:'Subsistema',h:[
+   {id:'e-acu',n:'Acumulador de ACS · cuarto técnico',t:'Equipo',ej:1,clase:'acumulador',h:[C('Válvula reductora de presión')]},
+   {id:'e-san',n:'Sanitarios · planta 2',t:'Equipo',asset:'san',clase:'sanitario',h:[C('Válvulas de ACS'),C('Fluxores')]},
+   {id:'e-san2',n:'Sanitarios · planta 1',t:'Equipo',ej:1,clase:'sanitario',h:[C('Fluxores')]}]}]},
+ {id:'s-pci',n:'Protección contra incendios',t:'Sistema',h:[
+  {id:'ss-det',n:'Detección y alarma',t:'Subsistema',h:[
+   {id:'e-cent',n:'Central de detección',t:'Equipo',ej:1,clase:'central',h:[C('Lazo de detección · zona 2')]},
+   {id:'e-det',n:'Detector de incendio · pasillo',t:'Equipo',asset:'det',clase:'detector',h:[C('Cámara óptica'),C('Base y zócalo')]},
+   {id:'e-det2',n:'Detectores de incendio · planta 1',t:'Equipo',ej:1,clase:'detector',h:[]}]}]},
+ {id:'s-tv',n:'Transporte vertical',t:'Sistema',h:[
+  {id:'ss-asc',n:'Ascensores',t:'Subsistema',h:[
+   {id:'e-asc',n:'Ascensor · edificio principal',t:'Equipo',asset:'asc',clase:'ascensor',h:[C('Máquina sin engranajes'),C('Cintas de acero'),C('Cabina'),C('Puertas de planta')]},
+   {id:'e-asc2',n:'Montacargas · zona de talleres',t:'Equipo',ej:1,clase:'ascensor',h:[C('Puertas de planta')]}]}]},
+ {id:'s-av',n:'Audiovisuales',t:'Sistema',h:[
+  {id:'ss-aula',n:'Equipamiento de aulas',t:'Subsistema',h:[
+   {id:'e-pro',n:'Proyector · aula magna',t:'Equipo',asset:'pro',clase:'proyector',h:[C('Fuente de luz láser'),C('Filtro de aire'),C('Ventilación')]},
+   {id:'e-pro2',n:'Proyector · aula 1.1',t:'Equipo',ej:1,clase:'proyector',h:[C('Filtro de aire')]},
+   {id:'e-cab',n:'Cabina de control · aula magna',t:'Equipo',ej:1,clase:'cabina',h:[]}]}]}]};
+// Índice: id → {nodo, padres}
+const JIDX={};(function walk(n,par){if(!n.id)n.id=(par.at(-1)?.id||'x')+'-'+n.n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'').slice(0,14);JIDX[n.id]={n,par};(n.h||[]).forEach(c=>walk(c,[...par,n]))})(JER,[]);
+const desc=n=>[n,...(n.h||[]).flatMap(desc)];
+// Histórico de incidencias y trabajos (datos de demostración). nodo = id del equipo, componente o nivel superior.
+const HIST=[
+ ['2026-11-18','e-bom-motor','Aviso','Zumbido fuerte en el cuarto técnico'],['2025-10-02','e-bom','Preventivo','Revisión de velocidad y presión de la bomba'],
+ ['2026-11-15','e-cal','Correctivo','Caldera en bloqueo por baja presión del circuito; rearme'],['2026-11-20','s-cal','Aviso','Varias aulas con radiadores fríos por la mañana'],
+ ['2026-03-10','e-bom2','Correctivo','Ruido en bomba de ACS tras un vaciado: aire en el circuito, se purgó'],
+ ['2026-11-17','e-rad','Aviso','Radiador del fondo del aula taller frío'],['2026-11-20','e-rad2','Aviso','Radiadores del aula 1.3 templados'],['2025-12-01','e-rad2-purgador','Correctivo','Purga de radiador con aire acumulado'],['2026-02-11','e-col','Preventivo','Revisión de equilibrado de montantes'],
+ ['2026-06-20','e-fan','Aviso','La sala de reuniones no enfría'],['2026-04-08','e-fan-filtro','Preventivo','Limpieza de filtros'],['2026-06-18','e-uext','Alarma','Unidad exterior en alarma por alta presión durante la ola de calor'],['2026-06-21','e-fan2','Aviso','El despacho de dirección tampoco enfría'],
+ ['2026-11-05','e-asc','Aviso','El ascensor hace un golpe al parar en la planta 2'],['2026-10-30','e-asc-puertasdeplant','Correctivo','Rozamiento en la puerta de planta 2; ajuste'],['2026-09-14','e-asc','Correctivo','Parada no programada de 3 h'],['2026-10-01','s-tv','Aviso','Cambio de empresa mantenedora de ascensores'],['2026-08-22','e-asc2','Correctivo','Desnivelación en parada; ajuste de nivelación'],
+ ['2026-11-12','e-pro','Aviso','El proyector se apaga solo a mitad de clase'],['2026-10-03','e-cab','Aviso','Temperatura alta en la cabina de control del aula magna'],['2026-02-19','e-pro2','Correctivo','Apagado por sobretemperatura: filtro de aire obstruido'],
+ ['2026-11-21','e-det','Aviso','Pitido intermitente del detector del pasillo'],['2026-11-21','e-cent-lazodedeteccio','Alarma','Aviso de avería en el lazo de la zona 2'],['2025-09-09','e-det2','Correctivo','Sustitución de detector por suciedad en la cámara'],['2026-10-20','s-pci','Aviso','Obras de pintura en planta 1 y pasillos'],
+ ['2026-11-19','e-san-valvulasdeacs','Aviso','Gotea el grifo de agua caliente'],['2026-11-22','e-san-fluxores','Aviso','Un fluxor no corta el agua'],['2026-10-14','e-acu-valvulareducto','Correctivo','Cambio de válvula reductora; presión de red más alta desde entonces'],['2026-07-03','e-san2','Correctivo','Fluxor de planta 1: sustitución de membrana'],
+ ['2026-11-10','e-cua-interruptoresd','Aviso','Disparo del diferencial al conectar las máquinas del taller'],['2026-11-02','e-cgbt-analizadordere','Aviso','Aumento del consumo registrado en la planta 1'],['2025-05-12','e-cua2','Correctivo','Disparos de diferencial por sensibilidad inadecuada; sustituido'],
+ ['2026-11-08','e-lum','Aviso','Luces encendidas toda la noche sin nadie'],['2026-10-25','ss-ilu','Aviso','Nuevo horario de limpieza nocturna'],['2026-09-16','e-lum2-sensordepresen','Correctivo','Sensor de presencia desorientado; reorientado']].map(([f,nodo,tipo,txt])=>({f,nodo,tipo,txt}));
+const PISTAS={bom:'El zumbido coincide con la baja presión de la caldera y con radiadores fríos en varias aulas; la bomba de ACS tuvo un síntoma parecido por aire en el circuito. Hipótesis a comprobar: aire o falta de presión en el circuito (posible cavitación), más que un fallo aislado del motor.',
+ rad:'No es solo un radiador: hay radiadores templados en otras aulas, la caldera se bloqueó por baja presión y la bomba hace ruido. Antes de cambiar la válvula, revisa presión del circuito, purga y equilibrado.',
+ fan:'El otro fancoil del mismo sistema tampoco enfría y la unidad exterior dio alarma por alta presión ese mismo día. El problema probablemente está aguas arriba, en la unidad exterior, no en el fancoil.',
+ asc:'El golpe al parar en planta 2 aparece después de un ajuste de la puerta de esa planta; el montacargas tuvo desnivelación en parada. Revisar nivelación y puertas de planta 2 con el mantenedor.',
+ pro:'El proyector similar del aula 1.1 se apagó por sobretemperatura con el filtro obstruido, y la cabina del aula magna registra temperatura alta. Apunta a ventilación o filtros, no a un problema eléctrico.',
+ det:'El pitido coincide con un aviso de avería de lazo en la central y con obras de pintura; otro detector se sustituyó por suciedad. Puede ser polvo en la cámara o fallo de lazo: es seguridad, hay que revisarlo aunque deje de sonar.',
+ san:'Goteos y fluxores que no cortan empiezan después de cambiar la reductora, con presión de red más alta; en planta 1 ya se cambió una membrana. Revisar la presión de red antes de cambiar más grifería.',
+ cua:'Los disparos coinciden con más consumo en la planta 1 y con la conexión de las máquinas del taller; en planta 2 hubo disparos por un diferencial inadecuado. Comprobar fugas a tierra en las máquinas y la selectividad del diferencial.',
+ lum:'Las luces encendidas empiezan con el nuevo horario de limpieza nocturna; en el pasillo de planta 2 un sensor estaba desorientado. Revisar temporización y orientación de los sensores antes de cambiar luminarias.'};
+function historial(id){const {n,par}=JIDX[id];const propios=new Set(desc(n).map(x=>x.id));const anc=par.filter(p=>p.t!=='Edificio');const sub=anc.find(p=>p.t==='Subsistema');
+ const enSub=sub?desc(sub).filter(x=>x.t==='Equipo'&&x.id!==n.id&&x.clase!==n.clase).flatMap(desc).map(x=>x.id):[];
+ const jer=new Set([...anc.map(a=>a.id),...enSub]);
+ const sim=new Set(Object.values(JIDX).filter(o=>o.n.t==='Equipo'&&o.n.clase&&o.n.clase===n.clase&&o.n.id!==n.id).flatMap(o=>desc(o.n).map(x=>x.id)));
+ const by=s=>HIST.filter(h=>s.has(h.nodo)).sort((a,b)=>b.f.localeCompare(a.f));
+ return{propio:by(propios),jer:by(jer),sim:by(sim)}}
+const nombreNodo=id=>JIDX[id]?.n.n||id;
+const ruta=id=>{const o=JIDX[id];return o?[...o.par,o.n]:[]};
+
+const SECS=[['ficha','Ficha del activo',['AIM','COBie','LOI']],['tickets','Bandeja de incidencias',['NLP','N2']],['rend','Rendimiento',['KPI','MTBF','MTTR','OEE','RUL']],['audit','Auditoría del ecosistema',['AIM','GMAO','OT','KPI','IA','FDD']],['negocio','Caso de negocio',['ROI']],['gob','Gobernanza y gestión del cambio',['MDM','SLA']],['pres','Presentación y evaluación',[]],['exp','Expediente',[]]];
+const AUDIT=[['AIM',[['aim1','Jerarquía coherente'],['aim2','LOI completo en activos críticos'],['aim3','IDs únicos entre sistemas']]],['GMAO',[['gm1','Activos cargados desde el AIM'],['gm2','Historial de OT digital'],['gm3','KPIs automáticos']]],['Gemelo',[['gd1','3D con datos en tiempo real'],['gd2','Alertas contextualizadas'],['gd3','Integración con el GMAO']]],['IA',[['ia1','Informes automáticos'],['ia2','Clasificación de tickets'],['ia3','FDD o predicción en activos críticos']]]];
+const AHORROS=[['mant','Eficiencia del mantenimiento',20,35,'om'],['disp','Disponibilidad de activos',15,30,'paradas'],['ener','Eficiencia energética',10,20,'inef'],['vida','Vida útil de activos',10,25,'amort'],['sost','Sostenibilidad',8,15,'riesgo']];
+const BASES={om:'Presupuesto anual de O&M (sección 1)',paradas:'Coste anual de paradas',inef:'Coste anual de ineficiencias y energía',riesgo:'Coste anual del riesgo',amort:'Amortización anual del activo'};
+const HOR=[['corto','Corto plazo (0–1 año)'],['medio','Medio plazo (1–3 años)'],['largo','Largo plazo (3–5 años)']];
+const PART=[['sens','Sensores'],['plat','Plataforma'],['integ','Integración'],['form','Formación']];
+const RUB=[['c1','Solidez del diagnóstico'],['c2','Realismo'],['c3','Claridad del caso de negocio'],['c4','Integración de los cuatro días'],['c5','Respuesta a preguntas']];
+const GOB=[['propietario','Propietario de los datos','Quién es el dueño del dato del activo y decide sobre él'],['nomenclatura','Nomenclatura','Regla de nombres e identificadores (MDM)'],['validacion','Validación','Quién valida y cómo antes de que el dato entre en el sistema'],['retencion','Retención','Cuánto tiempo se conservan datos e históricos'],['errorResp','Responsable en caso de error','Quién responde si un dato o una predicción falla'],['gemeloQuien','Quién actualiza el gemelo','Persona o rol y sistema de origen'],['gemeloFrec','Cada cuánto','Frecuencia de actualización'],['explicab','Explicabilidad','Cómo se explica cada predicción al técnico']];
+const CAMBIO=[['patrocinio','Patrocinio directivo'],['participacion','Participación de los técnicos en el diseño'],['formacion','Formación'],['comunicacion','Comunicación'],['iteracion','Primera iteración corta (alto impacto, baja complejidad)']];
+
+/* ================= utilidades ================= */
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const $=s=>document.querySelector(s);
+const num=v=>{if(v==null)return NaN;let s=String(v).trim().replace(/\s|€|%/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?n:NaN};
+const eur=(n,d=0)=>isFinite(n)?n.toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const nf=(n,d=1)=>isFinite(n)?n.toLocaleString('es-ES',{maximumFractionDigits:d}):'—';
+const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const setp=(o,p,v)=>{const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{if(a[k]==null||typeof a[k]!=='object')a[k]={};a=a[k]});a[ks.at(-1)]=v};
+const filled=v=>v!=null&&String(v).trim()!=='';
+
+/* ================= estado ================= */
+function nuevoEquipo(n){return{n,nombre:'Equipo '+n,miembros:[],activoId:'',activo:{nombre:'',ubic:'',fab:'',mod:'',problema:'',datos:''},
+ ficha:{input:{nombre:'',fab:'',mod:''},component:{nombre:'',serie:'',instalacion:'',etiqueta:''},type:{nombre:'',fab:'',mod:'',vida:'',categoria:''},system:{nombre:'',categoria:''},space:{nombre:'',planta:''},
+  atributos:[],jobs:[],repuestos:[],garantia:{garante:'',duracion:'',inicio:''},jer:{edificio:'Campus ETSAM · edificio principal',sistema:'',subsistema:'',equipo:'',componente:''},tarifa:String(TARIFA_DEF),src:{}},
+ tickets:{},rend:{diag:'',pred:'',reco:'',decision:'',motivo:''},audit:{},auditNotas:{},
+ negocio:{paradas:'',inef:'',riesgo:'',reposicion:'',vidaUtil:'',sol:{},ahorro:{},base:{},justif:{},conocimiento:'',planB:''},
+ gob:{},cambio:{},hipotesis:{},pres:{distinto:'',preguntas:[],rubricas:{}},updatedAt:0}}
+const S={user:null,sec:'ficha',jerSel:'edif',pista:null,teams:{1:nuevoEquipo(1),2:nuevoEquipo(2),3:nuevoEquipo(3),4:nuevoEquipo(4)},control:{bloq:{}},mode:'local',db:null,sample:null,dl:null,tab:'desc',viewTeam:1,timer:{phase:'pres',left:600,run:false}};
+const T=()=>S.teams[S.user?.team]||S.teams[S.viewTeam];
+const isResp=()=>S.user?.role==='resp';
+S.ses=null;S.ver={};S.base={};
+try{S.ses=JSON.parse(localStorage.getItem('opera.sesion')||'null')}catch(e){}
+try{const u=JSON.parse(localStorage.getItem('opera.user')||'null');if(u&&S.ses?.curso)S.user=u;const t=JSON.parse(localStorage.getItem('opera.teams')||'null');if(t)Object.assign(S.teams,t);const c=JSON.parse(localStorage.getItem('opera.control')||'null');if(c)S.control=c}catch(e){}
+
+/* ================= persistencia (intermediario de myoandm.es) ================= */
+// Cada equipo es un documento con versión. Si al guardar otro navegador lo cambió antes, el servidor responde 409
+// con su versión y aquí se fusionan los cambios (lo mío gana solo en lo que yo he tocado) antes de reintentar.
+const clon=o=>JSON.parse(JSON.stringify(o??null));
+const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function fusion(base,mio,suyo,ruta=''){
+ if(igual(mio,base))return clon(suyo);if(igual(suyo,base)||igual(mio,suyo))return clon(mio);
+ if(Array.isArray(mio)&&Array.isArray(suyo)){if(/(preguntas|miembros)$/.test(ruta)){const vistos=new Set(suyo.map(x=>JSON.stringify(x)));return [...clon(suyo),...mio.filter(x=>!vistos.has(JSON.stringify(x)))]}return clon(mio)}
+ if(mio&&suyo&&typeof mio==='object'&&typeof suyo==='object'&&!Array.isArray(mio)&&!Array.isArray(suyo)){const out={};new Set([...Object.keys(mio),...Object.keys(suyo)]).forEach(k=>{const v=fusion(base?.[k],mio[k],suyo[k],ruta+'.'+k);if(v!==undefined)out[k]=v});return out}
+ return clon(mio)}
+function hdr(){const h={'content-type':'application/json','x-opera-codigo':S.ses?.curso||''};if(S.ses?.resp)h['x-opera-resp']=S.ses.resp;return h}
+async function api(ruta,opt={}){const r=await fetch(API+ruta,{...opt,headers:hdr(),cache:'no-store'});const j=await r.json().catch(()=>({}));return{r,j}}
+let saveT=null,dirty=new Set(),guardando=false;
+function touch(n){const t=S.teams[n];t.updatedAt=Date.now();dirty.add(n);clearTimeout(saveT);saveT=setTimeout(flush,1200);setSync('Guardando…')}
+function local(){try{localStorage.setItem('opera.teams',JSON.stringify(S.teams));localStorage.setItem('opera.control',JSON.stringify(S.control))}catch(e){}}
+async function subir(clave,leer,poner){for(let i=0;i<4;i++){const data=leer();const{r,j}=await api('/doc',{method:'POST',body:JSON.stringify({clave,version:S.ver[clave]||0,data})});
+  if(r.ok){S.ver[clave]=j.version;S.base[clave]=clon(data);return true}
+  if(r.status===409){const suyo=j.data||{};const m=fusion(S.base[clave]??(clave==='control'?{bloq:{}}:nuevoEquipo(+clave.slice(1))),leer(),suyo);S.ver[clave]=j.version;S.base[clave]=clon(suyo);poner(m);continue}
+  throw new Error(j?.error?.message||('Error '+r.status))}throw new Error('Demasiados cambios a la vez; se reintentará.')}
+async function flush(){local();if(S.mode!=='db'||guardando)return;guardando=true;
+ try{for(const n of [...dirty]){dirty.delete(n);try{await subir('e'+n,()=>S.teams[n],v=>{S.teams[n]=Object.assign(nuevoEquipo(n),v)})}catch(e){dirty.add(n);setSync('Sin conexión: se guarda en este navegador y se enviará al reconectar');clearTimeout(saveT);saveT=setTimeout(flush,8000);return}}
+  setSync('Guardado · compartido');local();softRender()}finally{guardando=false}}
+async function saveControl(){local();if(S.mode!=='db')return;if(!isResp()){toast('Solo la responsable puede cambiar los bloqueos.');return}
+ try{await subir('control',()=>S.control,v=>{S.control=Object.assign({bloq:{}},v)});setSync('Guardado · compartido')}catch(e){toast('No se pudo guardar el bloqueo: '+e.message)}}
+function setSync(t){const e=$('#sync');if(e)e.textContent=t}
+async function leerEstado(){if(!S.ses?.curso||!S.user)return;try{const{r,j}=await api('/estado');if(!r.ok)throw new Error(j?.error?.message||r.status);
+  if(S.mode!=='db'){S.mode='db';const sinSubir=[1,2,3,4].filter(n=>S.teams[n].updatedAt&&!(j.docs['e'+n]));sinSubir.forEach(n=>dirty.add(n))}
+  let cambio=false;
+  for(const n of [1,2,3,4]){const d=j.docs['e'+n];if(!d||d.version<=(S.ver['e'+n]||0))continue;
+   S.ver['e'+n]=d.version;if(dirty.has(n)){continue} // lo fusionará la próxima subida
+   S.base['e'+n]=clon(d.data);S.teams[n]=Object.assign(nuevoEquipo(n),d.data);cambio=true}
+  const c=j.docs.control;if(c&&c.version>(S.ver.control||0)){S.ver.control=c.version;S.base.control=clon(c.data);S.control=Object.assign({bloq:{}},c.data);cambio=true}
+  if(dirty.size)flush();else setSync('Conectado · compartido');if(cambio){local();softRender()}}
+ catch(e){if(S.mode==='db'){S.mode='local';render()}setSync('Sin conexión con el servidor: se guarda en este navegador')}}
+let syncI=null;function initDb(){clearInterval(syncI);if(!S.ses?.curso)return Promise.resolve();syncI=setInterval(()=>{if(!document.hidden)leerEstado()},SYNC_MS);return leerEstado()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)leerEstado()});
+function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render()}
+let toastT;function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#13201B;color:#fff;padding:10px 16px;border-radius:8px;z-index:60;max-width:90vw;font-size:14.5px';document.body.appendChild(e)}e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4500)}
+
+/* ================= cálculos ================= */
+const FICHA_SECS=[['Component',t=>[t.ficha.component.nombre,t.ficha.component.serie,t.ficha.component.instalacion,t.ficha.component.etiqueta]],['Type',t=>[t.ficha.type.nombre,t.ficha.type.fab,t.ficha.type.mod,t.ficha.type.vida,t.ficha.type.categoria]],['System',t=>[t.ficha.system.nombre,t.ficha.system.categoria]],['Space',t=>[t.ficha.space.nombre,t.ficha.space.planta]],
+ ['Atributos',t=>{const a=t.ficha.atributos.filter(x=>filled(x.n)&&filled(x.v));return [a.length>=3,a.length>=6,a.length>=9,a.length>=12]}],['Tareas (Job)',t=>{const j=t.ficha.jobs.filter(x=>filled(x.t)&&isFinite(num(x.f))&&isFinite(num(x.h)));return [j.length>=2,j.length>=4,j.length>=6,j.length>=7]}],
+ ['Repuestos',t=>{const r=t.ficha.repuestos.filter(x=>filled(x.n));return [r.length>=1,r.length>=2,r.some(x=>filled(x.ref))]}],['Garantía',t=>[t.ficha.garantia.garante,t.ficha.garantia.duracion,t.ficha.garantia.inicio]],
+ ['Jerarquía',t=>Object.values(t.ficha.jer)]];
+function loi(t){return FICHA_SECS.map(([k,f])=>{const v=f(t);const p=Math.round(100*v.filter(x=>x===true||(typeof x!=='boolean'&&filled(x))).length/v.length);return{k,p,q:Math.max(1,Math.min(5,Math.ceil(p/20)||1))}})}
+function loiTotal(t){const l=loi(t);return Math.round(l.reduce((a,b)=>a+b.p,0)/l.length)}
+function presupuesto(t){const r=num(t.ficha.tarifa);let tot=0,ok=0;t.ficha.jobs.forEach(j=>{const f=num(j.f),h=num(j.h);if(isFinite(f)&&isFinite(h)&&isFinite(r)){tot+=f*h*r;ok++}});t.ficha.repuestos.forEach(x=>{const c=num(x.coste);if(isFinite(c))tot+=c});return ok?tot:NaN}
+function ticketStats(t){const v=Object.values(t.tickets).filter(x=>x.estado);const cor=v.filter(x=>x.estado==='corregido').length;return{val:v.length,cor,pct:v.length?Math.round(100*cor/v.length):0}}
+function firstGap(t){for(const[cap,cr] of AUDIT)for(const[id,l] of cr)if(t.audit[id]==='C')return{cap,l};return null}
+function negocio(t){const n=t.negocio,om=presupuesto(t),par=num(n.paradas)||0,inef=num(n.inef)||0,rie=num(n.riesgo)||0,rep=num(n.reposicion),vu=num(n.vidaUtil);
+ const amort=isFinite(rep)&&vu>0?rep/vu:NaN;const bases={om:isFinite(om)?om:0,paradas:par,inef,riesgo:rie,amort:isFinite(amort)?amort:0};
+ const problema=(isFinite(om)?om:0)+par+inef+rie;
+ let inv=0;const porH={};HOR.forEach(([h])=>{porH[h]=PART.reduce((a,[p])=>a+(num(n.sol?.[h+'_'+p])||0),0);inv+=porH[h]});
+ let ahorro=0;const filas=AHORROS.map(([k,l,mn,mx,bd])=>{const pct=num(n.ahorro?.[k]);const b=n.base?.[k]||bd;const val=isFinite(pct)?bases[b]*pct/100:0;ahorro+=val;return{k,l,mn,mx,pct,b,val,fuera:isFinite(pct)&&(pct<mn||pct>mx)}});
+ return{om,amort,problema,inv,porH,ahorro,filas,payback:ahorro>0&&inv>0?inv/ahorro:NaN}}
+function secStatus(t,k){if(S.control.bloq?.[k]&&!isResp())return'l';let tot=0,ok=0;const c=(b)=>{tot++;if(b)ok++};
+ if(k==='ficha'){if(!t.activo.nombre)return'p';const p=loiTotal(t);return p>=80?'c':'e'}
+ if(k==='tickets'){const v=ticketStats(t).val;return v>=TICKETS.length?'c':v?'e':'p'}
+ if(k==='rend'){[t.rend.diag,t.rend.pred,t.rend.reco,t.rend.decision,t.rend.motivo].forEach(c)}
+ if(k==='audit'){AUDIT.forEach(([,cr])=>cr.forEach(([id])=>c(t.audit[id])))}
+ if(k==='negocio'){const n=t.negocio;[n.paradas,n.inef,n.riesgo,n.planB,AHORROS.some(a=>filled(n.ahorro?.[a[0]])),HOR.some(([h])=>PART.some(([p])=>filled(n.sol?.[h+'_'+p])))].forEach(c)}
+ if(k==='gob'){GOB.forEach(([g])=>c(t.gob[g]));CAMBIO.forEach(([g])=>c(t.cambio[g]))}
+ if(k==='pres'){c(t.pres.distinto)}
+ if(k==='exp')return'p';
+ return ok===tot&&tot?'c':ok?'e':'p'}
+const ST={p:'Pendiente',e:'En curso',c:'Completada',l:'Bloqueada'};
+
+/* ================= render ================= */
+let after=()=>{};
+function render(){const r=$('#root');if(!S.user){r.innerHTML=vLogin();after=()=>{};return}
+ if(S.user.role!=='resp'&&!T().activo.nombre&&S.sec!=='jer')S.sec='jer';
+ r.innerHTML=vShell();after();}
+function vLogin(){return `<div class="login"><div class="brand"><div class="logo">OPERA<b>.</b></div>
+ <div><h1>Plataforma de operación inteligente de activos</h1><p>Módulo activo: <b style="color:#fff">Inteligencia operativa y caso de negocio</b>. Campus ETSAM · edificio principal.</p></div>
+ <div class="meta">Máster en Metodología y Gestión BIM · ETSAM · BIM para Operación y Mantenimiento · Sesiones 4 y 5</div></div>
+ <form id="fLogin" novalidate><h2>Iniciar sesión</h2><p class="mut">Escribe el código del curso que te ha dado la responsable, elige tu equipo y escribe tu nombre.</p>
+ <div><label class="f" for="lCurso">Código del curso</label><input id="lCurso" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(S.ses?.curso||'')}" style="text-transform:uppercase;letter-spacing:1px"></div>
+ <div class="teams" role="radiogroup" aria-label="Equipo">${[1,2,3,4].map(n=>`<label><input type="radio" name="team" value="${n}"><span><b>Equipo ${n}</b><br><span class="small mut">${esc(S.teams[n].nombre!=='Equipo '+n?S.teams[n].nombre:'')}</span></span></label>`).join('')}
+ <label style="grid-column:1/-1"><input type="radio" name="team" value="resp"><span><b>Responsable del módulo</b><br><span class="small mut">Acceso con clave</span></span></label></div>
+ <div><label class="f" for="lName">Nombre</label><input id="lName" autocomplete="name" placeholder="Nombre y apellido"></div>
+ <div id="lKeyW" hidden><label class="f" for="lKey">Clave de la responsable</label><input id="lKey" type="password" autocomplete="off"></div>
+ <p class="err" id="lErr" role="alert"></p><button class="pri" type="submit">Entrar</button></form></div>`}
+function vElegir(){const t=T();return `<div style="max-width:1000px;margin:0 auto;padding:40px 20px"><div class="logo" style="color:var(--g)">OPERA<b style="color:var(--amb)">.</b></div>
+ <h2>Selección del activo · ${esc(t.nombre)}</h2><p class="mut">Elige el activo del edificio con el que trabajará el equipo durante el módulo, o introduce uno propio. Los datos son los facilitados por la propiedad; lo que falta lo completa el equipo.</p>
+ <div class="g3">${ACTIVOS.map(a=>`<button class="card" style="text-align:left;height:auto;padding:16px;display:block" data-pick="${a.id}"><b>${esc(a.nombre)}</b><br><span class="small mut">${esc([a.ubic,[a.fab,a.mod].filter(Boolean).join(' ')].filter(Boolean).join(' · ')||'Ubicación a completar')}</span><br><span class="small">${esc(a.datos)}</span>${a.completar?'<br><span class="small warn">Fabricante y modelo: a completar por el equipo</span>':''}</button>`).join('')}</div>
+ <form class="card" id="fPropio" novalidate><h3>Activo propio</h3><div class="g3">
+ <div><label class="f" for="pNom">Nombre *</label><input id="pNom"></div><div><label class="f" for="pUb">Ubicación</label><input id="pUb"></div><div><label class="f" for="pFab">Fabricante</label><input id="pFab"></div>
+ <div><label class="f" for="pMod">Modelo</label><input id="pMod"></div><div style="grid-column:span 2"><label class="f" for="pPro">Problema más frecuente</label><input id="pPro"></div></div>
+ <div class="row" style="margin-top:12px"><button class="pri" type="submit">Usar este activo</button><span class="err" id="pErr"></span></div></form></div>`}
+function propioForm(){return `<form class="card" id="fPropio" novalidate><h3>O introduce un activo propio</h3><div class="g3">
+ <div><label class="f" for="pNom">Nombre *</label><input id="pNom" data-free></div><div><label class="f" for="pUb">Ubicación</label><input id="pUb" data-free></div><div><label class="f" for="pFab">Fabricante</label><input id="pFab" data-free></div>
+ <div><label class="f" for="pMod">Modelo</label><input id="pMod" data-free></div><div style="grid-column:span 2"><label class="f" for="pPro">Problema más frecuente</label><input id="pPro" data-free></div></div>
+ <div class="row" style="margin-top:12px"><button class="pri" type="submit" data-free>Usar este activo</button><span class="err" id="pErr"></span></div></form>`}
+function vShell(){const resp=isResp();const t=T();const a=t.activo;
+ const nav=resp?[['panel','Panel de equipos'],['jer','Jerarquía funcional'],...SECS]:[['jer','Jerarquía funcional'],...SECS];const numOf=k=>k==='panel'?'··':k==='jer'?'00':String(SECS.findIndex(s=>s[0]===k)+1).padStart(2,'0');
+ return `<div class="shell"><aside><div class="logo">OPERA<b>.</b></div><div class="mod">Inteligencia operativa y caso de negocio</div>
+ <nav aria-label="Secciones">${nav.map(([k,l],i)=>{const st=k==='panel'||k==='jer'?'':secStatus(t,k);return `<button data-sec="${k}" ${S.sec===k?'aria-current="page"':''}><span class="num">${numOf(k)}</span><span>${esc(l)}</span>${st&&k!=='exp'?`<span class="st ${st}">${ST[st]}</span>`:''}</button>`}).join('')}</nav>
+ <div class="who">${resp?'<b>Responsable del módulo</b>':`<b>${esc(t.nombre)}</b>`}<br>${esc(S.user.name)}<div class="sync" id="sync">${S.mode==='db'?'Conectado · compartido':'Guardado en este navegador'}</div><button data-act="logout">Cerrar sesión</button></div></aside>
+ <div><header class="ah"><div class="asset"><span>${resp&&S.sec!=='panel'?`Viendo: ${esc(t.nombre)}`:'Activo seleccionado'}</span><b>${esc(a.nombre||'Sin activo')}${a.fab||a.mod?' · '+esc([a.fab,a.mod].filter(Boolean).join(' ')):''}</b><span>${esc(a.ubic||'Ubicación a completar')} · Campus ETSAM · edificio principal</span></div><span class="sp"></span>
+ <div class="chips">${resp?`<label class="chip">Equipo <select data-act="viewTeam" style="width:auto;padding:2px 6px;font-size:13px;border:0;background:transparent">${[1,2,3,4].map(n=>`<option value="${n}" ${S.viewTeam==n?'selected':''}>${esc(S.teams[n].nombre)}</option>`).join('')}</select></label>`:''}<span class="chip">${ab('LOI')} ${loiTotal(t)} %</span><span class="chip">Presupuesto O&amp;M ${eur(presupuesto(t))}/año</span></div></header>
+ <main id="main">${vSec()}</main></div></div>`}
+function lockNote(k){return S.control.bloq?.[k]?(isResp()?'<p class="note w">Sección bloqueada para los equipos. Solo la responsable puede editar.</p>':'<p class="note w">La responsable ha bloqueado esta sección. Puedes consultarla pero no editarla.</p>'):''}
+const ro=k=>S.control.bloq?.[k]&&!isResp();
+function head(k,title,sub){const sec=SECS.find(s=>s[0]===k);return `<div class="sechead"><h2>${title}</h2>${sub?`<p class="mut" style="margin:0">${sub}</p>`:''}${sec&&sec[2].length?sigl(sec[2]):''}</div>${lockNote(k)}`}
+function vSec(){after=()=>{};const k=S.sec;if(k==='panel')return vPanel();
+ const html={jer:()=>vJer()+(S.user.role==='eq'?propioForm():''),ficha:vFicha,tickets:vTickets,rend:vRend,audit:vAudit,negocio:vNeg,gob:vGob,pres:vPres,exp:vExp}[k]();
+ return ro(k)?html.replace(/<(input|textarea|select)(?![^>]*data-free)/g,'<$1 disabled').replace(/<button(?![^>]*data-free)(?![^>]*data-sec)/g,'<button disabled'):html}
+
+/* ---------- campo con origen ---------- */
+function srcTag(path){const s=T().ficha.src[path];if(!s)return'';const l={ia:'IA · sin validar',val:'IA · validado',user:'Usuario'}[s];return `<button class="src ${s}" data-src="${path}" title="${s==='ia'?'Pulsa para marcar como validado por el equipo':'Origen del dato'}">${l}</button>`}
+function fld(path,label,ph=''){const v=get(T(),path)??'';return `<div><label class="f" for="f_${path}">${label}${srcTag(path)}</label><input id="f_${path}" data-b="${path}" value="${esc(v)}" placeholder="${esc(ph)}"></div>`}
+
+
+/* ---------- Jerarquía funcional ---------- */
+const NIV={Edificio:'Edificio',Sistema:'Sistema',Subsistema:'Subsistema',Equipo:'Equipo',Componente:'Componente'};
+function arbol(n,lvl=0){const sel=S.jerSel===n.id,hist=n.t==='Equipo'?HIST.filter(h=>desc(n).some(d=>d.id===h.nodo)).length:0;
+ const btn=`<button class="jn ${sel?'on':''}" data-jer="${n.id}" data-free><span class="lv">${NIV[n.t]}</span><span class="nm">${esc(n.n)}</span>${n.asset?'<span class="st c">Activo del curso</span>':''}${n.ej?'<span class="st p">Ejemplo</span>':''}${hist?`<span class="mono small mut">${hist} ev.</span>`:''}</button>`;
+ if(!n.h||!n.h.length||n.t==='Equipo')return `<li>${btn}</li>`;
+ return `<li><details ${lvl<3||ruta(S.jerSel).some(r=>r.id===n.id)?'open':''}><summary>${btn}</summary><ul>${n.h.map(c=>arbol(c,lvl+1)).join('')}</ul></details></li>`}
+function histTable(rows){return rows.length?`<table><thead><tr><th>Fecha</th><th>Elemento</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody>${rows.map(h=>`<tr><td class="n">${esc(h.f.split('-').reverse().join('/'))}</td><td>${esc(nombreNodo(h.nodo))}</td><td>${esc(h.tipo)}</td><td>${esc(h.txt)}</td></tr>`).join('')}</tbody></table>`:'<p class="small mut">Sin registros.</p>'}
+function jerDetalle(){const id=S.jerSel||'edif',o=JIDX[id];if(!o)return'';const n=o.n,p=ruta(id),a=n.asset?ACTIVOS.find(x=>x.id===n.asset):null;const t=S.user?.role==='eq'?T():null;
+ const miga=`<p class="small mut" style="margin:0 0 6px">${p.map(x=>esc(x.n)).join(' → ')}</p>`;
+ if(n.t!=='Equipo'&&n.t!=='Componente'){const ev=HIST.filter(h=>desc(n).some(d=>d.id===h.nodo)).sort((a,b)=>b.f.localeCompare(a.f));
+  return `<div class="card">${miga}<h3>${esc(n.n)} <span class="st p">${NIV[n.t]}</span></h3><p class="mut small">${n.h?.length||0} elementos dependientes. Selecciona un equipo para ver su histórico en contexto.</p>
+  <h3 style="font-size:16px">Histórico de todo el ${NIV[n.t].toLowerCase()} <span class="demo">Demostración</span></h3><div class="scroll">${histTable(ev)}</div></div>`}
+ const eq=n.t==='Equipo'?n:p.findLast(x=>x.t==='Equipo');const H=historial(eq.id);const pista=PISTAS[eq.asset];const show=S.pista===eq.id;const hip=t?.hipotesis?.[eq.id]||'';
+ return `<div class="card">${miga}<h3>${esc(n.n)} <span class="st p">${NIV[n.t]}</span>${eq.asset?'<span class="st c">Activo del curso</span>':''}${eq.ej?'<span class="st p">Ejemplo</span>':''}</h3>
+ ${a?`<p style="margin:0 0 6px"><b>${esc([a.fab,a.mod].filter(Boolean).join(' ')||'Fabricante y modelo: a completar por el equipo')}</b><br><span class="small">${esc(a.datos)}</span></p>`:eq.ej?'<p class="small mut">Equipo de ejemplo para dar contexto a la jerarquía: sin datos técnicos facilitados.</p>':''}
+ ${(eq.h||[]).length?`<p class="small"><b>Componentes:</b> ${eq.h.map(c=>`<button class="src user" data-jer="${c.id}" data-free>${esc(c.n)}</button>`).join(' ')}</p>`:''}
+ ${S.user?.role==='eq'&&eq.asset&&!ro('jer')?`<div class="row" style="margin:10px 0"><button class="pri" data-elegir="${eq.asset}" data-free>${t.activoId===eq.asset?'Activo actual del equipo':'Trabajar con este activo'}</button>${t.activoId&&t.activoId!==eq.asset?'<span class="small warn">Cambiar de activo no borra lo ya registrado en la ficha.</span>':''}</div>`:''}</div>
+ <p><span class="demo">Histórico de demostración</span> <span class="small mut">Registros ficticios para el ejercicio de diagnóstico.</span></p>
+ <div class="card"><h3>1 · En el propio equipo y sus componentes</h3><div class="scroll">${histTable(H.propio)}</div></div>
+ <div class="card"><h3>2 · En su jerarquía (subsistema, sistema y equipos de los que depende)</h3><div class="scroll">${histTable(H.jer)}</div></div>
+ <div class="card"><h3>3 · En equipos similares del edificio</h3><div class="scroll">${histTable(H.sim)}</div></div>
+ <div class="card"><h3>¿Qué le está pasando?</h3>${S.user?.role==='eq'||isResp()?`<label class="f" for="hip">Hipótesis del equipo a partir de los tres históricos</label><textarea id="hip" data-hip="${eq.id}" rows="3" ${S.user?.role==='eq'?'':'disabled'} placeholder="Qué relación veis entre los registros y qué comprobaríais primero">${esc(hip)}</textarea>`:''}
+ ${pista?`<div class="row" style="margin-top:10px"><button data-pista="${eq.id}" data-free>${show?'Ocultar pista':'Mostrar pista'}</button></div>${show?`<p class="note i">${esc(pista)}</p>`:''}`:''}</div>`}
+function vJer(){return `<div class="sechead"><h2>Jerarquía funcional · Campus ETSAM</h2><p class="mut" style="margin:0">Edificio → sistema → subsistema → equipo → componente. La misma en ${ab('BIM')} y ${ab('GMAO')}. Explora cualquier elemento y su histórico antes de trabajar con un activo concreto.</p>${sigl(['BIM','GMAO','ACS','VRV'])}</div>
+ <div class="jgrid"><div class="card jtree"><ul class="tree">${arbol(JER)}</ul></div><div>${jerDetalle()}</div></div>`}
+
+/* ---------- 1. Ficha ---------- */
+function vFicha(){const t=T(),f=t.ficha,L=loi(t),low=[...L].sort((a,b)=>a.p-b.p).slice(0,2),P=presupuesto(t);
+ const nAtr=f.atributos.filter(x=>filled(x.n)&&filled(x.v)).length,nJob=f.jobs.filter(x=>filled(x.t)).length;
+ return `${head('ficha',`Ficha del activo · ${ab('AIM')} / ${ab('COBie')}`,'Completa la ficha del activo con los campos COBie estándar. La completitud del '+ab('LOI')+' se calcula por sección.')}
+ <div class="card"><h3>Input del equipo</h3><div class="g3">${fld('ficha.input.nombre','Nombre del activo (texto libre)','p. ej. bomba de circulación')}${fld('ficha.input.fab','Fabricante')}${fld('ficha.input.mod','Modelo')}</div>
+ <div class="row" style="margin-top:12px"><button class="pri" data-act="genIA" ${S.ia?'':'hidden'} id="bGen">Generar ficha con IA</button><span class="small mut" id="genMsg">${S.ia?'La IA propone; el equipo valida cada dato.':'Sin conexión con un modelo de IA en este entorno: la ficha se completa a mano.'}</span></div>
+ <p class="small mut" style="margin:8px 0 0">Datos de partida del activo: ${esc(t.activo.datos||t.activo.problema||'—')}</p></div>
+ <div class="card"><h3>Completitud del ${ab('LOI')} por sección <span class="mono small mut">${loiTotal(t)} % global</span></h3>
+ <div class="loi">${L.map(x=>`<div class="it"><div class="row"><b class="small">${esc(x.k)}</b><span class="grow"></span><span class="mono small">${x.p} %</span></div><div class="bar"><i class="lv${x.q}" style="width:${x.p}%"></i></div><span class="small mut">Calidad ${x.q}/5</span></div>`).join('')}</div>
+ <p class="note i" style="margin-bottom:0">Campos más incompletos: <b>${esc(low[0].k)}</b> (${low[0].p} %) y <b>${esc(low[1].k)}</b> (${low[1].p} %).</p></div>
+ <div class="g2">
+ <div class="card"><h3>Component</h3><div class="g2">${fld('ficha.component.nombre','Nombre / ID','p. ej. BOM-CT-01')}${fld('ficha.component.serie','Nº de serie')}${fld('ficha.component.instalacion','Fecha de instalación','AAAA-MM-DD')}${fld('ficha.component.etiqueta','Etiqueta / código de barras')}</div></div>
+ <div class="card"><h3>Type</h3><div class="g2">${fld('ficha.type.nombre','Nombre del tipo')}${fld('ficha.type.categoria','Categoría','Clasificación')}${fld('ficha.type.fab','Fabricante')}${fld('ficha.type.mod','Modelo')}${fld('ficha.type.vida','Vida útil esperada','años')}</div></div>
+ <div class="card"><h3>System</h3><div class="g2">${fld('ficha.system.nombre','Sistema')}${fld('ficha.system.categoria','Categoría del sistema')}</div></div>
+ <div class="card"><h3>Space</h3><div class="g2">${fld('ficha.space.nombre','Espacio')}${fld('ficha.space.planta','Planta')}</div></div></div>
+ ${listCard('atributos','Atributos técnicos',[['n','Atributo'],['v','Valor'],['u','Unidad']])}
+ ${listCard('jobs','Tareas de mantenimiento (Job)',[['t','Tarea'],['f','Veces/año'],['h','Horas/vez']],`<div class="row" style="margin-top:10px"><label class="f" for="f_ficha.tarifa" style="margin:0">Tarifa €/h</label><input id="f_ficha.tarifa" data-b="ficha.tarifa" value="${esc(f.tarifa)}" style="width:100px" inputmode="decimal"><span class="grow"></span><b>Presupuesto anual de O&amp;M: <span class="mono">${eur(P)}</span></b></div><p class="small mut" style="margin:4px 0 0">Tareas × veces/año × horas × tarifa, más el coste anual de repuestos. Es la base del caso de negocio.</p>`)}
+ ${listCard('repuestos','Repuestos',[['n','Repuesto'],['ref','Referencia'],['coste','Coste anual €']])}
+ <div class="g2"><div class="card"><h3>Garantía</h3><div class="g3">${fld('ficha.garantia.garante','Garante')}${fld('ficha.garantia.duracion','Duración')}${fld('ficha.garantia.inicio','Inicio','AAAA-MM-DD')}</div></div>
+ <div class="card"><h3>Jerarquía funcional</h3><div class="g2">${fld('ficha.jer.edificio','Edificio')}${fld('ficha.jer.sistema','Sistema')}${fld('ficha.jer.subsistema','Subsistema')}${fld('ficha.jer.equipo','Equipo')}${fld('ficha.jer.componente','Componente')}</div><p class="small mut" style="margin:8px 0 0">${esc(['edificio','sistema','subsistema','equipo','componente'].map(k=>f.jer[k]||'…').join(' → '))}</p></div></div>
+ <div class="card"><h3>Comparador · input pobre frente a input rico</h3><div class="scroll"><table class="stack"><thead><tr><th>Ejemplo</th><th>Identificación</th><th class="n">Atributos técnicos</th><th class="n">Tareas</th><th class="n">Presupuesto</th></tr></thead><tbody>
+ <tr><td data-l="Ejemplo">Input pobre</td><td data-l="Identificación">«caldera» · nombre genérico, sin fabricante</td><td class="n" data-l="Atributos">2</td><td class="n" data-l="Tareas">3</td><td class="n" data-l="Presupuesto">Sin calibrar</td></tr>
+ <tr><td data-l="Ejemplo">Input rico</td><td data-l="Identificación">Viessmann Vitodens 200-W 35 kW</td><td class="n" data-l="Atributos">12</td><td class="n" data-l="Tareas">7 específicas</td><td class="n" data-l="Presupuesto">847 €/año</td></tr>
+ <tr style="background:var(--g2)"><td data-l="Ejemplo"><b>Vuestro activo</b></td><td data-l="Identificación">${esc([f.input.nombre||t.activo.nombre,[f.input.fab,f.input.mod].filter(Boolean).join(' ')||'sin fabricante ni modelo'].join(' · '))}</td><td class="n" data-l="Atributos">${nAtr}</td><td class="n" data-l="Tareas">${nJob}</td><td class="n" data-l="Presupuesto">${isFinite(P)?eur(P)+'/año':'Sin calibrar'}</td></tr></tbody></table></div></div>`}
+function listCard(key,title,cols,extra=''){const rows=T().ficha[key];return `<div class="card"><h3>${title}<span class="grow"></span><button class="sm" data-add="${key}">Añadir fila</button></h3>
+ ${rows.length?`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th>Origen</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map(([c,l])=>`<td><input data-b="ficha.${key}.${i}.${c}" value="${esc(r[c]??'')}" aria-label="${esc(l)} fila ${i+1}" ${['f','h','coste'].includes(c)?'inputmode="decimal" style="max-width:120px"':''}></td>`).join('')}<td>${srcTag(`ficha.${key}.${i}`)||'<span class="small mut">—</span>'}</td><td><button class="sm" data-del="${key}.${i}" aria-label="Eliminar fila ${i+1}">Quitar</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mut small">Sin filas todavía.</p>'}${extra}</div>`}
+
+/* ---------- 2. Tickets ---------- */
+function vTickets(){const t=T(),s=ticketStats(t);return `${head('tickets',`Bandeja de incidencias · ${ab('NLP')}`,'Tickets en texto libre con la clasificación que propone el sistema. Nivel '+ab('N2')+': la IA recomienda, el gestor decide.')}
+ <div class="g3" style="margin-bottom:16px"><div class="kpi"><b>${s.val} / ${TICKETS.length}</b><span>Tickets validados</span></div><div class="kpi"><b>${s.pct} %</b><span>Clasificaciones corregidas por el gestor</span></div><div class="kpi"><b>${Object.values(t.tickets).filter(x=>x.estado==='rechazado').length}</b><span>Propuestas rechazadas</span></div></div>
+ <p><span class="demo">Datos de demostración</span> <span class="small mut">Tickets y propuestas ficticios para el ejercicio.</span></p>
+ ${TICKETS.map(k=>{const r=t.tickets[k.id]||{};const e=r.estado;return `<div class="tk ${e==='aceptado'?'ok':e==='corregido'?'co':e==='rechazado'?'re':''}" data-tk="${k.id}"><div class="row"><span class="mono small mut">${k.id}</span><span class="grow"></span>${e?`<span class="st ${e==='aceptado'?'c':e==='corregido'?'e':'l'}">${e[0].toUpperCase()+e.slice(1)}</span>`:''}</div>
+ <q>${esc(k.txt)}</q><div class="scroll"><table><thead><tr><th></th><th>Categoría</th><th>Sistema afectado</th><th>Ubicación</th><th>Urgencia</th></tr></thead><tbody>
+ <tr><td class="small mut">Propuesta</td>${k.p.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>
+ ${e==='corregido'||r.editing?`<tr><td class="small mut">Corrección</td><td><select data-tb="${k.id}.cat">${CATS.map(c=>`<option ${((r.cat||k.p[0])===c)?'selected':''}>${c}</option>`).join('')}</select></td><td><input data-tb="${k.id}.sis" value="${esc(r.sis??k.p[1])}"></td><td><input data-tb="${k.id}.ubi" value="${esc(r.ubi??k.p[2])}"></td><td><select data-tb="${k.id}.urg">${URG.map(c=>`<option ${((r.urg||k.p[3])===c)?'selected':''}>${c}</option>`).join('')}</select></td></tr>`:''}</tbody></table></div>
+ ${e==='corregido'||e==='rechazado'||r.editing?`<label class="f" style="margin-top:8px" for="j_${k.id}">Justificación ${e==='rechazado'?'del rechazo':'de la corrección'} *</label><textarea id="j_${k.id}" data-tb="${k.id}.motivo" rows="2">${esc(r.motivo||'')}</textarea>`:''}
+ <div class="row" style="margin-top:10px"><button class="sm" data-tka="aceptado">Aceptar</button><button class="sm" data-tka="corregido">Corregir</button><button class="sm" data-tka="rechazado">Rechazar</button>${e&&e!=='aceptado'&&!filled(r.motivo)?'<span class="small bad">Falta la justificación</span>':''}</div></div>`}).join('')}`}
+
+/* ---------- 3. Rendimiento ---------- */
+function vRend(){const t=T(),id=t.activoId,K=DEMO_KPI[id]||[NaN,NaN,null,'—'],P=DEMO_PRED[id]||[NaN,'—'],H=DEMO_HIST[id]||['Sin historial: activo introducido por el equipo'];const tab=S.tab;
+ return `${head('rend','Rendimiento',`${ab('KPI')} del activo y analítica en tres niveles.`)}
+ <p><span class="demo">Valores de demostración</span> <span class="small mut">No son mediciones del activo real.</span></p>
+ <div class="g4" style="margin-bottom:16px"><div class="kpi" title="${SIGLAS.MTBF}: tiempo medio que funciona el activo entre dos fallos"><b>${isFinite(K[0])?nf(K[0],0)+' h':'—'}</b><span>${ab('MTBF')}</span></div>
+ <div class="kpi" title="${SIGLAS.MTTR}: tiempo medio desde el fallo hasta que vuelve a funcionar"><b>${isFinite(K[1])?nf(K[1],1)+' h':'—'}</b><span>${ab('MTTR')}</span></div>
+ <div class="kpi" title="${SIGLAS.OEE}: disponibilidad × rendimiento × calidad"><b>${K[2]!=null?K[2]+' %':'No aplica'}</b><span>${ab('OEE')}</span></div>
+ <div class="kpi" title="Energía consumida por el activo"><b style="font-size:22px">${esc(K[3])}</b><span>Consumo</span></div></div>
+ <div class="tabs" role="tablist">${[['desc','Descriptiva y diagnóstica'],['pred','Predictiva'],['presc','Prescriptiva']].map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}" data-free>${l}</button>`).join('')}</div>
+ ${tab==='desc'?`<div class="card"><h3>Qué ocurrió <span class="demo">Demostración</span></h3><ul>${H.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><label class="f" for="rd">Por qué ocurrió: diagnóstico del equipo</label><textarea id="rd" data-b="rend.diag" rows="3" placeholder="Causa probable, datos que lo apoyan y datos que faltan">${esc(t.rend.diag)}</textarea></div>`:''}
+ ${tab==='pred'?`<div class="card"><h3>Qué ocurrirá <span class="demo">Demostración</span></h3><div class="g2"><div class="kpi"><b>${isFinite(P[0])?P[0]+' %':'—'}</b><span>Probabilidad de fallo en 90 días</span></div><div class="kpi"><b style="font-size:22px">${esc(P[1])}</b><span>${ab('RUL')} · vida útil remanente</span></div></div>
+ <label class="f" for="rp" style="margin-top:12px">Lectura del equipo: qué haría falta para que esta predicción fuera fiable</label><textarea id="rp" data-b="rend.pred" rows="3">${esc(t.rend.pred)}</textarea></div>`:''}
+ ${tab==='presc'?`<div class="card"><h3>Qué debemos hacer</h3><label class="f" for="rr">Recomendación</label><textarea id="rr" data-b="rend.reco" rows="3">${esc(t.rend.reco)}</textarea>
+ <fieldset style="border:0;padding:0;margin:12px 0"><legend class="f" style="font-weight:600;font-size:13.5px">Decisión</legend><div class="row">${['Aplicar','Aplazar','Rechazar'].map(d=>`<label class="row" style="gap:6px"><input type="radio" name="dec" data-b="rend.decision" value="${d}" ${t.rend.decision===d?'checked':''} style="width:18px;height:18px">${d}</label>`).join('')}</div></fieldset>
+ <label class="f" for="rm">Motivo de la decisión</label><textarea id="rm" data-b="rend.motivo" rows="2">${esc(t.rend.motivo)}</textarea></div>`:''}`}
+
+/* ---------- 4. Auditoría ---------- */
+function vAudit(){const t=T(),g=firstGap(t);let fin=0,tot=0;AUDIT.forEach(([,c])=>c.forEach(([id])=>{tot++;if(t.audit[id])fin++}));
+ return `${head('audit','Auditoría del ecosistema','Marca cada criterio: A funciona, B incompleto, C no existe (gap crítico). Cada capa es prerrequisito de la siguiente.')}
+ <div class="card" style="border-left:4px solid ${g?'#b4513a':'var(--g)'}"><h3>Primer gap crítico</h3>${g?`<p style="margin:0"><b>${esc(g.cap)}</b> · ${esc(g.l)}. Hay que resolverlo antes de invertir en las capas siguientes (orden ${ab('AIM')} → ${ab('GMAO')} → gemelo → ${ab('IA')}).</p>`:`<p class="mut" style="margin:0">${fin<tot?'Ningún criterio marcado como C por ahora.':'No hay gaps críticos marcados.'}</p>`}</div>
+ <div class="card scroll"><table><thead><tr><th>Capa</th><th>Criterio</th><th>Estado</th><th>Evidencia</th></tr></thead><tbody>
+ ${AUDIT.map(([cap,cr])=>cr.map(([id,l],i)=>`<tr>${i?'':`<td rowspan="3"><b>${['AIM','GMAO','IA'].includes(cap)?ab(cap):cap}</b></td>`}<td>${esc(l).replace('LOI',ab('LOI')).replace('AIM',ab('AIM')).replace('OT',ab('OT')).replace('KPIs',ab('KPI')+'s').replace('GMAO',ab('GMAO')).replace('FDD',ab('FDD'))}</td>
+ <td><div class="abc" role="group" aria-label="${esc(l)}">${['A','B','C'].map(v=>`<button data-abc="${id}" data-v="${v}" aria-pressed="${t.audit[id]===v}" title="${{A:'Funciona',B:'Incompleto',C:'No existe: gap crítico'}[v]}">${v}</button>`).join('')}</div></td>
+ <td><input data-b="auditNotas.${id}" value="${esc(t.auditNotas[id]||'')}" placeholder="Qué lo demuestra" aria-label="Evidencia: ${esc(l)}"></td></tr>`).join('')).join('')}</tbody></table></div>`}
+
+/* ---------- 5. Caso de negocio ---------- */
+function vNeg(){const t=T(),n=t.negocio,c=negocio(t);const inp=(p,l,ph='€/año')=>`<div><label class="f" for="n_${p}">${l}</label><input id="n_${p}" data-b="negocio.${p}" value="${esc(get(t,'negocio.'+p)??'')}" placeholder="${ph}" inputmode="decimal"></div>`;
+ return `${head('negocio','Caso de negocio',`Coste del problema, coste de la solución por horizontes, ahorro esperado y plazo de recuperación (${ab('ROI')}).`)}
+ <div class="g4" style="margin-bottom:16px"><div class="kpi"><b>${eur(c.problema)}</b><span>Coste del problema hoy / año</span></div><div class="kpi"><b>${eur(c.inv)}</b><span>Inversión total (3 horizontes)</span></div><div class="kpi"><b class="ok">${eur(c.ahorro)}</b><span>Ahorro esperado / año</span></div><div class="kpi"><b>${isFinite(c.payback)?nf(c.payback,1)+' años':'—'}</b><span>Plazo de recuperación</span></div></div>
+ <div class="card"><h3>1 · Coste del problema hoy</h3><p class="small mut" style="margin-top:0">Base: presupuesto anual de O&amp;M de la sección 1 (<b class="mono">${eur(c.om)}</b>${isFinite(c.om)?'':', aún sin calcular'}).</p>
+ <div class="g3">${inp('paradas','Paradas (coste anual)')}${inp('inef','Ineficiencias y energía (coste anual)')}${inp('riesgo','Riesgo (coste anual esperado)')}${inp('reposicion','Valor de reposición del activo','€')}${inp('vidaUtil','Vida útil','años')}<div><span class="f">Amortización anual</span><div class="mono" style="padding:9px 0">${eur(c.amort)}</div></div></div></div>
+ <div class="card scroll"><h3>2 · Coste de la solución por horizontes</h3><table><thead><tr><th>Partida</th>${HOR.map(h=>`<th class="n">${h[1]}</th>`).join('')}</tr></thead><tbody>
+ ${PART.map(([p,l])=>`<tr><td>${l}</td>${HOR.map(([h])=>`<td><input data-b="negocio.sol.${h}_${p}" value="${esc(n.sol?.[h+'_'+p]??'')}" inputmode="decimal" placeholder="€" aria-label="${l} ${h}" style="text-align:right"></td>`).join('')}</tr>`).join('')}
+ <tr><th>Total</th>${HOR.map(([h])=>`<td class="n"><b>${eur(c.porH[h])}</b></td>`).join('')}</tr></tbody></table></div>
+ <div class="card scroll"><h3>3 · Ahorro esperado</h3><p class="small mut" style="margin-top:0">Rangos documentados aplicados al coste del propio activo, nunca a cifras de catálogo. Si un porcentaje sale del rango, justifícalo.</p>
+ <table><thead><tr><th>Palanca</th><th class="n">Rango</th><th>Base de cálculo</th><th class="n">%</th><th class="n">Ahorro/año</th></tr></thead><tbody>
+ ${c.filas.map(f=>`<tr><td>${f.l}${f.fuera?`<div class="small warn" style="margin-top:4px">Fuera del rango ${f.mn}–${f.mx} %: justifica el valor</div><input data-b="negocio.justif.${f.k}" value="${esc(n.justif?.[f.k]||'')}" placeholder="Justificación obligatoria" style="margin-top:4px">`:''}</td><td class="n">${f.mn}–${f.mx} %</td>
+ <td><select data-b="negocio.base.${f.k}" aria-label="Base de ${f.l}">${Object.entries(BASES).map(([k,l])=>`<option value="${k}" ${f.b===k?'selected':''}>${l}</option>`).join('')}</select></td>
+ <td><input data-b="negocio.ahorro.${f.k}" value="${esc(n.ahorro?.[f.k]??'')}" inputmode="decimal" style="max-width:90px;text-align:right" aria-label="% ${f.l}"></td><td class="n">${eur(f.val)}</td></tr>`).join('')}
+ <tr><td>Conocimiento y decisiones</td><td class="n">Cualitativo</td><td colspan="3"><input data-b="negocio.conocimiento" value="${esc(n.conocimiento||'')}" placeholder="Qué decisiones mejoran y cómo se nota"></td></tr></tbody></table>
+ <p class="small mut">Plazo de recuperación = inversión total / ahorro anual. Es una estimación simple, sin descuento ni escalado.</p></div>
+ <div class="card"><h3>4 · Plan B si la dirección no aprueba el año 1 <span class="small bad">${filled(n.planB)?'':'Obligatorio'}</span></h3><textarea data-b="negocio.planB" rows="3" placeholder="Qué haríais con presupuesto cero o mínimo el primer año">${esc(n.planB||'')}</textarea></div>`}
+
+/* ---------- 6. Gobernanza ---------- */
+function vGob(){const t=T();return `${head('gob','Gobernanza y gestión del cambio','Reglas del dato y plan para que la organización adopte la solución.')}
+ <div class="card"><h3>Gobernanza del dato</h3><div class="g2">${GOB.map(([k,l,h])=>`<div><label class="f" for="g_${k}">${l}</label><textarea id="g_${k}" data-b="gob.${k}" rows="2" placeholder="${esc(h)}">${esc(t.gob[k]||'')}</textarea></div>`).join('')}</div>
+ <p class="small mut" style="margin:8px 0 0">${ab('MDM')}: gestión de datos maestros. ${ab('SLA')}: si un proveedor actualiza el gemelo, fija el acuerdo de nivel de servicio.</p></div>
+ <div class="card"><h3>Gestión del cambio</h3><div class="g2">${CAMBIO.map(([k,l])=>`<div><label class="f" for="c_${k}">${l}</label><textarea id="c_${k}" data-b="cambio.${k}" rows="2">${esc(t.cambio[k]||'')}</textarea></div>`).join('')}</div></div>`}
+
+/* ---------- 7. Presentación ---------- */
+function guion(t){const g=firstGap(t),c=negocio(t),a=t.activo;const ab3=AUDIT.map(([cap,cr])=>cap+': '+cr.map(([id])=>t.audit[id]||'–').join(' ')).join(' · ');
+ return [['El activo y su problema',`${a.nombre}${a.fab||a.mod?' · '+[a.fab,a.mod].filter(Boolean).join(' '):''} (${a.ubic||'ubicación a completar'}). ${t.rend.diag||a.problema||'Problema: pendiente de describir en Rendimiento.'} LOI ${loiTotal(t)} %.`],
+  ['Diagnóstico A/B/C',`${ab3}. ${g?'Primer gap crítico: '+g.cap+' · '+g.l+'.':'Sin gaps críticos marcados.'}`],
+  ['Propuesta en tres horizontes',HOR.map(([h,l])=>`${l}: ${eur(c.porH[h])}`).join(' · ')+(t.rend.reco?'. Recomendación: '+t.rend.reco:'')],
+  ['Coste del problema frente a la solución',`Problema hoy ${eur(c.problema)}/año · inversión ${eur(c.inv)} · ahorro ${eur(c.ahorro)}/año · recuperación ${isFinite(c.payback)?nf(c.payback,1)+' años':'no calculable'}. Plan B: ${t.negocio.planB||'pendiente'}.`],
+  ['Qué habríais hecho distinto desde el diseño',t.pres.distinto||'Pendiente de redactar.']]}
+function fmtT(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function vPres(){const t=T(),G=guion(t),me=isResp()?'resp':'e'+S.user.team;const tm=S.timer;
+ return `${head('pres','Presentación y evaluación','Guion generado con lo registrado, cronómetro y rúbrica (20 % cada criterio).')}
+ <div class="g2"><div class="card"><h3>Guion de cinco láminas</h3>${G.map((g,i)=>`<div class="slide"><div class="k">Lámina ${i+1}</div><b>${esc(g[0])}</b><p style="margin:4px 0 0">${esc(g[1])}</p></div>`).join('')}
+ <label class="f" for="pd">Lámina 5 · Qué habríais hecho distinto desde el diseño</label><textarea id="pd" data-b="pres.distinto" rows="3">${esc(t.pres.distinto)}</textarea></div>
+ <div class="card"><h3>Cronómetro</h3><p class="small mut" style="margin-top:0">10 minutos de presentación y 5 de preguntas.</p><div class="row"><span class="chip">${tm.phase==='pres'?'Presentación':'Preguntas'}</span></div>
+ <div class="timer ${tm.left<=60?'warn':''}" id="tmr" style="margin:14px 0">${fmtT(tm.left)}</div><div class="row"><button class="pri" data-free data-tm="toggle">${tm.run?'Pausar':'Iniciar'}</button><button data-free data-tm="next">${tm.phase==='pres'?'Pasar a preguntas':'Volver a presentación'}</button><button data-free data-tm="reset">Reiniciar</button></div></div></div>
+ <div class="card"><h3>Rúbrica · evaluar a otro equipo</h3><p class="small mut" style="margin-top:0">Evalúas como <b>${isResp()?'responsable del módulo':esc(S.teams[S.user.team].nombre)}</b>. Puntuación de 0 a 10 por criterio; cada criterio pesa un 20 %.</p>
+ <div class="scroll"><table><thead><tr><th>Equipo evaluado</th>${RUB.map(r=>`<th class="n">${r[1]}</th>`).join('')}<th class="n">Nota</th></tr></thead><tbody>
+ ${[1,2,3,4].filter(n=>isResp()||n!=S.user.team).map(n=>{const r=S.teams[n].pres.rubricas?.[me]||{};const v=RUB.map(([k])=>num(r[k]));const okv=v.filter(isFinite);return `<tr><td>${esc(S.teams[n].nombre)}<br><span class="small mut">${esc(S.teams[n].activo.nombre||'')}</span></td>${RUB.map(([k,l])=>`<td><input data-free data-rub="${n}.${k}" value="${esc(r[k]??'')}" inputmode="decimal" style="max-width:70px;text-align:right" aria-label="${l} ${esc(S.teams[n].nombre)}"></td>`).join('')}<td class="n"><b>${okv.length===5?nf(okv.reduce((a,b)=>a+b,0)/5,1):'—'}</b></td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="card"><h3>Preguntas para cada presentación</h3><div class="g2">${[1,2,3,4].filter(n=>isResp()||n!=S.user.team).map(n=>`<form data-q="${n}" data-free><label class="f" for="q${n}">Pregunta para ${esc(S.teams[n].nombre)}</label><div class="row"><input id="q${n}" data-free class="grow" style="width:auto;flex:1"><button class="sm" data-free type="submit">Enviar</button></div></form>`).join('')}</div>
+ <h3 style="margin-top:16px">Preguntas recibidas por ${esc(t.nombre)}</h3>${t.pres.preguntas.length?`<ul>${t.pres.preguntas.map(q=>`<li><b>${esc(q.de)}:</b> ${esc(q.texto)}</li>`).join('')}</ul>`:'<p class="mut small">Todavía no hay preguntas.</p>'}</div>`}
+
+/* ---------- Expediente ---------- */
+function vExp(){const t=T();return `${head('exp','Expediente del equipo','Todo se guarda automáticamente. Exporta el expediente para entregarlo o imprimirlo en PDF desde el navegador.')}
+ <div class="card"><div class="row"><button class="pri" data-free data-act="exportExp">Exportar expediente</button><button data-free data-act="exportJson">Exportar datos (JSON)</button><label class="row" style="gap:8px"><span class="small">Importar JSON</span><input type="file" accept="application/json,.json" data-free data-act="importJson" style="width:auto"></label></div>
+ <p class="small mut" id="expMsg"></p>${S.mode==='local'?'<p class="note w">Sin conexión con el servidor: los datos se guardan en este navegador y se enviarán al reconectar. Si no vuelve la conexión, exporta el JSON y entrégalo a la responsable.</p>':''}</div>
+ <div class="card"><h3>Estado de las secciones</h3><table><tbody>${SECS.filter(s=>s[0]!=='exp').map(([k,l])=>`<tr><td>${l}</td><td><span class="st ${secStatus(t,k)}">${ST[secStatus(t,k)]}</span></td></tr>`).join('')}</tbody></table></div>`}
+
+/* ---------- Panel de la responsable ---------- */
+function rubAvg(n){const r=S.teams[n].pres.rubricas||{};const per=Object.entries(r).map(([who,v])=>{const s=RUB.map(([k])=>num(v[k]));return s.every(isFinite)?{who,val:s.reduce((a,b)=>a+b,0)/5}:null}).filter(Boolean);
+ const eq=per.filter(p=>p.who!=='resp'),re=per.find(p=>p.who==='resp');return{eq:eq.length?eq.reduce((a,b)=>a+b.val,0)/eq.length:NaN,n:eq.length,resp:re?re.val:NaN}}
+function vPanel(){return `<div class="sechead"><h2>Panel de equipos</h2><p class="mut" style="margin:0">Los cuatro expedientes en paralelo, bloqueo de secciones y puntuación de la rúbrica.</p></div>
+ ${S.mode==='local'?'<p class="note w">Sin conexión con el servidor. Si los equipos trabajan sin conexión, importa aquí los JSON que te entreguen.</p>':'<p class="note i">Conectado al almacenamiento compartido: los datos de los equipos se actualizan en tiempo real.</p>'}
+ <div class="card"><h3>Secciones abiertas para los equipos</h3><div class="row">${SECS.filter(s=>s[0]!=='exp').map(([k,l])=>`<label class="row chip" style="gap:6px;padding:6px 10px"><input type="checkbox" data-lock="${k}" ${S.control.bloq?.[k]?'':'checked'} style="width:18px;height:18px">${l}</label>`).join('')}</div><p class="small mut" style="margin:8px 0 0">Desmarca una sección para bloquearla.</p></div>
+ <div class="cols4">${[1,2,3,4].map(n=>{const t=S.teams[n],c=negocio(t),g=firstGap(t),ts=ticketStats(t),r=rubAvg(n);return `<div class="card" style="margin:0"><h3>${esc(t.nombre)}</h3><p class="small mut" style="margin-top:-4px">${esc(t.miembros.join(', ')||'Sin miembros')}</p>
+ <p style="margin:0 0 8px"><b>${esc(t.activo.nombre||'Sin activo')}</b><br><span class="small mut">${esc([t.activo.fab,t.activo.mod].filter(Boolean).join(' ')||'—')}</span></p>
+ <table class="small"><tbody>${SECS.filter(s=>s[0]!=='exp').map(([k,l])=>`<tr><td>${l}</td><td><span class="st ${secStatus(t,k)==='l'?'p':secStatus(t,k)}">${ST[secStatus(t,k)==='l'?'p':secStatus(t,k)]}</span></td></tr>`).join('')}
+ <tr><td>${ab('LOI')}</td><td class="n">${loiTotal(t)} %</td></tr><tr><td>Presupuesto O&amp;M</td><td class="n">${eur(presupuesto(t))}</td></tr><tr><td>Tickets validados</td><td class="n">${ts.val} · ${ts.pct} % corr.</td></tr>
+ <tr><td>Primer gap</td><td>${g?esc(g.cap):'—'}</td></tr><tr><td>Recuperación</td><td class="n">${isFinite(c.payback)?nf(c.payback,1)+' años':'—'}</td></tr>
+ <tr><td>Rúbrica equipos</td><td class="n">${isFinite(r.eq)?nf(r.eq,1)+' ('+r.n+')':'—'}</td></tr><tr><td>Rúbrica responsable</td><td class="n">${isFinite(r.resp)?nf(r.resp,1):'—'}</td></tr></tbody></table>
+ <div class="row" style="margin-top:10px"><button class="sm" data-view="${n}">Abrir expediente</button><button class="sm" data-expteam="${n}">Exportar</button></div></div>`}).join('')}</div>
+ <div class="card" style="margin-top:16px"><h3>Datos</h3><div class="row"><button data-act="exportJson">Exportar todo (JSON)</button><label class="row" style="gap:8px"><span class="small">Importar JSON de un equipo o de todos</span><input type="file" accept="application/json,.json" data-act="importJson" style="width:auto"></label><span class="grow"></span><button data-act="resetAll">Vaciar los cuatro equipos</button></div><p class="small mut" id="expMsg"></p></div>`}
+
+/* ================= exportación ================= */
+function expHTML(n){const t=S.teams[n],c=negocio(t),L=loi(t),G=guion(t),ts=ticketStats(t),g=firstGap(t),r=rubAvg(n);
+ const tb=(rows,hd)=>`<table>${hd?`<tr>${hd.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:''}${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+ const f=t.ficha,src=p=>({ia:'IA sin validar',val:'IA validado',user:'Usuario'}[f.src[p]]||'');
+ return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Expediente OPERA · ${esc(t.nombre)}</title><style>body{font:13px/1.5 Arial,sans-serif;color:#13201B;margin:0}main{max-width:900px;margin:0 auto;padding:28px}h1{font-size:22px;margin:0}h2{font-size:16px;border-bottom:2px solid #2F6B55;padding-bottom:3px;margin:22px 0 8px;break-after:avoid}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #dfe5e1;padding:4px 6px;text-align:left;vertical-align:top}th{background:#D7EBE1}.m{color:#5d6b65}.d{background:#fff6d6;padding:1px 5px;font-size:11px}tr{break-inside:avoid}</style></head><body><main>
+ <h1>Expediente OPERA · ${esc(t.nombre)}</h1><p class="m">Módulo «Inteligencia operativa y caso de negocio» · Campus ETSAM, edificio principal · Exportado el ${esc(new Date().toLocaleString('es-ES'))}<br>Miembros: ${esc(t.miembros.join(', ')||'—')}</p>
+ <h2>Activo</h2>${tb([['Activo',t.activo.nombre],['Ubicación',t.activo.ubic],['Fabricante / modelo',[t.activo.fab,t.activo.mod].filter(Boolean).join(' ')],['Datos de partida',t.activo.datos],['Problema más frecuente',t.activo.problema]])}
+ <h2>Jerarquía funcional e hipótesis</h2>${t.activoId?`<p>${esc(ruta('e-'+t.activoId).map(x=>x.n).join(' → '))}</p>`:''}${Object.keys(t.hipotesis||{}).length?tb(Object.entries(t.hipotesis).filter(([,v])=>v).map(([k,v])=>[nombreNodo(k),v]),['Equipo analizado','Hipótesis del equipo']):'<p class="m">Sin hipótesis registradas.</p>'}
+ <h2>1. Ficha del activo (AIM / COBie)</h2><p>LOI global ${loiTotal(t)} % · Presupuesto anual de O&amp;M ${esc(eur(presupuesto(t)))}</p>${tb(L.map(x=>[x.k,x.p+' %','Calidad '+x.q+'/5']),['Sección','Completitud','Calidad'])}
+ ${tb([['Component',[f.component.nombre,f.component.serie,f.component.instalacion,f.component.etiqueta].filter(Boolean).join(' · ')],['Type',[f.type.nombre,f.type.categoria,f.type.fab,f.type.mod,f.type.vida&&('vida '+f.type.vida)].filter(Boolean).join(' · ')],['System',[f.system.nombre,f.system.categoria].filter(Boolean).join(' · ')],['Space',[f.space.nombre,f.space.planta].filter(Boolean).join(' · ')],['Garantía',[f.garantia.garante,f.garantia.duracion,f.garantia.inicio].filter(Boolean).join(' · ')],['Jerarquía',['edificio','sistema','subsistema','equipo','componente'].map(k=>f.jer[k]||'…').join(' → ')]],['Hoja','Datos'])}
+ ${tb(f.atributos.map((a,i)=>[a.n,a.v,a.u,src('ficha.atributos.'+i)]),['Atributo','Valor','Unidad','Origen'])}${tb(f.jobs.map((j,i)=>[j.t,j.f,j.h,src('ficha.jobs.'+i)]),['Tarea','Veces/año','Horas/vez','Origen'])}${tb(f.repuestos.map((x,i)=>[x.n,x.ref,x.coste,src('ficha.repuestos.'+i)]),['Repuesto','Referencia','Coste anual','Origen'])}
+ <h2>2. Bandeja de incidencias (NLP) <span class="d">datos de demostración</span></h2><p>Validados ${ts.val}/${TICKETS.length} · corregidos por el gestor ${ts.pct} %</p>${tb(TICKETS.map(k=>{const r=t.tickets[k.id]||{};return[k.id,k.txt,k.p.join(' · '),r.estado||'pendiente',r.estado==='corregido'?[r.cat,r.sis,r.ubi,r.urg].join(' · '):'',r.motivo||'']}),['Ticket','Texto','Propuesta','Decisión','Corrección','Justificación'])}
+ <h2>3. Rendimiento <span class="d">KPIs de demostración</span></h2>${tb([['Diagnóstico',t.rend.diag],['Lectura predictiva',t.rend.pred],['Recomendación',t.rend.reco],['Decisión',t.rend.decision],['Motivo',t.rend.motivo]])}
+ <h2>4. Auditoría del ecosistema</h2>${tb(AUDIT.flatMap(([cap,cr])=>cr.map(([id,l])=>[cap,l,t.audit[id]||'—',t.auditNotas[id]||''])),['Capa','Criterio','Estado','Evidencia'])}<p><b>Primer gap crítico:</b> ${g?esc(g.cap+' · '+g.l):'ninguno marcado'}</p>
+ <h2>5. Caso de negocio</h2>${tb([['Coste del problema hoy',eur(c.problema)+'/año'],['Inversión total',eur(c.inv)],...HOR.map(([h,l])=>[l,eur(c.porH[h])]),['Ahorro esperado',eur(c.ahorro)+'/año'],['Plazo de recuperación',isFinite(c.payback)?nf(c.payback,1)+' años':'no calculable'],['Conocimiento y decisiones',t.negocio.conocimiento],['Plan B',t.negocio.planB]])}
+ ${tb(c.filas.map(x=>[x.l,x.mn+'–'+x.mx+' %',isFinite(x.pct)?x.pct+' %':'—',BASES[x.b],eur(x.val),x.fuera?(t.negocio.justif?.[x.k]||'FALTA JUSTIFICACIÓN'):'']),['Palanca','Rango','%','Base','Ahorro/año','Justificación'])}
+ <h2>6. Gobernanza y gestión del cambio</h2>${tb([...GOB.map(([k,l])=>[l,t.gob[k]||'']),...CAMBIO.map(([k,l])=>[l,t.cambio[k]||''])])}
+ <h2>7. Presentación y evaluación</h2>${tb(G.map((x,i)=>['Lámina '+(i+1)+' · '+x[0],x[1]]))}<p>Rúbrica media del resto de equipos: ${isFinite(r.eq)?nf(r.eq,1):'—'} · Responsable: ${isFinite(r.resp)?nf(r.resp,1):'—'}</p>
+ ${t.pres.preguntas.length?tb(t.pres.preguntas.map(q=>[q.de,q.texto]),['De','Pregunta']):''}</main></body></html>`}
+async function saveFile(name,data,type,msgEl){if(!S.dl){try{S.dl=window.claude?.use?await window.claude.use('downloads'):null}catch(e){S.dl=null}}
+ const m=msgEl||$('#expMsg');try{if(S.dl){await S.dl.save({filename:name,data:new Blob([data],{type})})}else{const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}if(m)m.textContent='Descargado: '+name}
+ catch(e){if(m)m.textContent=e?.code==='declined'?'Descarga cancelada.':'No se pudo descargar ('+(e?.code||e?.message||'error')+').'}}
+const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+/* ================= IA ================= */
+async function genIA(){const t=T(),f=t.ficha,a=t.activo,m=$('#genMsg'),b=$('#bGen');if(!S.ia)return;
+ b.disabled=true;m.textContent='Generando… (puede tardar un minuto)';
+ try{const{r,j:res}=await api('/ia',{method:'POST',body:JSON.stringify({activo:{nombre:a.nombre,ubic:a.ubic,datos:a.datos||'',fab:f.input.fab||a.fab,mod:f.input.mod||a.mod,input:f.input.nombre||''}})});
+  if(!r.ok)throw new Error(res?.error?.message||('error '+r.status));const s=res.text||'',j=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));
+  const put=(p,v)=>{if(v==null||String(v).trim()==='')return;if(filled(get(t,p))&&f.src[p]!=='ia')return;setp(t,p,String(v));f.src[p]='ia'};
+  ['component','type','system','space','garantia'].forEach(k=>Object.entries(j[k]||{}).forEach(([kk,v])=>put(`ficha.${k}.${kk}`,v)));
+  [['atributos',['n','v','u']],['jobs',['t','f','h']],['repuestos',['n','ref']]].forEach(([k,cs])=>(j[k]||[]).forEach(o=>{const row={};cs.forEach(c=>row[c]=String(o[c]??''));if(!filled(row[cs[0]]))return;f[k].push(row);f.src[`ficha.${k}.${f[k].length-1}`]='ia'}));
+  touch(T().n);render();toast('Ficha generada. Revisa cada dato marcado «IA · sin validar» y pulsa la etiqueta para validarlo.')}
+ catch(e){m.textContent='No se pudo generar la ficha: '+(e?.message||'error')+'. Puedes completarla a mano.';b.disabled=false}}
+
+/* ================= eventos ================= */
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='fLogin'){const team=f.querySelector('input[name=team]:checked')?.value,name=$('#lName').value.trim(),err=$('#lErr');
+  if(!team){err.textContent='Elige tu equipo.';return}if(!name){err.textContent='Escribe tu nombre.';$('#lName').focus();return}
+  const curso=$('#lCurso').value.trim().toUpperCase();if(!curso){err.textContent='Escribe el código del curso.';$('#lCurso').focus();return}
+  entrar(f,{team,name,curso,clave:team==='resp'?$('#lKey').value.trim():''});return}
+ if(f.id==='fPropio'){const nom=$('#pNom').value.trim();if(!nom){$('#pErr').textContent='Indica el nombre del activo.';return}
+  const t=T();t.activoId='';t.activo={nombre:nom,ubic:$('#pUb').value.trim(),fab:$('#pFab').value.trim(),mod:$('#pMod').value.trim(),problema:$('#pPro').value.trim(),datos:''};initFicha(t);touch(t.n);render();return}
+ if(f.dataset.q){const inp=f.querySelector('input'),txt=inp.value.trim();if(!txt)return;const tt=S.teams[f.dataset.q];tt.pres.preguntas.push({de:isResp()?'Responsable':S.teams[S.user.team].nombre+' · '+S.user.name,texto:txt.slice(0,500)});touch(tt.n);inp.value='';toast('Pregunta enviada a '+tt.nombre);render()}});
+async function entrar(f,{team,name,curso,clave}){const err=$('#lErr'),b=f.querySelector('button[type=submit]');b.disabled=true;err.textContent='Comprobando…';
+ const previo=S.ses?.curso;S.ses={curso,resp:clave||''};
+ try{const{r,j}=await api('/entrar',{method:'POST',body:JSON.stringify({rol:team==='resp'?'resp':'eq'})});
+  if(!r.ok){S.ses=null;err.textContent=j?.error?.message||'No se ha podido entrar.';b.disabled=false;return}
+  S.ia=!!j.ia}
+ catch(x){S.ses=null;err.textContent='No hay conexión con el servidor. Inténtalo de nuevo.';b.disabled=false;return}
+ if(previo!==curso){[1,2,3,4].forEach(n=>S.teams[n]=nuevoEquipo(n));S.control={bloq:{}};S.ver={};S.base={};dirty.clear()} // otro curso: no mezclar datos
+ try{localStorage.setItem('opera.sesion',JSON.stringify(S.ses))}catch(x){}
+ S.mode='local';S.user=team==='resp'?{role:'resp',name}:{role:'eq',team:+team,name};await initDb(); // primero se lee lo que ya hay en el servidor
+ if(team==='resp'){S.sec='panel'}
+ else{S.jerSel=S.teams[team].activoId?'e-'+S.teams[team].activoId:'edif';const t=S.teams[team];if(!t.miembros.includes(name)){t.miembros.push(name);touch(+team)}S.sec='ficha'}
+ try{localStorage.setItem('opera.user',JSON.stringify(S.user))}catch(x){}render()}
+function initFicha(t){const a=t.activo,f=t.ficha;f.input={nombre:a.nombre,fab:a.fab,mod:a.mod};f.type.fab=a.fab;f.type.mod=a.mod;f.space.nombre=a.ubic;f.system.nombre=ACTIVOS.find(x=>x.id===t.activoId)?.sistema||'';f.jer.sistema=f.system.nombre;f.jer.equipo=a.nombre;
+ ['input.nombre','input.fab','input.mod','type.fab','type.mod','space.nombre','system.nombre','jer.sistema','jer.equipo'].forEach(p=>{if(filled(get(f,p)))f.src['ficha.'+p]='user'})}
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='team'){const k=$('#lKeyW');if(k)k.hidden=t.value!=='resp'}
+ if(t.dataset.lock){S.control.bloq=S.control.bloq||{};S.control.bloq[t.dataset.lock]=!t.checked;saveControl();render()}
+ if(t.dataset.act==='viewTeam'){S.viewTeam=+t.value;render()}
+ if(t.dataset.act==='importJson'&&t.files?.[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);const list=d.teams?Object.values(d.teams):[d];let c=0;list.forEach(x=>{if(x&&[1,2,3,4].includes(+x.n)){S.teams[x.n]=Object.assign(nuevoEquipo(+x.n),x);touch(+x.n);c++}});$('#expMsg').textContent=c?`Importados ${c} expediente(s).`:'El archivo no contiene expedientes de OPERA.';render()}catch(x){$('#expMsg').textContent='No se pudo leer el archivo JSON.'}};fr.readAsText(t.files[0])}
+ if(t.dataset.b&&(t.tagName==='SELECT'||t.type==='radio'))bind(t)});
+function bind(el){const p=el.dataset.b,t=T();setp(t,p,el.value);
+ if(p.startsWith('ficha.')){const m=p.match(/^ficha\.(atributos|jobs|repuestos)\.(\d+)/);const k=m?`ficha.${m[1]}.${m[2]}`:p;if(t.ficha.src[k]!=='user')t.ficha.src[k]='user'}
+ touch(t.n);refreshLight(el)}
+function refreshLight(el){/* recalcula indicadores sin perder el foco */const sel=el.id?'#'+CSS.escape(el.id):null;const pos=el.selectionStart;clearTimeout(refreshLight.t);refreshLight.t=setTimeout(()=>{const a=document.activeElement;const id=a?.id,dsb=a?.dataset?.b,dst=a?.dataset?.tb,ps=a?.selectionStart;render();const n=id?document.getElementById(id):dsb?document.querySelector(`[data-b="${CSS.escape(dsb)}"]`):dst?document.querySelector(`[data-tb="${CSS.escape(dst)}"]`):null;if(n){n.focus();try{if(ps!=null)n.setSelectionRange(ps,ps)}catch(x){}}},450)}
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.b&&el.tagName!=='SELECT'&&el.type!=='radio')bind(el);
+ if(el.dataset.tb){const[id,k]=el.dataset.tb.split('.');const t=T();t.tickets[id]=t.tickets[id]||{};t.tickets[id][k]=el.value;touch(t.n);refreshLight(el)}
+ if(el.dataset.hip){const t=T();t.hipotesis=t.hipotesis||{};t.hipotesis[el.dataset.hip]=el.value;touch(t.n)}
+ if(el.dataset.rub){const[n,k]=el.dataset.rub.split('.');const me=isResp()?'resp':'e'+S.user.team;const tt=S.teams[n];tt.pres.rubricas=tt.pres.rubricas||{};tt.pres.rubricas[me]=tt.pres.rubricas[me]||{};let v=num(el.value);if(isFinite(v))v=Math.max(0,Math.min(10,v));tt.pres.rubricas[me][k]=el.value.trim()===''?'':String(v);touch(tt.n);refreshLight(el)}});
+let tmI=null;function tick(){const tm=S.timer;if(!tm.run)return;tm.left=Math.max(0,tm.left-1);const e=$('#tmr');if(e){e.textContent=fmtT(tm.left);e.classList.toggle('warn',tm.left<=60)}if(tm.left===0){tm.run=false;clearInterval(tmI);toast(tm.phase==='pres'?'Fin de los 10 minutos de presentación':'Fin del turno de preguntas');render()}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.sec){S.sec=d.sec;render();scrollTo({top:0});return}
+ if(d.jer){S.jerSel=d.jer;S.pista=null;render();return}
+ if(d.pista){S.pista=S.pista===d.pista?null:d.pista;render();return}
+ if(d.elegir){const a=ACTIVOS.find(x=>x.id===d.elegir),t=T();if(t.activoId!==a.id){t.activoId=a.id;t.activo={nombre:a.nombre,ubic:a.ubic,fab:a.fab,mod:a.mod,problema:'',datos:a.datos};initFicha(t);const p=ruta('e-'+a.id);const f=t.ficha;f.jer.sistema=p.find(x=>x.t==='Sistema')?.n||f.jer.sistema;f.jer.subsistema=p.find(x=>x.t==='Subsistema')?.n||'';f.jer.equipo=p.find(x=>x.t==='Equipo')?.n||a.nombre;['jer.sistema','jer.subsistema','jer.equipo'].forEach(k=>f.src['ficha.'+k]='user');touch(t.n)}S.sec='ficha';render();scrollTo({top:0});return}
+ if(d.pick){const a=ACTIVOS.find(x=>x.id===d.pick),t=T();t.activoId=a.id;t.activo={nombre:a.nombre,ubic:a.ubic,fab:a.fab,mod:a.mod,problema:'',datos:a.datos};initFicha(t);touch(t.n);render();return}
+ if(d.act==='logout'){if(dirty.size)await flush();S.user=null;S.ses=S.ses?{curso:S.ses.curso,resp:''}:null;clearInterval(syncI);try{localStorage.removeItem('opera.user');localStorage.setItem('opera.sesion',JSON.stringify(S.ses))}catch(x){}render();return}
+ if(d.act==='genIA'){genIA();return}
+ if(d.act==='exportExp'){const t=T();saveFile(`Expediente-OPERA-${slug(t.nombre)}.html`,expHTML(t.n),'text/html');return}
+ if(d.expteam){const t=S.teams[d.expteam];saveFile(`Expediente-OPERA-${slug(t.nombre)}.html`,expHTML(t.n),'text/html');return}
+ if(d.act==='exportJson'){const data=isResp()?{app:'OPERA',exportado:new Date().toISOString(),teams:S.teams}:T();saveFile(isResp()?'OPERA-todos-los-equipos.json':`OPERA-${slug(T().nombre)}.json`,JSON.stringify(data,null,1),'application/json');return}
+ if(d.act==='resetAll'){if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Pulsa otra vez para vaciar todo';setTimeout(()=>{b.dataset.confirm='';b.textContent='Vaciar los cuatro equipos'},4000);return}[1,2,3,4].forEach(n=>{S.teams[n]=nuevoEquipo(n);touch(n)});render();toast('Los cuatro equipos están vacíos.');return}
+ if(d.view){S.viewTeam=+d.view;S.sec='ficha';render();return}
+ if(d.add){if(ro('ficha'))return;const t=T();t.ficha[d.add].push({});touch(t.n);render();return}
+ if(d.del){const[k,i]=d.del.split('.');const t=T();t.ficha[k].splice(+i,1);const src={};Object.entries(t.ficha.src).forEach(([p,v])=>{const m=p.match(new RegExp(`^ficha\\.${k}\\.(\\d+)$`));if(!m)src[p]=v;else if(+m[1]<+i)src[p]=v;else if(+m[1]>+i)src[`ficha.${k}.${m[1]-1}`]=v});t.ficha.src=src;touch(t.n);render();return}
+ if(d.src){const t=T();if(t.ficha.src[d.src]==='ia'){t.ficha.src[d.src]='val';touch(t.n);render()}return}
+ if(d.tka){const id=b.closest('[data-tk]').dataset.tk,t=T();t.tickets[id]=Object.assign(t.tickets[id]||{},{estado:d.tka});if(d.tka==='corregido'){const p=TICKETS.find(x=>x.id===id).p;const r=t.tickets[id];r.cat=r.cat||p[0];r.sis=r.sis??p[1];r.ubi=r.ubi??p[2];r.urg=r.urg||p[3]}touch(t.n);render();return}
+ if(d.abc){const t=T();t.audit[d.abc]=t.audit[d.abc]===d.v?'':d.v;touch(t.n);render();return}
+ if(d.tab){S.tab=d.tab;render();return}
+ if(d.tm){const tm=S.timer;if(d.tm==='toggle'){tm.run=!tm.run;clearInterval(tmI);if(tm.run)tmI=setInterval(tick,1000)}if(d.tm==='next'){tm.phase=tm.phase==='pres'?'preg':'pres';tm.left=tm.phase==='pres'?600:300;tm.run=false;clearInterval(tmI)}if(d.tm==='reset'){tm.left=tm.phase==='pres'?600:300;tm.run=false;clearInterval(tmI)}render();return}});
+addEventListener('beforeunload',()=>{if(dirty.size)flush()});
+
+render();
+initDb().then(()=>softRender());
+if(S.ses?.curso&&S.user)api('/entrar',{method:'POST',body:JSON.stringify({rol:isResp()?'resp':'eq'})}).then(({r,j})=>{if(r.status===401){S.user=null;S.ses={curso:'',resp:''};clearInterval(syncI);render()}else if(r.ok){S.ia=!!j.ia;softRender()}}).catch(()=>{});
+})();
+</script>
+</body>
+</html>
