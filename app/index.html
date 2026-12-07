@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suite O&amp;M, COBie y Gemelo Digital</title>
+<meta name="claude:search" content="Aplicación web para analizar un activo de edificio: identifica el equipo, genera con IA sus datos COBie editables, un plan de mantenimiento con horas, perfiles y costes, incidencias potenciales, una matriz de preparación para gemelo digital y una proyección TCO. Interfaz sobria en azul y gris con navegación por etapas y cuatro exportaciones HTML independientes. Similar a una herramienta de O&M, GMAO o hoja COBie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobria, técnica, de consultoría O&M; nada decorativo.
+   IDEA: un expediente técnico por etapas, como el libro del edificio con pestañas.
+   PICTURE: la propia herramienta: rejilla COBie, fichas de tarea, matriz y gráfico TCO.
+   COLOUR and TYPE: fondo claro, tarjetas blancas, azul acero y gris; verde favorable, ámbar/rojo alerta. IBM Plex Sans.
+   LAYOUT: cabecera con etapas numeradas, contenido en tarjetas hasta 1240px, apilado en móvil. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f7,#0e131a);--card:light-dark(#fff,#161e28);--ink:light-dark(#142131,#e5eaf0);--mut:light-dark(#5a6778,#97a4b3);--line:light-dark(#dbe2ea,#2a3644);--pri:light-dark(#1f4e8c,#6ea6ea);--pri2:light-dark(#e7eef8,#1b2a3c);--ok:light-dark(#18784a,#4cc38a);--okbg:light-dark(#e6f4ec,#14301f);--amb:light-dark(#9a5a00,#f0b04a);--ambbg:light-dark(#fff3dc,#3a2c12);--red:light-dark(#b42318,#f07167);--redbg:light-dark(#fdecea,#3a1a18);--ext:light-dark(#eef4fb,#15263a);--m2:light-dark(#7d8fa6,#8b9cb2);--op:light-dark(#4a8fd1,#a7cbf2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;text-wrap:balance}h2{font-size:clamp(24px,3vw,32px);font-weight:600}h3{font-size:18px;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2.2vw,24px);margin-bottom:18px}
+.mut{color:var(--mut)}.small{font-size:13.5px}.scroll{overflow-x:auto}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
+input::placeholder,textarea::placeholder{color:var(--mut);opacity:.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#0e131a);font-weight:600}button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{border-color:transparent;background:none;color:var(--pri)}button.sm{min-height:36px;font-size:14px;padding:0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-top:12px}
+.brand{font-weight:600;font-size:17px}.chip{font-size:13.5px;background:var(--pri2);color:var(--pri);border-radius:20px;padding:3px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav.steps{display:flex;gap:4px;overflow-x:auto;padding:8px 0 0;scrollbar-width:thin}
+nav.steps button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut);padding:0 12px;display:flex;align-items:center;gap:8px}
+nav.steps button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pri2);color:var(--pri);font-size:12.5px;font-weight:600}
+nav.steps button[aria-current=step]{color:var(--ink);border-bottom-color:var(--pri);font-weight:600}
+nav.steps button[aria-current=step] .n{background:var(--pri);color:light-dark(#fff,#0e131a)}
+main{padding:22px 0 60px}
+</style>
+<header><div class="wrap">
+  <div class="top"><span class="brand">Suite O&amp;M, COBie y Gemelo Digital</span><span class="chip" id="assetChip" hidden></span><span id="saveState" class="mut small"></span></div>
+  <nav class="steps" id="steps" aria-label="Etapas"></nav>
+</div></header>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}
+.full{grid-column:1/-1}label{display:block;font-size:14px;font-weight:500;margin-bottom:4px}label .req{color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.kpi b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:600;line-height:1.1}.kpi span{font-size:13.5px;color:var(--mut)}
+.kpi.good b{color:var(--ok)}.kpi.warn b{color:var(--amb)}
+.note{border-radius:8px;padding:10px 14px;font-size:14.5px;margin:10px 0}.note.info{background:var(--pri2)}.note.warn{background:var(--ambbg)}.note.err{background:var(--redbg);color:var(--red)}
+.badge{display:inline-block;font-size:12.5px;font-weight:600;border-radius:12px;padding:2px 9px;white-space:nowrap}
+.b-g{background:var(--okbg);color:var(--ok)}.b-a{background:var(--ambbg);color:var(--amb)}.b-r{background:var(--redbg);color:var(--red)}.b-n{background:var(--pri2);color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{font-weight:600;font-size:13px;color:var(--mut);white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgb(10 16 24/.5);display:grid;place-items:center;z-index:50;padding:16px}.modal .card{max-width:520px;width:100%}
+.prog li{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.prog{padding:0;margin:14px 0}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line);flex:none}.dot.run{background:var(--pri);animation:pulse 1s infinite alternate}.dot.done{background:var(--ok)}.dot.err{background:var(--red)}
+@keyframes pulse{to{opacity:.3}}
+@media(max-width:760px){.grid3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid2,.grid3,.grid4{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12.5px}.stack td:empty{display:none}}
+</style>
+<style>
+.sheets{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.sheets button{flex:none;min-height:38px;font-size:14px}.sheets button[aria-pressed=true]{background:var(--pri);color:light-dark(#fff,#0e131a);border-color:var(--pri)}
+.sheets .cnt{font-size:12px;opacity:.8;margin-left:4px}.sheets .opt{font-style:italic}
+.cgrid{border:1px solid var(--line);border-radius:8px;max-height:62vh;overflow:auto}
+.cgrid table{font-size:14px}.cgrid th{position:sticky;top:0;background:var(--card);z-index:1}.cgrid td{padding:2px;border-right:1px solid var(--line)}
+.cgrid input{border:0;border-radius:0;padding:7px 8px;min-width:150px;background:transparent;font-size:14px}
+.cgrid td.pe{background:var(--ext)}.cgrid td.pv{background:var(--ambbg)}.cgrid td.pu{box-shadow:inset 3px 0 0 var(--ok)}.cgrid td.bad{outline:2px solid var(--red);outline-offset:-2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:8px 0}.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.selbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;background:var(--pri2);border-radius:8px;padding:6px 10px;margin:8px 0;min-height:48px}
+.issues{font-size:14px;margin:6px 0 0;padding-left:18px}.issues li{margin:2px 0}
+.task{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--card)}.task.val{border-left:4px solid var(--amb)}
+.task .cost{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:8px}.task .cost b{font-size:16px}
+.mx input,.mx select,.mx textarea{font-size:14px;padding:6px 7px;min-width:120px}.mx textarea{min-width:180px}.mx td{padding:4px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.exp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.exp .card{margin:0;display:flex;flex-direction:column;gap:8px}
+@media(max-width:600px){.exp{grid-template-columns:minmax(0,1fr)}}
+.navfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+</style>
+<main><div class="wrap" id="view"></div></main>
+<div id="modalRoot"></div>
+
+<script>
+(()=>{
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v==null)return NaN;let s=String(v).trim().replace(/\s|€|%/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?n:NaN};
+const eur=(n,d=0)=>isFinite(n)?n.toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const nf=(n,d=1)=>isFinite(n)?n.toLocaleString('es-ES',{maximumFractionDigits:d}):'—';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const nowTxt=()=>new Date().toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'});
+
+/* ---------- acceso (solo en myoandm.es/app/) ---------- */
+if(/\/app\/?$/.test(location.pathname)||location.pathname.endsWith('/app/index.html')){
+ let ok=false;try{ok=localStorage.getItem('myoandm.acceso')==='c2bc14c57832a84c026a2b83d11167bbd2e6ac4ed6dd625cb690de7a4e04f527';
+  const c=localStorage.getItem('myoandm.codigo'),ai=JSON.parse(sessionStorage.getItem('suiteOM.ai')||'{}');if(c&&!ai.code)sessionStorage.setItem('suiteOM.ai',JSON.stringify({...ai,code:c}))}catch(e){}
+ if(!ok){location.replace('../#acceso');return}
+}
+/* ---------- definición COBie ---------- */
+const CORE=['Facility','Floor','Space','System','Type','Component','Attribute','Spare','Document','Contact'];
+const COLS={
+Contact:['Email','CreatedBy','CreatedOn','Category','Company','Phone','Department','Street','PostalTown','StateRegion','PostalCode','Country'],
+Facility:['Name','CreatedBy','CreatedOn','Category','ProjectName','SiteName','LinearUnits','AreaUnits','CurrencyUnit','Description'],
+Floor:['Name','CreatedBy','CreatedOn','Category','Elevation','Height','Description'],
+Space:['Name','CreatedBy','CreatedOn','Category','FloorName','Description','RoomTag','UsableHeight','GrossArea','NetArea'],
+Zone:['Name','CreatedBy','CreatedOn','Category','SpaceNames','Description'],
+Type:['Name','CreatedBy','CreatedOn','Category','Description','AssetType','Manufacturer','ModelNumber','WarrantyGuarantorParts','WarrantyDurationParts','WarrantyGuarantorLabor','WarrantyDurationLabor','WarrantyDurationUnit','ReplacementCost','ExpectedLife','DurationUnit','NominalCapacity'],
+Component:['Name','CreatedBy','CreatedOn','TypeName','Space','Description','SerialNumber','InstallationDate','WarrantyStartDate','TagNumber','BarCode','AssetIdentifier'],
+System:['Name','CreatedBy','CreatedOn','Category','ComponentNames','Description'],
+Assembly:['Name','CreatedBy','CreatedOn','SheetName','ParentName','ChildNames','AssemblyType','Description'],
+Connection:['Name','CreatedBy','CreatedOn','ConnectionType','SheetName','RowName1','RowName2','RealizingElement','PortName1','PortName2','Description'],
+Spare:['Name','CreatedBy','CreatedOn','Category','TypeName','Suppliers','Description','SetNumber','PartNumber'],
+Resource:['Name','CreatedBy','CreatedOn','Category','Description'],
+Job:['Name','CreatedBy','CreatedOn','Category','Status','TypeName','Description','Duration','DurationUnit','Start','TaskStartUnit','Frequency','FrequencyUnit','TaskNumber','ResourceNames'],
+Impact:['Name','CreatedBy','CreatedOn','ImpactType','ImpactStage','SheetName','RowName','Value','ImpactUnit','LeadInTime','Duration','LeadOutTime','Description'],
+Document:['Name','CreatedBy','CreatedOn','Category','ApprovalBy','Stage','SheetName','RowName','Directory','File','Description','Reference'],
+Attribute:['Name','CreatedBy','CreatedOn','Category','SheetName','RowName','Value','Unit','Description','AllowedValues'],
+Coordinate:['Name','CreatedBy','CreatedOn','Category','SheetName','RowName','CoordinateXAxis','CoordinateYAxis','CoordinateZAxis'],
+Issue:['Name','CreatedBy','CreatedOn','Type','Risk','Chance','Impact','SheetName1','RowName1','SheetName2','RowName2','Description','Owner','Mitigation'],
+PickList:['ListName','Value','Description']};
+const SHEETS=[...CORE,'Zone','Assembly','Connection','Job','Resource','Coordinate','Issue','Impact','PickList'];
+const KEY=s=>s==='Contact'?'Email':s==='PickList'?'Value':'Name';
+const HINT={Name:'Nombre único',Email:'correo@empresa.com',CreatedBy:'email del autor',CreatedOn:'AAAA-MM-DDThh:mm:ss',Category:'Clasificación (Uniclass, OmniClass…)',Description:'Descripción',ProjectName:'Proyecto',SiteName:'Emplazamiento',LinearUnits:'metros',AreaUnits:'metros cuadrados',CurrencyUnit:'EUR',Elevation:'Cota (m)',Height:'Altura (m)',FloorName:'Nombre en Floor',RoomTag:'Etiqueta de sala',UsableHeight:'m',GrossArea:'m²',NetArea:'m²',SpaceNames:'Spaces separados por coma',AssetType:'Fixed / Movable',Manufacturer:'Email del Contact fabricante',ModelNumber:'Modelo según placa',WarrantyGuarantorParts:'Email garante piezas',WarrantyDurationParts:'Duración',WarrantyGuarantorLabor:'Email garante mano de obra',WarrantyDurationLabor:'Duración',WarrantyDurationUnit:'año / mes',ReplacementCost:'€',ExpectedLife:'Vida útil',DurationUnit:'año',NominalCapacity:'Capacidad nominal',TypeName:'Nombre en Type',Space:'Nombre(s) en Space',SerialNumber:'Nº de serie de placa',InstallationDate:'AAAA-MM-DD',WarrantyStartDate:'AAAA-MM-DD',TagNumber:'Etiqueta',BarCode:'Código de barras',AssetIdentifier:'ID en GMAO',ComponentNames:'Components separados por coma',SheetName:'Hoja referenciada',RowName:'Fila referenciada',ParentName:'Elemento padre',ChildNames:'Hijos separados por coma',AssemblyType:'Tipo',ConnectionType:'Tipo de conexión',RowName1:'Fila 1',RowName2:'Fila 2',Suppliers:'Emails de proveedores',SetNumber:'Juego',PartNumber:'Referencia del fabricante',Status:'Estado',Duration:'Duración',Start:'Inicio',TaskStartUnit:'Unidad',Frequency:'Frecuencia',FrequencyUnit:'año / mes / semana',TaskNumber:'Nº tarea',ResourceNames:'Recursos',Value:'Valor',Unit:'Unidad',AllowedValues:'Valores admitidos',Company:'Empresa',Phone:'Teléfono',Department:'Departamento',Street:'Calle',PostalTown:'Localidad',StateRegion:'Provincia',PostalCode:'C.P.',Country:'País',ApprovalBy:'Aprobado por',Stage:'Fase',Directory:'Carpeta',File:'Fichero',Reference:'Referencia',ListName:'Lista',Type:'Tipo',Risk:'Riesgo',Chance:'Probabilidad',Impact:'Impacto',Owner:'Responsable',Mitigation:'Mitigación',ImpactType:'Tipo de impacto',ImpactStage:'Fase',ImpactUnit:'Unidad',LeadInTime:'Tiempo previo',LeadOutTime:'Tiempo posterior',RealizingElement:'Elemento',PortName1:'Puerto 1',PortName2:'Puerto 2',CoordinateXAxis:'X',CoordinateYAxis:'Y',CoordinateZAxis:'Z',SheetName1:'Hoja 1',SheetName2:'Hoja 2'};
+const DOMAINS=[['bim','Geometría y modelo BIM/as-built'],['id','Identificación y jerarquía del activo'],['cobie','Datos COBie'],['tel','Telemetría y estado en tiempo real'],['gmao','Historial de mantenimiento e incidencias (GMAO)'],['bms','Integración con BMS'],['erp','Integración con ERP y costes'],['sens','Sensores instalados y conectividad'],['dq','Calidad, frecuencia y responsable del dato'],['ext','Datos externos (meteorología, tarifas…)']];
+const NO_WEB='Extracción generada por IA sin búsqueda web ni consulta de catálogos: los datos técnicos proceden del contexto aportado y de conocimiento general, y deben verificarse con la documentación del fabricante.';
+
+/* ---------- estado ---------- */
+const S={form:{name:'',maker:'',model:'',desc:'',rate:45},data:null,view:'form',sheet:'Facility',sel:null,run:null,analyzedAt:null};
+function emptyData(){const cobie={};SHEETS.forEach(s=>cobie[s]=[]);
+ return{cobie,tasks:[],incidents:[],twin:{domains:DOMAINS.map(([key,label])=>({key,label,source:'',system:'',score:'',coverage:'',freq:'',owner:'',gap:'',action:'',priority:'',dependency:''})),sensors:[]},
+ tco:{capex:'',install:'',energy:'',maintMode:'plan',maintManual:'',infl:'',degr:'',aging:'',horizon:'15',life:'',lifeBasis:'',disc:'',low:'',high:''},
+ notes:{cobie:[],mant:[],twin:[],tco:[]},pending:[],sourceNote:NO_WEB,sources:[]}}
+try{const raw=sessionStorage.getItem('suiteOM');if(raw){const o=JSON.parse(raw);if(o&&o.form){Object.assign(S.form,o.form);S.data=o.data||null;S.analyzedAt=o.analyzedAt||null;if(S.data)S.view='cobie'}}}catch(e){}
+let saveT;function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{sessionStorage.setItem('suiteOM',JSON.stringify({form:S.form,data:S.data,analyzedAt:S.analyzedAt}));$('#saveState').textContent='Cambios guardados en esta sesión'}catch(e){$('#saveState').textContent=''}},400)}
+addEventListener('beforeunload',e=>{if(S.data){e.preventDefault();e.returnValue=''}});
+
+/* ---------- modal ---------- */
+function ask(title,msg,okTxt='Continuar'){return new Promise(res=>{const r=$('#modalRoot');r.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="card"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button data-m="0">Cancelar</button><button class="pri" data-m="1">${esc(okTxt)}</button></div></div></div>`;
+ r.querySelector('[data-m="1"]').focus();r.onclick=e=>{const b=e.target.closest('[data-m]');if(b){r.innerHTML='';res(b.dataset.m==='1')}}})}
+
+/* ---------- navegación ---------- */
+const STEPS=[['form','Activo'],['cobie','COBie'],['mant','Mantenimiento'],['twin','Gemelo digital'],['tco','TCO'],['exp','Exportación']];
+function renderNav(){$('#steps').innerHTML=STEPS.map(([k,l],i)=>`<button data-go="${k}" ${S.view===k?'aria-current="step"':''} ${k!=='form'&&!S.data?'disabled':''}><span class="n">${i+1}</span>${l}</button>`).join('');
+ const c=$('#assetChip');c.hidden=!S.form.name;c.textContent=S.form.name+(S.form.maker?' · '+S.form.maker:'')+(S.form.model?' '+S.form.model:'')}
+function go(v){S.view=v;render();scrollTo({top:0})}
+function foot(prev,next){return `<div class="navfoot">${prev?`<button data-go="${prev[0]}">← ${prev[1]}</button>`:'<span></span>'}${next?`<button class="pri" data-go="${next[0]}">Siguiente: ${next[1]} →</button>`:''}</div>`}
+function render(){renderNav();const v=$('#view');
+ const f={form:vForm,progress:vProgress,cobie:vCobie,mant:vMant,twin:vTwin,tco:vTco,exp:vExp}[S.view];v.innerHTML=f();after()}
+let after=()=>{};
+
+/* ---------- 1. formulario ---------- */
+function vForm(){after=()=>{};const F=S.form;return `
+<h2>Identificación del activo</h2>
+<p class="mut">Solo el nombre o tipo de elemento es obligatorio. Lo que no se conozca quedará vacío y marcado como pendiente; la aplicación no rellena datos que no pueda justificar.</p>
+<form class="card" id="fForm" novalidate><div class="grid2">
+ <div class="full"><label for="fName">Nombre o tipo genérico del elemento <span class="req">*</span></label><input id="fName" data-f="name" value="${esc(F.name)}" placeholder="Enfriadora de agua condensada por aire" required></div>
+ <div><label for="fMaker">Fabricante</label><input id="fMaker" data-f="maker" value="${esc(F.maker)}" placeholder="Opcional"></div>
+ <div><label for="fModel">Modelo</label><input id="fModel" data-f="model" value="${esc(F.model)}" placeholder="Opcional"></div>
+ <div class="full"><label for="fDesc">Ubicación y contexto</label><textarea id="fDesc" data-f="desc" rows="5" placeholder="Edificio, planta, espacio, sistema al que pertenece, conexión con BMS, condiciones de instalación, notas…">${esc(F.desc)}</textarea></div>
+ <div><label for="fRate">Tarifa OPEX (Asignación HH en €)</label><input id="fRate" data-f="rate" inputmode="decimal" value="${esc(F.rate)}" placeholder="€/hora"></div>
+ <div class="mut small" style="align-self:end">Tarifa horaria por defecto para las tareas de mantenimiento. Cada tarea puede tener la suya.</div>
+</div>
+<details class="full" style="margin-top:14px"><summary class="small" style="cursor:pointer;min-height:32px">Conexión con la IA (opcional)</summary><p class="mut small" style="margin:8px 0 0">En myoandm.es la IA ya está incluida, con un límite diario de análisis. Si tienes tu propia clave de Anthropic, puedes usarla sin límite.</p><div class="grid2" style="margin-top:10px"><div><label for="aiKey">Clave de la API de Anthropic</label><input id="aiKey" data-ai="key" type="password" autocomplete="off" value="${esc(aiCfg().key||'')}" placeholder="sk-ant-…"></div><div><label for="aiModel">Modelo</label><input id="aiModel" data-ai="model" value="${esc(aiCfg().model||'')}" placeholder="${DEFAULT_MODEL}"></div><div><label for="aiCode">Código de acceso (si te lo han dado)</label><input id="aiCode" data-ai="code" autocomplete="off" value="${esc(aiCfg().code||'')}" placeholder="Opcional"></div><p class="full mut small" style="margin:0">La clave y el código se guardan solo en esta pestaña (sessionStorage). La clave se envía únicamente a api.anthropic.com. Dentro de Claude no hace falta nada de esto.</p></div></details>
+<p id="fErr" class="note err" hidden></p>
+<div class="row" style="margin-top:16px">
+ ${S.data?`<button type="button" class="pri" data-act="continue">Continuar con los datos actuales</button><button type="button" data-act="analyze">Nuevo análisis</button>`:`<button type="submit" class="pri">Analizar activo</button>`}
+ <span class="sp"></span><button type="button" class="ghost" data-act="blank">Empezar sin IA (estructura vacía)</button>
+</div>
+${S.data?`<p class="note info">Los cambios de nombre, fabricante, modelo y tarifa se aplican a lo ya generado sin regenerarlo. «Nuevo análisis» sustituye todos los datos.</p>`:''}
+</form>`}
+
+/* ---------- análisis con IA ---------- */
+let sampleFn=null,sampleChecked=false;
+const AIK='suiteOM.ai';
+function aiCfg(){try{return JSON.parse(sessionStorage.getItem(AIK)||'{}')}catch(e){return{}}}
+function setAiCfg(o){try{sessionStorage.setItem(AIK,JSON.stringify({...aiCfg(),...o}))}catch(e){}}
+const DEFAULT_MODEL='claude-sonnet-5-5';
+/* Intermediario de IA de myoandm.es (Cloudflare Worker): guarda la clave en el servidor. */
+const PROXY_URL='https://myoandm-ia.mpascualsaez.workers.dev/';
+function proxySample(url,code){return async(prompt,opts={})=>{let r;
+ try{r=await fetch(url,{method:'POST',signal:opts.signal,headers:{'content-type':'application/json',...(code?{'x-codigo':code}:{})},body:JSON.stringify({prompt})})}
+ catch(e){if(e?.name==='AbortError')throw new Error('Análisis cancelado.');throw new Error('No se pudo conectar con el servicio de IA de la web.')}
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok)throw{code:r.status===429?'rate_limited':r.status===401?'not_granted':'api_error',message:j?.error?.message||`El servicio de IA respondió ${r.status}.`};
+ opts.onText&&opts.onText({text:j.text||'',delta:j.text||''});return{text:j.text||'',truncated:!!j.truncated}}}
+function apiSample(key,model){return async(prompt,opts={})=>{let r;
+ try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:opts.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model||DEFAULT_MODEL,max_tokens:16000,messages:[{role:'user',content:prompt}]})})}
+ catch(e){if(e?.name==='AbortError')throw new Error('Análisis cancelado.');throw new Error('No se pudo conectar con la API de Anthropic ('+(e?.message||'red')+').')}
+ if(!r.ok){let m='';try{m=(await r.json())?.error?.message||''}catch(e){}throw{code:r.status===429?'rate_limited':r.status===401?'not_granted':'api_error',message:`La API respondió ${r.status}${m?': '+m:''}.`}}
+ const j=await r.json(),text=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');opts.onText&&opts.onText({text,delta:text});return{text,truncated:j.stop_reason==='max_tokens'}}}
+async function getSample(){if(!sampleChecked){try{sampleFn=window.claude?.use?await window.claude.use('sample'):null}catch(e){sampleFn=null}sampleChecked=true}
+ if(sampleFn)return sampleFn;const c=aiCfg();if(c.key)return apiSample(c.key,c.model);return /^https:\/\//.test(PROXY_URL)?proxySample(PROXY_URL,c.code):null}
+function ctx(){const F=S.form;return `ACTIVO
+- Nombre/tipo: ${F.name}
+- Fabricante: ${F.maker||'(no indicado)'}
+- Modelo: ${F.model||'(no indicado)'}
+- Ubicación y contexto del usuario: ${F.desc||'(no indicado)'}
+- Tarifa horaria OPEX: ${num(F.rate)||45} €/h`}
+const RULES=`REGLAS COMUNES
+- Responde SOLO con JSON válido, sin texto antes ni después y sin bloques de código.
+- No inventes datos. Si un valor no se deduce con seguridad del contexto o del conocimiento técnico general del tipo de equipo, déjalo vacío ("" o null).
+- No tienes búsqueda web ni catálogos: nunca afirmes que un dato procede de un catálogo o ficha. Si das un dato técnico de fabricante/modelo, indícalo como pendiente de verificar.
+- Si se indican fabricante y modelo, úsalos como contexto prioritario, pero sin inventar cifras de placa.
+- Escribe en español.`;
+function pCobie(){return `Eres especialista en COBie 2.4 y operación y mantenimiento de edificios.
+${ctx()}
+
+TAREA: genera los datos COBie iniciales de este activo.
+Forma del JSON: {"cobie":{"<Hoja>":[{"values":{"<Columna>":"texto"},"verify":["<Columna>"]}]},"notes":["..."],"pending":["..."]}
+Hojas y columnas permitidas:
+${SHEETS.map(s=>s+': '+COLS[s].join(', ')).join('\n')}
+
+${RULES}
+- Facility, Floor, Space y System: crea filas solo si el contexto del usuario los menciona, usando sus nombres literales.
+- Type: una fila para el tipo de equipo (Name descriptivo, Category, Description, AssetType "Fixed", ModelNumber si se indicó). ExpectedLife y DurationUnit solo como orientación general, y en ese caso incluye ExpectedLife en verify.
+- Manufacturer en COBie es el email de un Contact: déjalo vacío y añade a verify. Si hay fabricante, crea un Contact con Company = fabricante, Category "Manufacturer" y Email vacío (en verify).
+- Component: una fila (Name único, TypeName = Name del Type, Space = Name de un Space si existe). SerialNumber, fechas e identificadores vacíos.
+- System.ComponentNames debe contener el Name del Component si hay System.
+- Attribute: 6–12 atributos técnicos propios de este tipo de equipo (SheetName "Type", RowName = Name del Type, Name, Unit) con Value vacío salvo que el usuario lo haya dado.
+- Spare: 3–6 repuestos típicos (Name, Category, TypeName, Description) sin números de pieza.
+- Document: documentos que deben recopilarse (manual O&M, garantía, certificados, esquemas) con SheetName "Type", RowName del Type y File vacío.
+- Job: déjalo vacío (se sincroniza desde el plan de mantenimiento).
+- Lista en "verify" las columnas con datos inferidos y en "pending" los datos clave que el usuario debe confirmar. "notes": supuestos usados.`}
+function pMant(){const ty=S.run?.data?.cobie?.Type?.[0]?.v?.Name||S.form.name;return `Eres ingeniero/a de mantenimiento de instalaciones de edificios.
+${ctx()}
+- Nombre COBie del Type: ${ty}
+
+TAREA: plan de mantenimiento preventivo e incidencias potenciales, específicos de este equipo.
+Forma del JSON: {"tasks":[{"name":"","description":"","type":"preventiva|predictiva|inspección","frequency":"","perYear":0,"hours":0,"skill":"","people":1,"peopleJustification":"","risks":"","confidence":"alta|media|baja","source":""}],"incidents":[{"symptom":"","component":"","cause":"","severity":"baja|media|alta|crítica","impact":"","check":"","action":"","sensors":"","confidence":"alta|media|baja","source":""}],"notes":[""]}
+
+${RULES}
+- Entre 8 y 12 tareas si el tipo de equipo lo permite; menos si la información no lo justifica.
+- perYear y hours son números (horas por intervención y por profesional). Frecuencias según práctica habitual y "validar según fabricante".
+- skill: perfil concreto (p. ej. frigorista habilitado, técnico eléctrico, técnico de automatización/BMS, especialista en vibraciones, termógrafo, técnico mecánico). No asignes perfiles especializados sin justificarlo; people > 1 solo con justificación en peopleJustification.
+- risks: riesgos, EPI, permisos o habilitaciones relevantes cuando proceda.
+- source: referencia genérica (p. ej. "práctica habitual del sector", normativa aplicable a verificar), nunca un catálogo concreto.
+- Entre 6 y 10 incidencias: redáctalas como "incidencia potencial" y "causa posible", nunca como certeza. "action": acción inicial segura; indica cuándo debe intervenir personal cualificado o seguirse el manual del fabricante. Sin instrucciones de reparación peligrosas.
+- sensors: datos o sensores que ayudarían a detectarla.`}
+function pTwin(){return `Eres consultor/a de gemelos digitales e integración BIM, GMAO, BMS y ERP.
+${ctx()}
+
+TAREA: autoevaluación inicial de preparación para gemelo digital, sensores sugeridos y supuestos TCO.
+Dominios (usa estas keys): ${DOMAINS.map(d=>d[0]+' = '+d[1]).join('; ')}
+Forma del JSON: {"domains":[{"key":"","source":"","system":"","score":null,"coverage":"Nula|Parcial|Completa|","freq":"","owner":"","gap":"","action":"","priority":"Alta|Media|Baja","dependency":""}],"sensors":[{"variable":"","location":"","frequency":"","protocol":"","utility":""}],"tco":{"expectedLife":null,"lifeBasis":"","notes":[""]},"notes":[""]}
+
+${RULES}
+- source, system, freq y owner solo si el contexto del usuario lo indica; si no, vacíos.
+- score (0–5) solo si el contexto permite una autoevaluación razonable; si no, null.
+- gap y action: concretos para este activo. dependency: de qué otro dominio depende.
+- Sensores: 4–8, solo variables con sentido para este equipo (temperatura, presión, caudal, consumo eléctrico, vibración, estado de marcha…), con ubicación sugerida, frecuencia de lectura, protocolo posible (BACnet, Modbus, MQTT…) y utilidad operativa. Son recomendaciones, no requisitos.
+- tco.expectedLife: vida útil orientativa en años para este tipo de equipo o null; lifeBasis explica la base y que debe verificarse. No des CAPEX ni costes de energía.`}
+const RUN=[['cobie','Datos COBie',pCobie],['mant','Plan de mantenimiento e incidencias',pMant],['twin','Gemelo digital y supuestos TCO',pTwin]];
+function parseJSON(t){let s=String(t).trim().replace(/^```(?:json)?/i,'').replace(/```$/,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('La IA no devolvió datos estructurados.');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('La respuesta de la IA no es un JSON válido.')}}
+const arr=v=>Array.isArray(v)?v:[];const str=v=>v==null?'':String(v);
+function applyStep(k,r,D){
+ if(k==='cobie'){SHEETS.forEach(s=>{D.cobie[s]=arr(r.cobie?.[s]).map(o=>{const v={},p={};const vals=o?.values||o||{};const ver=arr(o?.verify);COLS[s].forEach(c=>{const x=str(vals[c]).trim();if(x){v[c]=x;p[c]='e'}if(ver.includes(c))p[c]='v'});return{v,p}}).filter(r=>Object.keys(r.v).length||Object.keys(r.p).length)});
+  D.notes.cobie=arr(r.notes).map(str);D.pending=arr(r.pending).map(str)}
+ if(k==='mant'){D.tasks=arr(r.tasks).map(t=>({id:uid(),name:str(t.name),desc:str(t.description),type:['preventiva','predictiva','inspección'].includes(t.type)?t.type:'preventiva',freq:str(t.frequency),perYear:isFinite(+t.perYear)&&t.perYear!==null?String(t.perYear):'',hours:isFinite(+t.hours)&&t.hours!==null?String(t.hours):'',skill:str(t.skill),people:isFinite(+t.people)&&+t.people>0?String(t.people):'1',peopleJ:str(t.peopleJustification),rate:'',risks:str(t.risks),conf:str(t.confidence),source:str(t.source),notes:'',validate:t.confidence!=='alta'}));
+  D.incidents=arr(r.incidents).map(i=>({id:uid(),symptom:str(i.symptom),component:str(i.component),cause:str(i.cause),severity:str(i.severity),impact:str(i.impact),check:str(i.check),action:str(i.action),sensors:str(i.sensors),conf:str(i.confidence),source:str(i.source)}));D.notes.mant=arr(r.notes).map(str)}
+ if(k==='twin'){arr(r.domains).forEach(d=>{const t=D.twin.domains.find(x=>x.key===d.key);if(!t)return;['source','system','coverage','freq','owner','gap','action','priority','dependency'].forEach(f=>t[f]=str(d[f]));const sc=d.score;t.score=sc===null||sc===''||!isFinite(+sc)?'':String(Math.max(0,Math.min(5,Math.round(+sc))))});
+  D.twin.sensors=arr(r.sensors).map(s=>({id:uid(),variable:str(s.variable),location:str(s.location),frequency:str(s.frequency),protocol:str(s.protocol),utility:str(s.utility),status:'Recomendación'}));
+  const L=r.tco?.expectedLife;if(L!=null&&isFinite(+L)&&+L>0){D.tco.life=String(+L);D.tco.lifeBasis=str(r.tco.lifeBasis)||'Orientación general de la IA, pendiente de verificar.'}
+  D.notes.tco=arr(r.tco?.notes).map(str);D.notes.twin=arr(r.notes).map(str)}}
+async function startAnalysis(){if(!S.form.name.trim()){const e=$('#fErr');if(e){e.hidden=false;e.textContent='Indica el nombre o tipo genérico del elemento.'}$('#fName')?.focus();return}
+ if(S.data&&!(await ask('Nuevo análisis','Se sustituirán todos los datos COBie, tareas, matriz y TCO editados. ¿Continuar?','Sustituir y analizar')))return;
+ S.run={data:emptyData(),i:0,status:RUN.map(()=>'wait'),err:'',chars:''};S.view='progress';render();runFrom(0)}
+let ctrl=null;
+async function runFrom(i){const R=S.run;R.err='';const sample=await getSample();
+ if(!sample){R.err='La IA no está disponible: fuera de Claude, introduce tu clave de la API de Anthropic en «Conexión con la IA» del formulario. También puedes empezar con la estructura vacía y completarla a mano.';R.status[i]='err';updProg();return}
+ for(let k=i;k<RUN.length;k++){R.i=k;R.status[k]='run';R.chars='Enviando…';updProg();
+  try{ctrl=new AbortController();const res=await sample(RUN[k][2](),{signal:ctrl.signal,modelTier:'default',onText:({text})=>{R.chars=text==='Thinking...'?'Analizando…':text.length.toLocaleString('es-ES')+' caracteres recibidos';const el=$('#pChars');if(el)el.textContent=R.chars}});
+   if(res.truncated)throw new Error('La respuesta llegó truncada.');applyStep(RUN[k][0],parseJSON(res.text),R.data);R.status[k]='done'}
+  catch(e){R.status[k]='err';R.err=(e&&e.code==='rate_limited'&&!e.message?'Demasiadas solicitudes seguidas; espera un momento y reintenta. ':e&&e.code==='not_granted'?'Permiso de IA no concedido. ':'')+(e?.message||'Error desconocido.');updProg();return}}
+ S.data=R.data;S.analyzedAt=new Date().toISOString();S.run=null;persist();go('cobie')}
+function vProgress(){after=updProg;return `<h2>Analizando «${esc(S.form.name)}»</h2><div class="card"><p class="mut">Se generan tres bloques en orden. Si alguno falla se muestra el error: no se sustituye por datos inventados.</p><ul class="prog" id="prog"></ul><p class="mut small" id="pChars"></p><div id="pErr"></div></div>`}
+function updProg(){const R=S.run,u=$('#prog');if(!R||!u)return;u.innerHTML=RUN.map((s,i)=>`<li><span class="dot ${R.status[i]}"></span><span>${esc(s[1])}</span><span class="sp"></span><span class="mut small">${{wait:'En espera',run:'En curso',done:'Completado',err:'Error'}[R.status[i]]}</span></li>`).join('');
+ $('#pChars').textContent=R.status.includes('run')?R.chars:'';
+ const done=R.status.filter(x=>x==='done').length;
+ $('#pErr').innerHTML=R.err?`<p class="note err">${esc(R.err)}</p><div class="row"><button class="pri" data-act="retry">Reintentar este paso</button>${done?`<button data-act="partial">Continuar con lo obtenido (${done}/3)</button>`:''}<button data-act="blank">Estructura vacía</button><button class="ghost" data-go="form">Volver al formulario</button></div>`:`<button class="ghost" data-act="cancel">Cancelar</button>`}
+
+/* ---------- 2. COBie ---------- */
+function names(s){const k=KEY(s);return S.data.cobie[s].map(r=>(r.v[k]||'').trim()).filter(Boolean)}
+const split=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+function validate(){const C=S.data.cobie,I=[],bad=new Set();const add=(s,i,c,m)=>{I.push({s,i,c,m});bad.add(s+'|'+i+'|'+c)};
+ const N={};SHEETS.forEach(s=>N[s]=new Set(names(s)));
+ SHEETS.forEach(s=>{const k=KEY(s),seen={};C[s].forEach((r,i)=>{const n=(r.v[k]||'').trim();if(n){if(seen[n])add(s,i,k,`${k} «${n}» duplicado`);seen[n]=1}})});
+ const ref=(s,col,target,list,opt=true)=>C[s].forEach((r,i)=>{const vals=list?split(r.v[col]):[(r.v[col]||'').trim()].filter(Boolean);if(!vals.length){if(!opt)add(s,i,col,`${col} vacío: debe apuntar a ${target}`);return}vals.forEach(x=>{if(!N[target].has(x))add(s,i,col,`«${x}» no existe en ${target}`)})});
+ ref('Space','FloorName','Floor');ref('Component','TypeName','Type',false,false);ref('Component','Space','Space',true);ref('System','ComponentNames','Component',true);ref('Zone','SpaceNames','Space',true);ref('Spare','TypeName','Type');ref('Job','TypeName','Type');
+ ['Attribute','Document','Coordinate','Impact'].forEach(s=>C[s].forEach((r,i)=>{const sh=(r.v.SheetName||'').trim(),rn=(r.v.RowName||'').trim();if(!sh&&!rn)return;if(!N[sh]){add(s,i,'SheetName',`Hoja «${sh}» no válida`);return}if(rn&&!N[sh].has(rn))add(s,i,'RowName',`«${rn}» no existe en ${sh}`)}));
+ C.Type.forEach((r,i)=>['Manufacturer','WarrantyGuarantorParts','WarrantyGuarantorLabor'].forEach(c=>{const v=(r.v[c]||'').trim();if(v&&!N.Contact.has(v))add('Type',i,c,`«${v}» debe ser el Email de un Contact`)}));
+ return{I,bad}}
+function vCobie(){after=()=>{updIssues()};const D=S.data,s=S.sheet;return `
+<div class="row"><h2 class="sp">Datos COBie</h2><button data-act="syncJob">Sincronizar Job desde el plan</button></div>
+<p class="note warn small">${esc(D.sourceNote)}</p>
+<div class="sheets" role="toolbar" aria-label="Hojas COBie">${SHEETS.map(x=>`<button data-sheet="${x}" aria-pressed="${x===s}" class="${CORE.includes(x)?'':'opt'}">${x}<span class="cnt">${D.cobie[x].length}</span></button>`).join('')}</div>
+<div class="card">
+ <div class="row"><h3 class="sp">${s} ${CORE.includes(s)?'':'<span class="badge b-n">hoja adicional</span>'}</h3><button class="sm" data-act="addRow">+ Añadir fila</button></div>
+ <div class="legend"><span><i style="background:var(--ext)"></i>Extraído por IA</span><span><i style="background:var(--card);box-shadow:inset 3px 0 0 var(--ok)"></i>Introducido o confirmado por el usuario</span><span><i style="background:var(--ambbg)"></i>Pendiente de verificar</span><span><i style="outline:2px solid var(--red);outline-offset:-2px"></i>Relación no válida</span></div>
+ <div class="selbar" id="selbar"><span class="mut">Selecciona una celda para ver su origen y marcarla.</span></div>
+ <div class="cgrid">${gridHTML(s)}</div>
+ <ul class="issues" id="issues"></ul>
+</div>
+${D.pending.length||D.notes.cobie.length?`<div class="card"><h3>Pendiente de confirmar</h3><ul>${D.pending.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${D.notes.cobie.length?`<h3>Supuestos de la extracción</h3><ul class="mut">${D.notes.cobie.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`:''}
+${foot(['form','Activo'],['mant','Mantenimiento'])}`}
+function gridHTML(s){const rows=S.data.cobie[s],cols=COLS[s];if(!rows.length)return `<p class="mut" style="padding:14px">Hoja vacía. Añade filas si el proyecto la requiere.</p>`;
+ return `<table><thead><tr><th>#</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="mut small">${i+1}</td>${cols.map(c=>`<td class="${r.p[c]?'p'+r.p[c]:''}" data-cell="${s}|${i}|${c}"><input data-cs="${s}" data-ci="${i}" data-cc="${c}" value="${esc(r.v[c]||'')}" placeholder="${esc(HINT[c]||'Pendiente de completar')}" aria-label="${s} fila ${i+1} ${c}"></td>`).join('')}<td><button class="sm ghost" data-delrow="${i}" aria-label="Eliminar fila ${i+1}">Eliminar</button></td></tr>`).join('')}</tbody></table>`}
+function updIssues(){const ul=$('#issues');if(!ul)return;const{I,bad}=validate();document.querySelectorAll('[data-cell]').forEach(td=>td.classList.toggle('bad',bad.has(td.dataset.cell)));
+ const mine=I.filter(x=>x.s===S.sheet),other=I.length-mine.length;
+ ul.innerHTML=(mine.length?mine.map(x=>`<li style="color:var(--red)">Fila ${x.i+1} · ${esc(x.c)}: ${esc(x.m)}</li>`).join(''):`<li style="list-style:none;margin-left:-18px;color:var(--ok)">Sin errores de relación en esta hoja.</li>`)+(other?`<li style="list-style:none;margin-left:-18px" class="mut">${other} incidencia(s) de relación en otras hojas.</li>`:'')}
+function updSel(){const b=$('#selbar');if(!b||!S.sel)return;const[s,i,c]=S.sel,r=S.data.cobie[s][i];if(!r)return;const p=r.p[c];
+ b.innerHTML=`<b>${esc(s)} › fila ${+i+1} › ${esc(c)}</b><span class="badge ${p==='v'?'b-a':p==='u'?'b-g':p==='e'?'b-n':'b-n'}">${p==='v'?'Pendiente de verificar':p==='u'?'Usuario':p==='e'?'Extraído por IA':'Sin dato'}</span><span class="sp"></span><button class="sm" data-mark="v">Marcar pendiente</button><button class="sm" data-mark="u">Marcar confirmado</button>`}
+
+/* ---------- 3. mantenimiento ---------- */
+const rateOf=t=>{const r=num(t.rate);return isFinite(r)?r:num(S.form.rate)};
+function tCost(t){const h=num(t.hours),p=num(t.people),y=num(t.perYear),r=rateOf(t);const per=h*(isFinite(p)?p:1)*r;return{per,year:per*y,hy:h*(isFinite(p)?p:1)*y}}
+function mTot(){let c=0,h=0,miss=0;S.data.tasks.forEach(t=>{const x=tCost(t);if(isFinite(x.year)){c+=x.year;h+=x.hy}else miss++});return{c,h,miss}}
+const TF=[['name','Tarea','text'],['type','Tipo','sel:preventiva|predictiva|inspección'],['freq','Frecuencia','text'],['perYear','Intervenciones/año','num'],['hours','Horas/intervención','num'],['people','Nº profesionales','num'],['rate','Tarifa €/h (vacío = general)','num'],['skill','Perfil profesional (skill)','text']];
+function taskHTML(t){const x=tCost(t);return `<div class="task ${t.validate?'val':''}" data-task="${t.id}">
+ <div class="grid4">${TF.map(([k,l,ty])=>`<div class="${k==='name'||k==='skill'?'':''}"><label>${l}</label>${ty.startsWith('sel')?`<select data-t="${k}">${ty.slice(4).split('|').map(o=>`<option ${t[k]===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input data-t="${k}" value="${esc(t[k])}" ${ty==='num'?'inputmode="decimal"':''} placeholder="${k==='rate'?esc(String(num(S.form.rate)||''))+' €/h':k==='freq'?'p. ej. trimestral':ty==='num'?'Pendiente':'Pendiente de definir'}">`}</div>`).join('')}</div>
+ <div class="grid2" style="margin-top:10px"><div><label>Descripción</label><textarea rows="2" data-t="desc" placeholder="Alcance de la tarea">${esc(t.desc)}</textarea></div><div><label>Riesgos, precauciones o permisos</label><textarea rows="2" data-t="risks" placeholder="EPI, habilitaciones, consignación…">${esc(t.risks)}</textarea></div>
+ <div><label>Fuente / confianza</label><input data-t="source" value="${esc(t.source)}" placeholder="Origen del dato"></div><div><label>Notas</label><input data-t="notes" value="${esc(t.notes)}" placeholder="Notas internas"></div>
+ ${t.peopleJ?`<div class="full mut small">Justificación de profesionales: ${esc(t.peopleJ)}</div>`:''}</div>
+ <div class="row" style="margin-top:8px"><div class="cost"><span>Coste/intervención <b data-o="per">${eur(x.per,2)}</b></span><span>Coste anual <b data-o="year">${eur(x.year)}</b></span>${t.conf?`<span class="badge ${t.conf==='alta'?'b-g':t.conf==='media'?'b-a':'b-r'}">confianza ${esc(t.conf)}</span>`:''}</div><span class="sp"></span>
+ <label class="row small" style="margin:0;gap:6px"><input type="checkbox" data-t="validate" ${t.validate?'checked':''} style="width:20px;height:20px">Pendiente de validar</label>
+ <button class="sm" data-tdup="${t.id}">Duplicar</button><button class="sm ghost" data-tdel="${t.id}">Borrar</button></div></div>`}
+const IF=[['symptom','Síntoma observable'],['component','Subsistema / componente'],['cause','Causa potencial'],['severity','Severidad'],['impact','Impacto operativo'],['check','Comprobación recomendada'],['action','Acción inicial sugerida'],['sensors','Datos / sensores de detección'],['conf','Confianza'],['source','Fuente']];
+function incHTML(n,i){return `<div class="task" data-inc="${n.id}"><div class="row"><b>Incidencia potencial ${i+1}</b><span class="sp"></span><button class="sm ghost" data-idel="${n.id}">Borrar</button></div><div class="grid2" style="margin-top:6px">${IF.map(([k,l])=>`<div><label>${l}</label>${k==='severity'?`<select data-i="${k}">${['','baja','media','alta','crítica'].map(o=>`<option ${n[k]===o?'selected':''} value="${o}">${o||'Sin valorar'}</option>`).join('')}</select>`:`<input data-i="${k}" value="${esc(n[k])}" placeholder="Pendiente">`}</div>`).join('')}</div></div>`}
+function skillsHTML(){const m={};S.data.tasks.forEach(t=>{const k=t.skill.trim()||'(sin asignar)',x=tCost(t);m[k]=m[k]||{h:0,c:0,n:0};m[k].n++;if(isFinite(x.year)){m[k].h+=x.hy;m[k].c+=x.year}});
+ return `<table class="stack"><thead><tr><th>Perfil</th><th class="num">Tareas</th><th class="num">Horas/año</th><th class="num">Coste/año</th></tr></thead><tbody>${Object.entries(m).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v.n}</td><td class="num">${nf(v.h)}</td><td class="num">${eur(v.c)}</td></tr>`).join('')}</tbody></table>`}
+function sumHTML(){const T=mTot();return `<table class="stack"><thead><tr><th>Tarea</th><th>Frecuencia</th><th class="num">Int./año</th><th class="num">h × prof.</th><th class="num">€/h</th><th class="num">€/interv.</th><th class="num">Subtotal anual</th></tr></thead><tbody>${S.data.tasks.map(t=>{const x=tCost(t);return `<tr><td>${esc(t.name||'(sin nombre)')}${t.validate?' <span class="badge b-a">validar</span>':''}</td><td>${esc(t.freq)}</td><td class="num">${esc(t.perYear)}</td><td class="num">${esc(t.hours)} × ${esc(t.people||1)}</td><td class="num">${nf(rateOf(t),2)}</td><td class="num">${eur(x.per,2)}</td><td class="num">${eur(x.year)}</td></tr>`}).join('')}</tbody><tfoot><tr><th colspan="6">Total anual del plan${T.miss?` (${T.miss} tarea(s) sin datos suficientes excluidas)`:''}</th><th class="num" style="color:var(--ink)">${eur(T.c)}</th></tr></tfoot></table>`}
+function vMant(){after=()=>{};const D=S.data,T=mTot();return `
+<h2>Mantenimiento, presupuesto y skills</h2>
+<div class="kpis" id="mK">${mKpis()}</div>
+<div class="card"><div class="row"><div style="max-width:240px"><label for="gRate">Tarifa general OPEX (€/h)</label><input id="gRate" data-f="rate" inputmode="decimal" value="${esc(S.form.rate)}"></div><span class="sp"></span><button data-act="applyRate">Aplicar tarifa general a todas las tareas</button><button class="pri" data-act="addTask">+ Nueva tarea</button></div>
+<p class="mut small">Coste por intervención = horas × profesionales × tarifa. Coste anual = coste por intervención × intervenciones/año.</p></div>
+<div class="card"><h3>Resumen del plan</h3><div class="scroll" id="mSum">${sumHTML()}</div></div>
+<div id="tasks">${D.tasks.length?D.tasks.map(taskHTML).join(''):'<p class="card mut">No hay tareas. Añade la primera con «Nueva tarea».</p>'}</div>
+<div class="card"><h3>Horas y coste por perfil profesional</h3><div class="scroll" id="mSk">${skillsHTML()}</div></div>
+<div class="row" style="margin:24px 0 8px"><h2 class="sp" style="margin:0">Incidencias potenciales</h2><button data-act="addInc">+ Añadir incidencia</button></div>
+<p class="note warn small">Posibles fallos para orientar inspecciones y sensores, no diagnósticos. Cualquier intervención correctiva la realiza personal cualificado siguiendo el manual del fabricante.</p>
+<div id="incs">${D.incidents.map(incHTML).join('')||'<p class="card mut">Sin incidencias registradas.</p>'}</div>
+${D.notes.mant.length?`<div class="card"><h3>Supuestos</h3><ul class="mut">${D.notes.mant.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+${foot(['cobie','COBie'],['twin','Gemelo digital'])}`}
+function mKpis(){const T=mTot(),D=S.data;return `<div class="kpi good"><b>${eur(T.c)}</b><span>Coste anual del plan</span></div><div class="kpi"><b>${nf(T.h)}</b><span>Horas-persona al año</span></div><div class="kpi"><b>${D.tasks.length}</b><span>Tareas en el plan</span></div><div class="kpi ${D.tasks.some(t=>t.validate)?'warn':''}"><b>${D.tasks.filter(t=>t.validate).length}</b><span>Pendientes de validar</span></div>`}
+function refreshMant(id){const t=S.data.tasks.find(x=>x.id===id);if(t){const el=document.querySelector(`[data-task="${id}"]`),x=tCost(t);el.querySelector('[data-o=per]').textContent=eur(x.per,2);el.querySelector('[data-o=year]').textContent=eur(x.year);el.classList.toggle('val',t.validate)}
+ $('#mK').innerHTML=mKpis();$('#mSum').innerHTML=sumHTML();$('#mSk').innerHTML=skillsHTML()}
+
+/* ---------- 4. gemelo digital ---------- */
+const rag=s=>{const n=num(s);return !isFinite(n)?['Sin evaluar','b-n']:n<=2?['Rojo','b-r']:n===3?['Ámbar','b-a']:['Verde','b-g']};
+const TW=[['source','Fuente actual'],['system','Sistema que lo contiene'],['score','Calidad 0–5'],['coverage','Cobertura'],['freq','Frecuencia de actualización'],['owner','Responsable'],['gap','Gap detectado'],['action','Acción correctiva'],['priority','Prioridad'],['dependency','Dependencia']];
+function twinSum(){const d=S.data.twin.domains,sc=d.map(x=>num(x.score)).filter(isFinite),c={r:0,a:0,g:0,n:0};d.forEach(x=>{const n=num(x.score);if(!isFinite(n))c.n++;else if(n<=2)c.r++;else if(n===3)c.a++;else c.g++});
+ const avg=sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:NaN,[l,cls]=rag(isFinite(avg)?Math.round(avg):'');
+ const top=d.filter(x=>isFinite(num(x.score))&&num(x.score)<=2).sort((a,b)=>({Alta:0,Media:1,Baja:2}[a.priority]??3)-({Alta:0,Media:1,Baja:2}[b.priority]??3)).slice(0,3);
+ return{avg,c,l,cls,top}}
+function twinSumHTML(){const t=twinSum();return `<div class="kpis"><div class="kpi"><b>${nf(t.avg)}</b><span>Media de calidad (0–5) · <span class="badge ${t.cls}">${t.l}</span></span></div><div class="kpi"><b style="color:var(--red)">${t.c.r}</b><span>Dominios en rojo (0–2)</span></div><div class="kpi"><b style="color:var(--amb)">${t.c.a}</b><span>Dominios en ámbar (3)</span></div><div class="kpi"><b style="color:var(--ok)">${t.c.g}</b><span>Dominios en verde (4–5)</span></div><div class="kpi"><b>${t.c.n}</b><span>Sin evaluar</span></div></div>
+<p><b>Lectura ejecutiva.</b> ${t.c.n===S.data.twin.domains.length?'Aún no hay puntuaciones: completa la autoevaluación de cada dominio.':t.top.length?'Brechas prioritarias: '+t.top.map(x=>esc(x.label)+(x.action?' — '+esc(x.action):'')).join('; ')+'.':'No hay dominios en rojo entre los evaluados.'}</p>
+<p class="mut small">Puntuación de autoevaluación interna, no una certificación ni una auditoría de madurez.</p>`}
+function vTwin(){after=()=>{};const D=S.data.twin;return `
+<h2>Preparación para gemelo digital</h2>
+<div class="card" id="twSum">${twinSumHTML()}</div>
+<div class="card"><div class="row"><h3 class="sp">Matriz de evaluación e integración</h3><button class="sm" data-act="addDom">+ Añadir dominio</button></div>
+<div class="scroll mx"><table><thead><tr><th>Dominio</th>${TW.map(f=>`<th>${f[1]}</th>`).join('')}<th>Semáforo</th><th></th></tr></thead><tbody>${D.domains.map((d,i)=>`<tr data-dom="${i}"><td><textarea data-d="label" rows="2" style="min-width:210px;font-weight:600">${esc(d.label)}</textarea></td>${TW.map(([k])=>`<td>${k==='score'?`<select data-d="score"><option value="">—</option>${[0,1,2,3,4,5].map(n=>`<option ${String(d.score)===String(n)?'selected':''}>${n}</option>`).join('')}</select>`:k==='coverage'?`<select data-d="coverage">${['','Nula','Parcial','Completa'].map(o=>`<option value="${o}" ${d.coverage===o?'selected':''}>${o||'—'}</option>`).join('')}</select>`:k==='priority'?`<select data-d="priority">${['','Alta','Media','Baja'].map(o=>`<option value="${o}" ${d.priority===o?'selected':''}>${o||'—'}</option>`).join('')}</select>`:k==='gap'||k==='action'?`<textarea rows="2" data-d="${k}" placeholder="Pendiente">${esc(d[k])}</textarea>`:`<input data-d="${k}" value="${esc(d[k])}" placeholder="Pendiente">`}</td>`).join('')}<td data-rag><span class="badge ${rag(d.score)[1]}">${rag(d.score)[0]}</span></td><td><button class="sm ghost" data-ddel="${i}">Quitar</button></td></tr>`).join('')}</tbody></table></div></div>
+<div class="card"><div class="row"><h3 class="sp">Sensores sugeridos</h3><button class="sm" data-act="addSen">+ Añadir sensor</button></div>
+<p class="mut small">Cada sensor figura como recomendación hasta que se confirme como requisito del proyecto.</p>
+<div class="scroll mx"><table><thead><tr><th>Variable medida</th><th>Ubicación sugerida</th><th>Frecuencia de lectura</th><th>Conexión / protocolo</th><th>Utilidad operativa</th><th>Estado</th><th></th></tr></thead><tbody>${D.sensors.map(s=>`<tr data-sen="${s.id}">${['variable','location','frequency','protocol','utility'].map(k=>`<td>${k==='utility'?`<textarea rows="2" data-s="${k}">${esc(s[k])}</textarea>`:`<input data-s="${k}" value="${esc(s[k])}" placeholder="Pendiente">`}</td>`).join('')}<td><select data-s="status">${['Recomendación','Requisito confirmado'].map(o=>`<option ${s.status===o?'selected':''}>${o}</option>`).join('')}</select></td><td><button class="sm ghost" data-sdel="${s.id}">Quitar</button></td></tr>`).join('')||'<tr><td colspan="7" class="mut">Sin sensores.</td></tr>'}</tbody></table></div></div>
+${S.data.notes.twin.length?`<div class="card"><h3>Supuestos</h3><ul class="mut">${S.data.notes.twin.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+${foot(['mant','Mantenimiento'],['tco','TCO'])}`}
+
+/* ---------- 5. TCO ---------- */
+function tcoCalc(){const T=S.data.tco,cap=num(T.capex),ins=num(T.install)||0,E=num(T.energy),Mp=mTot().c,M=T.maintMode==='plan'?Mp:num(T.maintManual);
+ const H=Math.max(1,Math.min(50,Math.round(num(T.horizon)||15))),i=(num(T.infl)||0)/100,d=(num(T.degr)||0)/100,a=(num(T.aging)||0)/100,r=num(T.disc)/100,lo=num(T.low)/100,hi=num(T.high)/100;
+ const Eb=isFinite(E)?E:0,Mb=isFinite(M)?M:0,msg=[];
+ if(!isFinite(cap))msg.push('Falta el CAPEX inicial.');if(!isFinite(E)&&!(isFinite(M)&&M>0))msg.push('Falta el coste anual de energía y de mantenimiento.');
+ const ok=!msg.length,rows=[];let cum=0,cumL=0,cumH=0,pv=(cap||0)+ins;const C0=(cap||0)+ins;
+ for(let y=1;y<=H;y++){const f=(1+i)**(y-1),e=Eb*f*(1+d)**(y-1),m=Mb*f*(1+a)**(y-1),o=e+m;cum+=o;const pvf=isFinite(r)?1/(1+r)**y:NaN;if(isFinite(r))pv+=o*pvf;
+  const sl=isFinite(lo)?o*(1+lo):NaN,sh=isFinite(hi)?o*(1+hi):NaN;cumL+=sl;cumH+=sh;rows.push({y,e,m,o,cum,tco:C0+cum,pv:isFinite(r)?pv:NaN,tL:C0+cumL,tH:C0+cumH})}
+ // regla de sustitución: mínimo del coste anual equivalente en términos reales (sin inflación)
+ let rep={ok:false,txt:''};
+ if(!ok)rep.txt='No calculable con la información disponible.';
+ else if(d<=0&&a<=0)rep.txt='No calculable con la información disponible: sin una hipótesis de degradación de eficiencia o de aumento del mantenimiento por envejecimiento, el coste anual equivalente no presenta un mínimo.';
+ else{let best=null,acc=0;for(let n=1;n<=H;n++){const real=Eb*(1+d)**(n-1)+Mb*(1+a)**(n-1);let eac;if(isFinite(r)&&r>0){acc+=real/(1+r)**n;eac=(C0+acc)*r/(1-(1+r)**-n)}else{acc+=real;eac=(C0+acc)/n}if(!best||eac<best.eac)best={n,eac}}
+  rep=best.n>=H?{ok:false,txt:`Dentro del horizonte de ${H} años el coste anual equivalente sigue bajando: con estos supuestos no se justifica económicamente la sustitución antes del año ${H}.`}:{ok:true,n:best.n,eac:best.eac,txt:`Año ${best.n} (coste anual equivalente mínimo ${eur(best.eac)}/año).`}}
+ return{ok,msg,rows,H,C0,cap,ins,E,M,Mp,r,lo,hi,rep,i,d,a}}
+const PAL={app:{e:'var(--pri)',m:'var(--m2)',ink:'var(--ink)',mut:'var(--mut)',line:'var(--line)',tco:'var(--ink)',cap:'var(--amb)',op:'var(--op)',sc:'var(--m2)',bg:'var(--card)'},exp:{e:'#1f4e8c',m:'#7d8fa6',ink:'#142131',mut:'#5a6778',line:'#dbe2ea',tco:'#142131',cap:'#9a5a00',op:'#4a8fd1',sc:'#7d8fa6',bg:'#fff'}};
+function ticks(max){const raw=max/4,p=10**Math.floor(Math.log10(raw||1)),st=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw)||p;return Array.from({length:5},(_,k)=>k*st)}
+const kfmt=v=>v>=1e6?nf(v/1e6,1)+' M€':v>=1e3?nf(v/1e3,0)+' k€':nf(v,0)+' €';
+function chartBars(rows,W,H,P){const L=W<520?44:58,R=10,T=14,B=30,mx=Math.max(1,...rows.map(r=>r.o)),tk=ticks(mx),top=tk[4],sx=(W-L-R)/rows.length,y=v=>T+(H-T-B)*(1-v/top),bw=Math.max(2,sx*.62),ev=W<520?Math.ceil(rows.length/6):rows.length>20?2:1;
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Arial,sans-serif" font-size="11">${tk.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${P.line}"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" fill="${P.mut}">${kfmt(t)}</text>`).join('')}
+ ${rows.map((r,k)=>{const x=L+k*sx+(sx-bw)/2;return `<rect x="${x}" y="${y(r.e)}" width="${bw}" height="${y(0)-y(r.e)}" fill="${P.e}"/><rect x="${x}" y="${y(r.o)}" width="${bw}" height="${y(r.e)-y(r.o)}" fill="${P.m}"/>${(k%ev===0)?`<text x="${x+bw/2}" y="${H-12}" text-anchor="middle" fill="${P.mut}">${r.y}</text>`:''}`}).join('')}</svg>`}
+function chartCum(rows,W,H,P,c){const L=W<520?44:58,R=10,T=14,B=30,mx=Math.max(1,...rows.map(r=>Math.max(r.tco,isFinite(r.tH)?r.tH:0))),tk=ticks(mx),top=tk[4],x=k=>L+(W-L-R)*(rows.length<2?0.5:k/(rows.length-1)),y=v=>T+(H-T-B)*(1-v/top);
+ const path=f=>rows.map((r,k)=>(k?'L':'M')+x(k).toFixed(1)+' '+y(f(r)).toFixed(1)).join(' '),ev=W<520?Math.ceil(rows.length/6):rows.length>20?2:1;
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans,Arial,sans-serif" font-size="11">${tk.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${P.line}"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" fill="${P.mut}">${kfmt(t)}</text>`).join('')}
+ ${rows.map((r,k)=>k%ev===0?`<text x="${x(k)}" y="${H-12}" text-anchor="middle" fill="${P.mut}">${r.y}</text>`:'').join('')}
+ <line x1="${L}" x2="${W-R}" y1="${y(c.C0)}" y2="${y(c.C0)}" stroke="${P.cap}" stroke-width="2" stroke-dasharray="6 4"/>
+ ${isFinite(c.lo)?`<path d="${path(r=>r.tL)}" fill="none" stroke="${P.sc}" stroke-width="1.5" stroke-dasharray="3 3"/>`:''}${isFinite(c.hi)?`<path d="${path(r=>r.tH)}" fill="none" stroke="${P.sc}" stroke-width="1.5" stroke-dasharray="3 3"/>`:''}
+ <path d="${path(r=>r.cum)}" fill="none" stroke="${P.op}" stroke-width="2"/><path d="${path(r=>r.tco)}" fill="none" stroke="${P.tco}" stroke-width="2.5"/>
+ ${c.rep.ok&&c.rep.n<=rows.length?`<line x1="${x(c.rep.n-1)}" x2="${x(c.rep.n-1)}" y1="${T}" y2="${H-B}" stroke="${P.cap}" stroke-width="1.5"/>`:''}</svg>`}
+const LEG=(P,c)=>`<div class="legend"><span><i style="background:${P.e}"></i>Energía</span><span><i style="background:${P.m}"></i>Mantenimiento</span><span><i style="background:${P.tco}"></i>TCO acumulado</span><span><i style="background:${P.op}"></i>OPEX acumulado</span><span><i style="background:${P.cap}"></i>CAPEX inicial (discontinua)${c.rep.ok?' y año de sustitución estimado':''}</span>${isFinite(c.lo)||isFinite(c.hi)?`<span><i style="background:${P.sc}"></i>Escenarios bajo/alto (punteado)</span>`:''}</div>`;
+const TCOF=[['capex','CAPEX inicial del equipo (€)'],['install','Coste de instalación (€, si se conoce)'],['energy','Coste anual de energía (€/año)'],['infl','Inflación / escalado de costes (% anual)'],['degr','Degradación de eficiencia (% anual sobre energía)'],['aging','Aumento de mantenimiento por envejecimiento (% anual)'],['horizon','Horizonte de análisis (años)'],['life','Vida útil estimada (años)'],['disc','Tasa de descuento (% para VAN)'],['low','Escenario bajo (% sobre OPEX)'],['high','Escenario alto (% sobre OPEX)']];
+function vTco(){after=drawTco;const T=S.data.tco;return `
+<h2>Coste total de propiedad (TCO)</h2>
+<div class="card"><h3>Supuestos</h3><div class="grid3">${TCOF.map(([k,l])=>`<div><label for="t_${k}">${l}</label><input id="t_${k}" data-tc="${k}" inputmode="decimal" value="${esc(T[k])}" placeholder="${k==='horizon'?'15':k==='low'?'p. ej. -15':k==='high'?'p. ej. 20':'Sin dato'}"></div>`).join('')}
+<div><label for="t_mm">Coste anual de mantenimiento</label><select id="t_mm" data-tc="maintMode"><option value="plan" ${T.maintMode==='plan'?'selected':''}>Calculado del plan (${eur(mTot().c)})</option><option value="manual" ${T.maintMode==='manual'?'selected':''}>Introducido manualmente</option></select></div>
+<div ${T.maintMode==='manual'?'':'hidden'} id="mmWrap"><label for="t_mman">Mantenimiento manual (€/año)</label><input id="t_mman" data-tc="maintManual" inputmode="decimal" value="${esc(T.maintManual)}" placeholder="Sin dato"></div></div>
+${T.lifeBasis?`<p class="note warn small">Vida útil: ${esc(T.lifeBasis)}</p>`:''}
+<p class="mut small">Campos vacíos de inflación, degradación o envejecimiento se toman como 0 % y así figuran en los supuestos. Los escenarios solo se dibujan si se indican sus porcentajes.</p></div>
+<div id="tcoOut"></div>
+${foot(['twin','Gemelo digital'],['exp','Exportación'])}`}
+function drawTco(){const o=$('#tcoOut');if(!o)return;const c=tcoCalc(),last=c.rows[c.rows.length-1];
+ if(!c.ok){o.innerHTML=`<div class="card"><p class="note warn">${c.msg.map(esc).join(' ')} Completa los supuestos para ver la proyección.</p><p><b>Año de sustitución recomendado:</b> No calculable con la información disponible.</p></div>`;return}
+ o.innerHTML=`<div class="kpis"><div class="kpi"><b>${eur(last.tco)}</b><span>TCO acumulado a ${c.H} años</span></div><div class="kpi"><b>${eur(c.rows[0].o)}</b><span>OPEX año 1</span></div><div class="kpi"><b>${eur(last.cum)}</b><span>OPEX acumulado</span></div><div class="kpi"><b>${isFinite(c.r)?eur(last.pv):'—'}</b><span>${isFinite(c.r)?'Valor actual del coste (VAN)':'VAN: indica tasa de descuento'}</span></div></div>
+ <div class="card"><h3>Año de sustitución estimado</h3><p><b>${esc(c.rep.txt)}</b></p><p class="mut small">Regla: se busca el año de vida en que el coste anual equivalente (CAPEX + instalación + OPEX acumulado en términos reales, ${isFinite(c.r)&&c.r>0?'descontado y anualizado con factor de recuperación de capital':'dividido entre los años de uso'}) es mínimo. No es un cruce entre CAPEX residual y OPEX acumulado. Es una estimación que depende por completo de los supuestos de degradación y envejecimiento; no considera valor residual, fallos imprevistos ni mejoras tecnológicas.${num(S.data.tco.life)?` Vida útil estimada de referencia: ${nf(num(S.data.tco.life),0)} años.`:''}</p></div>
+ <div class="card"><h3>OPEX anual: energía y mantenimiento</h3><div class="fig" id="fig1"></div><div class="legend"><span><i style="background:var(--pri)"></i>Energía</span><span><i style="background:var(--m2)"></i>Mantenimiento</span></div></div>
+ <div class="card"><h3>CAPEX, OPEX acumulado y TCO acumulado</h3><div class="fig" id="fig2"></div>${LEG(PAL.app,c).replace(/<span><i style="background:var\(--pri\)"><\/i>Energía<\/span><span><i style="background:var\(--m2\)"><\/i>Mantenimiento<\/span>/,"")}</div>
+ <div class="card"><h3>Tabla anual</h3><div class="scroll">${tcoTable(c)}</div></div>`;
+ const f1=$('#fig1'),f2=$('#fig2');const dr=()=>{if(f1.clientWidth<60||f1.clientHeight<120)return;f1.innerHTML=chartBars(c.rows,f1.clientWidth,f1.clientHeight,PAL.app);f2.innerHTML=chartCum(c.rows,f2.clientWidth,f2.clientHeight,PAL.app,c)};const ro=new ResizeObserver(dr);ro.observe(f1);dr()}
+function tcoTable(c){const sc=isFinite(c.lo)||isFinite(c.hi);return `<table><thead><tr><th>Año</th><th class="num">Energía</th><th class="num">Mantenimiento</th><th class="num">OPEX anual</th><th class="num">OPEX acumulado</th><th class="num">TCO acumulado</th>${sc?'<th class="num">TCO bajo</th><th class="num">TCO alto</th>':''}${isFinite(c.r)?'<th class="num">VAN acumulado</th>':''}</tr></thead><tbody><tr><td>0</td><td class="num" colspan="4">CAPEX ${eur(c.cap)} + instalación ${eur(c.ins||0)}</td><td class="num">${eur(c.C0)}</td>${sc?`<td class="num">${eur(c.C0)}</td><td class="num">${eur(c.C0)}</td>`:''}${isFinite(c.r)?`<td class="num">${eur(c.C0)}</td>`:''}</tr>${c.rows.map(r=>`<tr${c.rep.ok&&c.rep.n===r.y?' style="background:var(--ambbg)"':''}><td>${r.y}</td><td class="num">${eur(r.e)}</td><td class="num">${eur(r.m)}</td><td class="num">${eur(r.o)}</td><td class="num">${eur(r.cum)}</td><td class="num"><b>${eur(r.tco)}</b></td>${sc?`<td class="num">${isFinite(c.lo)?eur(r.tL):'—'}</td><td class="num">${isFinite(c.hi)?eur(r.tH):'—'}</td>`:''}${isFinite(c.r)?`<td class="num">${eur(r.pv)}</td>`:''}</tr>`).join('')}</tbody></table>`}
+
+/* ---------- 6. exportación ---------- */
+const XCSS=`body{font:14px/1.5 Arial,Helvetica,sans-serif;color:#142131;margin:0;background:#fff}main{max-width:1100px;margin:0 auto;padding:28px 24px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 8px;border-bottom:2px solid #1f4e8c;padding-bottom:4px}h3{font-size:15px;margin:16px 0 6px}.meta{color:#5a6778;margin-bottom:12px}table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0 12px}th,td{border:1px solid #dbe2ea;padding:4px 6px;text-align:left;vertical-align:top}th{background:#e7eef8}td.n,th.n{text-align:right;white-space:nowrap}.e{background:#eef4fb}.v{background:#fff3dc}.u{box-shadow:inset 3px 0 0 #18784a}.box{background:#f2f4f7;border-left:4px solid #9a5a00;padding:8px 12px;margin:10px 0}.g{color:#18784a;font-weight:700}.a{color:#9a5a00;font-weight:700}.r{color:#b42318;font-weight:700}.wrap{overflow-x:auto}svg{max-width:100%;height:auto}@media print{main{padding:0}h2{break-after:avoid}tr{break-inside:avoid}.wrap{overflow:visible}}`;
+function xdoc(kind,body){const F=S.form,t=`${kind} — ${F.name}`;return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t)}</title><style>${XCSS}</style></head><body><main><h1>${esc(t)}</h1><div class="meta">Generado el ${esc(nowTxt())}${F.maker?' · Fabricante: '+esc(F.maker):''}${F.model?' · Modelo: '+esc(F.model):''}${F.desc?'<br>Contexto: '+esc(F.desc):''}</div>${body}<h2>Fuentes y fiabilidad</h2><p>${esc(S.data.sourceNote)}</p>${S.data.sources.length?'<ul>'+S.data.sources.map(s=>`<li>${esc(s.title||'')} ${/^https:\/\//.test(s.url||'')?esc(s.url):''}</li>`).join('')+'</ul>':'<p>No se han registrado fuentes externas verificadas.</p>'}</main></body></html>`}
+const ul=a=>a.length?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<p>Ninguno registrado.</p>';
+function xCobie(){const{I}=validate();let b=`<div class="box">Leyenda: <span class="e">&nbsp;extraído por IA&nbsp;</span> · <span class="u">&nbsp;introducido o confirmado por el usuario&nbsp;</span> · <span class="v">&nbsp;pendiente de verificar&nbsp;</span></div>`;
+ SHEETS.forEach(s=>{const rows=S.data.cobie[s];b+=`<h2>${s}${CORE.includes(s)?'':' (hoja adicional)'}</h2>`+(rows.length?`<div class="wrap"><table><tr>${COLS[s].map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr>${COLS[s].map(c=>`<td class="${r.p[c]||''}">${esc(r.v[c]||'')}</td>`).join('')}</tr>`).join('')}</table></div>`:'<p>Hoja sin filas.</p>')});
+ b+=`<h2>Validación de relaciones</h2>`+(I.length?ul(I.map(x=>`${x.s}, fila ${x.i+1}, ${x.c}: ${x.m}`)):'<p class="g">Sin errores de relación.</p>');
+ b+=`<h2>Datos pendientes de confirmar</h2>${ul(S.data.pending)}<h2>Supuestos</h2>${ul(S.data.notes.cobie)}`;return xdoc('COBie',b)}
+function xMant(){const T=mTot(),D=S.data;let b=`<p><b>Coste anual del plan: ${eur(T.c)}</b> · ${nf(T.h)} horas-persona/año · Tarifa general ${nf(num(S.form.rate),2)} €/h${T.miss?` · ${T.miss} tarea(s) sin datos suficientes excluidas del total`:''}</p><p>Fórmulas: coste por intervención = horas × profesionales × tarifa; coste anual = coste por intervención × intervenciones/año.</p>
+<h2>Tareas</h2><div class="wrap"><table><tr><th>Tarea</th><th>Tipo</th><th>Frecuencia</th><th class="n">Int./año</th><th class="n">Horas</th><th class="n">Prof.</th><th>Perfil</th><th class="n">€/h</th><th class="n">€/interv.</th><th class="n">€/año</th><th>Riesgos / permisos</th><th>Fuente / confianza</th><th>Estado</th></tr>${D.tasks.map(t=>{const x=tCost(t);return `<tr><td><b>${esc(t.name)}</b><br>${esc(t.desc)}${t.notes?'<br><i>Nota: '+esc(t.notes)+'</i>':''}</td><td>${esc(t.type)}</td><td>${esc(t.freq)}</td><td class="n">${esc(t.perYear)}</td><td class="n">${esc(t.hours)}</td><td class="n">${esc(t.people)}</td><td>${esc(t.skill)}${t.peopleJ?'<br><small>'+esc(t.peopleJ)+'</small>':''}</td><td class="n">${nf(rateOf(t),2)}</td><td class="n">${eur(x.per,2)}</td><td class="n">${eur(x.year)}</td><td>${esc(t.risks)}</td><td>${esc(t.source)}${t.conf?' ('+esc(t.conf)+')':''}</td><td>${t.validate?'<span class="a">Pendiente de validar</span>':'Validada'}</td></tr>`}).join('')}<tr><th colspan="9">Total anual</th><th class="n">${eur(T.c)}</th><th colspan="3"></th></tr></table></div>
+<h2>Horas y coste por perfil</h2>${skillsHTML().replace(/class="num"/g,'class="n"').replace(/ class="stack"/,'')}
+<h2>Incidencias potenciales</h2><p>Posibles fallos para orientar inspecciones, no diagnósticos. Las intervenciones correctivas las realiza personal cualificado siguiendo el manual del fabricante.</p><div class="wrap"><table><tr>${IF.map(f=>`<th>${f[1]}</th>`).join('')}</tr>${D.incidents.map(n=>`<tr>${IF.map(([k])=>`<td>${esc(n[k])}</td>`).join('')}</tr>`).join('')}</table></div>
+<h2>Supuestos</h2>${ul(D.notes.mant)}`;return xdoc('Plan de mantenimiento',b)}
+function xTwin(){const t=twinSum(),D=S.data.twin,cl=s=>{const n=num(s);return !isFinite(n)?'':n<=2?'r':n===3?'a':'g'};
+ let b=`<div class="box">Autoevaluación interna, no una certificación. Semáforo: 0–2 rojo, 3 ámbar, 4–5 verde.</div><p><b>Media de calidad:</b> ${nf(t.avg)} · Rojo ${t.c.r} · Ámbar ${t.c.a} · Verde ${t.c.g} · Sin evaluar ${t.c.n}</p><p><b>Lectura ejecutiva:</b> ${t.top.length?'brechas prioritarias en '+t.top.map(x=>esc(x.label)).join(', ')+'.':t.c.n===D.domains.length?'sin puntuaciones registradas.':'no hay dominios en rojo entre los evaluados.'}</p>
+<h2>Matriz de evaluación e integración</h2><div class="wrap"><table><tr><th>Dominio</th>${TW.map(f=>`<th>${f[1]}</th>`).join('')}<th>Semáforo</th></tr>${D.domains.map(d=>`<tr><td><b>${esc(d.label)}</b></td>${TW.map(([k])=>`<td>${esc(d[k])}</td>`).join('')}<td class="${cl(d.score)}">${rag(d.score)[0]}</td></tr>`).join('')}</table></div>
+<h2>Sensores sugeridos</h2><div class="wrap"><table><tr><th>Variable</th><th>Ubicación</th><th>Frecuencia</th><th>Protocolo</th><th>Utilidad</th><th>Estado</th></tr>${D.sensors.map(s=>`<tr><td>${esc(s.variable)}</td><td>${esc(s.location)}</td><td>${esc(s.frequency)}</td><td>${esc(s.protocol)}</td><td>${esc(s.utility)}</td><td>${esc(s.status)}</td></tr>`).join('')}</table></div>
+<h2>Gaps y acciones</h2>${ul(D.domains.filter(d=>d.gap||d.action).map(d=>`${d.label}: ${d.gap}${d.action?' → '+d.action:''}${d.priority?' (prioridad '+d.priority+')':''}`))}<h2>Supuestos</h2>${ul(S.data.notes.twin)}`;return xdoc('Gemelo digital',b)}
+function xTco(){const c=tcoCalc(),T=S.data.tco,pc=v=>isFinite(num(v))?nf(num(v),2)+' %':'0 % (no indicado)';
+ let b=`<h2>Supuestos</h2><table><tr><th>CAPEX inicial</th><td class="n">${eur(c.cap)}</td></tr><tr><th>Instalación</th><td class="n">${isFinite(num(T.install))?eur(num(T.install)):'No indicado'}</td></tr><tr><th>Energía anual</th><td class="n">${isFinite(c.E)?eur(c.E):'No indicado'}</td></tr><tr><th>Mantenimiento anual</th><td class="n">${eur(c.M)} (${T.maintMode==='plan'?'calculado del plan':'introducido manualmente'})</td></tr><tr><th>Inflación / escalado</th><td class="n">${pc(T.infl)}</td></tr><tr><th>Degradación de eficiencia</th><td class="n">${pc(T.degr)}</td></tr><tr><th>Envejecimiento mantenimiento</th><td class="n">${pc(T.aging)}</td></tr><tr><th>Horizonte</th><td class="n">${c.H} años</td></tr><tr><th>Vida útil estimada</th><td class="n">${isFinite(num(T.life))?nf(num(T.life),0)+' años':'No indicada'}</td></tr><tr><th>Tasa de descuento</th><td class="n">${isFinite(c.r)?nf(c.r*100,2)+' %':'No indicada (sin VAN)'}</td></tr><tr><th>Escenarios</th><td class="n">${isFinite(c.lo)||isFinite(c.hi)?`bajo ${isFinite(c.lo)?nf(c.lo*100,1)+' %':'—'} / alto ${isFinite(c.hi)?nf(c.hi*100,1)+' %':'—'} sobre OPEX`:'No definidos'}</td></tr></table>${T.lifeBasis?`<p>Base de la vida útil: ${esc(T.lifeBasis)}</p>`:''}`;
+ if(!c.ok)b+=`<div class="box">${c.msg.map(esc).join(' ')} Proyección no calculable con la información disponible.</div>`;
+ else{const last=c.rows[c.rows.length-1];b+=`<h2>Resultados</h2><p><b>TCO acumulado a ${c.H} años: ${eur(last.tco)}</b> · OPEX acumulado ${eur(last.cum)}${isFinite(c.r)?' · VAN del coste '+eur(last.pv):''}</p><div class="box"><b>Año de sustitución estimado:</b> ${esc(c.rep.txt)}<br>Regla: mínimo del coste anual equivalente (CAPEX + instalación + OPEX real acumulado${isFinite(c.r)&&c.r>0?', descontado y anualizado':' / años de uso'}). Estimación basada en los supuestos elegidos, no una predicción; no considera valor residual ni fallos imprevistos.</div>
+ <h2>OPEX anual</h2>${chartBars(c.rows,760,280,PAL.exp)}<h2>CAPEX, OPEX y TCO acumulados</h2>${chartCum(c.rows,760,300,PAL.exp,c)}${LEG(PAL.exp,c).replace(/class="legend"/,'style="font-size:12px"').replace(/<i style="background:([^"]+)"><\/i>/g,'<span style="display:inline-block;width:12px;height:12px;background:$1;margin:0 4px 0 12px"></span>')}
+ <h2>Tabla anual</h2><div class="wrap">${tcoTable(c).replace(/class="num"/g,'class="n"').replace(/ style="background:var\(--ambbg\)"/g,' style="background:#fff3dc"')}</div>`}
+ b+=`<h2>Notas</h2>${ul(S.data.notes.tco)}`;return xdoc('TCO',b)}
+const XP=[['cobie','HTML COBie','Hojas y datos COBie con origen de cada dato, validación de relaciones y pendientes.',xCobie],['mant','HTML Mantenimiento','Tareas, horas, frecuencias, perfiles, costes e incidencias potenciales.',xMant],['twin','HTML Gemelo digital','Matriz de evaluación, sensores sugeridos, gaps y acciones.',xTwin],['tco','HTML TCO','Supuestos, tabla anual, resultados y gráficos imprimibles.',xTco]];
+let dl=null,dlChecked=false;
+function vExp(){after=async()=>{if(!dlChecked){try{dl=window.claude?.use?await window.claude.use('downloads'):null}catch(e){dl=null}dlChecked=true}};
+ const c=tcoCalc(),{I}=validate();return `<h2>Exportación</h2><p class="mut">Cada archivo es un HTML autónomo con los datos editados más recientes, fecha de generación, supuestos, pendientes y fuentes. Se puede abrir en cualquier navegador e imprimir.</p>
+<div class="kpis"><div class="kpi ${I.length?'warn':'good'}"><b>${I.length}</b><span>Errores de relación COBie</span></div><div class="kpi ${S.data.tasks.some(t=>t.validate)?'warn':''}"><b>${S.data.tasks.filter(t=>t.validate).length}</b><span>Tareas pendientes de validar</span></div><div class="kpi"><b>${twinSum().c.n}</b><span>Dominios sin evaluar</span></div><div class="kpi ${c.ok?'good':'warn'}"><b>${c.ok?'Sí':'No'}</b><span>TCO calculable</span></div></div>
+<div class="exp">${XP.map(([k,t,d],i)=>`<div class="card"><h3>${i+1}. ${t}</h3><p class="mut small">${d}</p><div class="row"><button class="pri" data-dl="${k}">Descargar .html</button><button data-copy="${k}">Copiar HTML</button></div><p class="small" data-dlmsg="${k}"></p></div>`).join('')}</div>
+${foot(['tco','TCO'])}`}
+const slug=s=>(s||'activo').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'activo';
+async function download(k){const x=XP.find(e=>e[0]===k),m=document.querySelector(`[data-dlmsg="${k}"]`);const html=x[3](),fn=`${slug(S.form.name)}-${k==='cobie'?'COBie':k==='mant'?'Mantenimiento':k==='twin'?'Gemelo-digital':'TCO'}.html`;
+ if(!dl){try{const u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);m.style.color='var(--ok)';m.textContent='Descargado: '+fn}catch(e){m.style.color='var(--red)';m.textContent='No se pudo descargar. Usa «Copiar HTML».'}return}
+ try{await dl.save({filename:fn,data:new Blob([html],{type:'text/html'})});m.style.color='var(--ok)';m.textContent='Descargado: '+fn}catch(e){m.style.color='var(--red)';m.textContent=e?.code==='declined'?'Descarga cancelada.':e?.code==='rate_limited'?'Hay otra descarga en curso; espera un momento.':'No se pudo descargar ('+(e?.code||'error')+'). Usa «Copiar HTML».'}}
+
+/* ---------- eventos ---------- */
+function blank(){S.data=emptyData();S.analyzedAt=new Date().toISOString();S.run=null;persist();go('cobie')}
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fForm')startAnalysis()});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;const D=S.data;
+ if(d.go){go(d.go);return}
+ if(d.sheet){S.sheet=d.sheet;S.sel=null;render();return}
+ if(d.act){switch(d.act){
+  case'analyze':startAnalysis();break;case'continue':go('cobie');break;
+  case'blank':if(S.data&&!(await ask('Empezar sin IA','Se sustituirán los datos actuales por una estructura vacía.','Sustituir')))return;blank();break;
+  case'retry':runFrom(S.run.status.indexOf('err'));break;
+  case'partial':S.data=S.run.data;S.analyzedAt=new Date().toISOString();S.run=null;persist();go('cobie');break;
+  case'cancel':ctrl?.abort();break;
+  case'addRow':D.cobie[S.sheet].push({v:{},p:{}});persist();render();break;
+  case'syncJob':{if(!D.tasks.length){await ask('Sin tareas','Todavía no hay tareas en el plan de mantenimiento.','Entendido');return}if(D.cobie.Job.length&&!(await ask('Sincronizar Job','Se reemplazarán las filas actuales de la hoja Job por las tareas del plan.','Reemplazar')))return;const ty=names('Type')[0]||'';D.cobie.Job=D.tasks.map((t,i)=>{const v={Name:t.name,Category:'PM',Status:'Pendiente',TypeName:ty,Description:t.desc,Duration:t.hours,DurationUnit:'hora',Frequency:t.perYear,FrequencyUnit:'veces/año',TaskNumber:String(i+1),ResourceNames:t.skill};const p={};Object.keys(v).forEach(k=>{if(!v[k])delete v[k];else p[k]='u'});return{v,p}});S.sheet='Job';persist();render();break}
+  case'applyRate':D.tasks.forEach(t=>t.rate='');persist();render();break;
+  case'addTask':D.tasks.push({id:uid(),name:'',desc:'',type:'preventiva',freq:'',perYear:'',hours:'',skill:'',people:'1',peopleJ:'',rate:'',risks:'',conf:'',source:'Introducida por el usuario',notes:'',validate:true});persist();render();setTimeout(()=>{const l=document.querySelector('#tasks .task:last-child input');l?.scrollIntoView({block:'center'});l?.focus()},0);break;
+  case'addInc':D.incidents.push({id:uid(),symptom:'',component:'',cause:'',severity:'',impact:'',check:'',action:'',sensors:'',conf:'',source:'Introducida por el usuario'});persist();render();break;
+  case'addDom':D.twin.domains.push({key:'u'+uid(),label:'Nuevo dominio',source:'',system:'',score:'',coverage:'',freq:'',owner:'',gap:'',action:'',priority:'',dependency:''});persist();render();break;
+  case'addSen':D.twin.sensors.push({id:uid(),variable:'',location:'',frequency:'',protocol:'',utility:'',status:'Recomendación'});persist();render();break}return}
+ if(d.delrow){D.cobie[S.sheet].splice(+d.delrow,1);S.sel=null;persist();render();return}
+ if(d.mark&&S.sel){const[s,i,c]=S.sel;D.cobie[s][i].p[c]=d.mark;persist();const td=document.querySelector(`[data-cell="${s}|${i}|${c}"]`);td.classList.remove('pe','pu','pv');td.classList.add('p'+d.mark);updSel();return}
+ if(d.tdup){const k=D.tasks.findIndex(t=>t.id===d.tdup);D.tasks.splice(k+1,0,{...D.tasks[k],id:uid(),name:D.tasks[k].name+' (copia)'});persist();render();return}
+ if(d.tdel){const t=D.tasks.find(x=>x.id===d.tdel);if(await ask('Borrar tarea',`¿Borrar «${t.name||'tarea sin nombre'}»?`,'Borrar')){D.tasks=D.tasks.filter(x=>x.id!==d.tdel);persist();render()}return}
+ if(d.idel){D.incidents=D.incidents.filter(x=>x.id!==d.idel);persist();render();return}
+ if(d.ddel){D.twin.domains.splice(+d.ddel,1);persist();render();return}
+ if(d.sdel){D.twin.sensors=D.twin.sensors.filter(x=>x.id!==d.sdel);persist();render();return}
+ if(d.dl){download(d.dl);return}
+ if(d.copy){const m=document.querySelector(`[data-dlmsg="${d.copy}"]`);try{await navigator.clipboard.writeText(XP.find(x=>x[0]===d.copy)[3]());m.style.color='var(--ok)';m.textContent='HTML copiado. Pégalo en un archivo .html.'}catch(err){m.style.color='var(--red)';m.textContent='El navegador no permitió copiar.'}}
+});
+let vT;
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset,D=S.data,val=t.type==='checkbox'?t.checked:t.value;
+ if(d.ai){setAiCfg({[d.ai]:val.trim()});return}
+ if(d.f){S.form[d.f]=val;renderNav();if(d.f==='rate'&&S.view==='mant'){document.querySelectorAll('[data-t="rate"]').forEach(i=>i.placeholder=(num(val)||'')+' €/h');D.tasks.forEach(x=>refreshMant(x.id));if(!D.tasks.length)refreshMant()}persist();return}
+ if(!D)return;
+ if(d.cs){const r=D.cobie[d.cs][+d.ci];r.v[d.cc]=val;if(val.trim())r.p[d.cc]='u';else if(r.p[d.cc]!=='v')delete r.p[d.cc];const td=t.parentElement;td.classList.remove('pe','pu','pv');if(r.p[d.cc])td.classList.add('p'+r.p[d.cc]);updSel();clearTimeout(vT);vT=setTimeout(updIssues,250);persist();return}
+ if(d.t){const id=t.closest('[data-task]').dataset.task,x=D.tasks.find(k=>k.id===id);x[d.t]=val;refreshMant(id);persist();return}
+ if(d.i){const id=t.closest('[data-inc]').dataset.inc;D.incidents.find(k=>k.id===id)[d.i]=val;persist();return}
+ if(d.d){const tr=t.closest('[data-dom]'),x=D.twin.domains[+tr.dataset.dom];x[d.d]=val;if(d.d==='score'){const[l,c]=rag(val);tr.querySelector('[data-rag]').innerHTML=`<span class="badge ${c}">${l}</span>`}$('#twSum').innerHTML=twinSumHTML();persist();return}
+ if(d.s){const id=t.closest('[data-sen]').dataset.sen;D.twin.sensors.find(k=>k.id===id)[d.s]=val;persist();return}
+ if(d.tc){D.tco[d.tc]=val;if(d.tc==='maintMode')$('#mmWrap').hidden=val!=='manual';drawTco();persist();return}
+});
+document.addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox]'))e.target.dispatchEvent(new Event('input',{bubbles:true}))},true);
+document.addEventListener('focusin',e=>{const d=e.target.dataset;if(d&&d.cs){S.sel=[d.cs,+d.ci,d.cc];updSel()}});
+render();
+})();
+</script>
+</body>
+</html>
