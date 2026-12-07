@@ -6,6 +6,7 @@
 <title>OPERA by myO&amp;M · Operación inteligente de activos</title>
 <link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
 <meta name="claude:search" content="OPERA es una plataforma de gestión de activos para clase: cada equipo entra con su nombre, elige un activo del edificio y completa su ficha COBie, una bandeja de incidencias, KPIs de rendimiento, una auditoría del ecosistema, un caso de negocio, la gobernanza y la presentación con rúbrica. Estética de software CAFM o GMAO con barra lateral verde oscuro, tablas y tarjetas de estado. La responsable ve los cuatro expedientes en paralelo.">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +32,23 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 </head>
 <body>
 <style>
-.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+header.site{background:#0A183D;color:#dbe6ec;position:sticky;top:0;z-index:20}
+.swrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+header.site .swrap{display:flex;align-items:center;gap:20px;height:68px}
+.slogo img{display:block;height:46px;width:auto}
+header.site nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+header.site nav a{color:#dbe6ec;text-decoration:none;font-size:15px;padding:10px 12px;border-radius:6px}
+header.site nav a:hover{background:rgb(255 255 255/.08)}
+header.site nav a.cta{background:#017D79;color:#fff;font-weight:600}
+@media(max-width:820px){header.site nav a:not(.cta){display:none}}
+footer.site{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-size:15px}
+footer.site a{color:inherit}
+footer.site .swrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
+footer.site .flogo{height:30px;width:auto}
+@media (prefers-color-scheme:dark){footer.site .flogo{content:url(assets/myoandm-logo-claro.png)}}
+.normai{display:inline-flex;align-items:center;gap:10px;background:#0d1512;color:#cfdcd5!important;border-radius:8px;padding:8px 14px;text-decoration:none;font-size:14px}
+.normai:hover{background:#1c2e27}.normai img{height:22px;width:auto;display:block}
+.login{min-height:calc(100vh - 68px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .login .brand{background:radial-gradient(1200px 600px at 80% 40%,#16306e,transparent 60%),#0A183D;color:#eef3f5;padding:clamp(32px,6vw,80px);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
 .logo{font-family:Archivo;font-weight:700;font-size:30px;letter-spacing:.5px}.logo .by{font-family:"Source Sans 3",sans-serif;font-weight:500;font-size:.48em;letter-spacing:0;opacity:.75;margin-left:.6em;vertical-align:.25em}.logo b{color:#5fd0c9}
 .login .brand h1{font-size:clamp(30px,3.6vw,46px);color:#fff}.login .brand p{color:#c7d0e4;max-width:30em}.brand-logo{display:block;width:min(240px,60vw);height:auto}.side-logo{display:block;width:150px;height:auto;margin:2px 8px}
@@ -44,22 +61,28 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 .err{color:var(--bad);min-height:1.4em;margin:0}
 @media(max-width:760px){.login{grid-template-columns:minmax(0,1fr)}}
 </style>
+<header class="site"><div class="swrap"><a class="slogo" href="https://myoandm.es/" aria-label="my O&amp;M · inicio"><img src="assets/myoandm-logo-claro.png" alt="my O&amp;M" width="150" height="44"></a><nav aria-label="myoandm.es"><a href="https://myoandm.es/#oym">O&amp;M con BIM</a><a href="https://myoandm.es/#libro">El libro</a><a href="https://myoandm.es/#interes">Avísame</a><a href="https://myoandm.es/#opera">La aplicación</a><a href="https://myoandm.es/#autora">La autora</a><a class="cta" href="./" aria-current="page">Acceder</a><button class="salir" data-act="logout" data-free hidden>Cerrar sesión</button></nav></div></header>
 <div id="root"></div>
+<footer class="site"><div class="swrap"><img src="assets/myoandm-logo.png" alt="my O&amp;M" class="flogo"><a class="normai" href="https://normai.es/colaboradores" target="_blank" rel="noopener"><span>Colaboradora de</span><img src="assets/normai-logo.png" alt="NORMAI" width="97" height="22"></a><span>© <span id="anio"></span> María Pascual Sáez · <a href="https://myoandm.es/">myoandm.es</a> · <a href="https://www.linkedin.com/in/mar%C3%ADa-pascual-s%C3%A1ez/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://myoandm.es/aviso-legal/">Aviso legal</a> · <a href="https://myoandm.es/privacidad/">Privacidad</a> · <a href="https://myoandm.es/cookies/">Cookies</a></span></div></footer>
+<script>document.getElementById('anio').textContent=new Date().getFullYear()</script>
 
 <style>
 .shell{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh}
-aside{background:var(--side);color:#dbe6ec;padding:18px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside{background:var(--side);color:#dbe6ec;padding:18px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:68px;height:calc(100vh - 68px);overflow:hidden}
 aside .logo{font-size:22px;color:#fff;padding:2px 8px}aside .mod{font-size:13px;color:#9fb0d0;padding:0 8px}
-aside nav{display:flex;flex-direction:column;gap:2px}
+aside nav{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:0;overflow-y:auto}aside .who{flex:none}
 aside nav button{all:unset;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:14.5px;color:#dbe6ec}
 aside nav button:hover{background:#16306e}aside nav button[aria-current=page]{background:#017D79;color:#fff}
 aside nav button:focus-visible{outline:2px solid #5fd0c9}
 aside .num{font-family:"JetBrains Mono";font-size:12px;color:#9fb0d0}aside nav button[aria-current=page] .num{color:#d9efee}
 .st{font-size:11.5px;border-radius:10px;padding:1px 7px;white-space:nowrap}.st.p{background:#24386e;color:#9fb3a9}.st.e{background:#5a4a10;color:#f2d777}.st.c{background:#0f4c4a;color:#9ee6e0}.st.l{background:#3a2a24;color:#e3b3a5}
 aside .who{margin-top:auto;border-top:1px solid #24386e;padding:12px 8px 0;font-size:14px}aside .who b{color:#fff}aside .who .salir-web{display:block;color:#9fb0d0;font-size:13px;margin-top:6px;text-decoration:none}aside .who .salir-web:hover{color:#fff}.chip.web{color:var(--g);text-decoration:none;font-weight:600}.g2l{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.g2l{grid-template-columns:1fr}}
+aside .who .edifn{display:block;color:#9fb0d0;font-size:12.5px}.codigo{font-family:"JetBrains Mono",monospace;letter-spacing:.5px}.codigo.grande{display:block;font-size:26px;color:var(--g)}
+.cartera{max-width:1000px;margin:0 auto;padding:40px 20px 60px}.edif{text-align:left;height:auto;padding:18px;display:flex;flex-direction:column;gap:6px;cursor:pointer}.edif:hover{border-color:var(--g)}.edif b{font-size:18px}.edif .ir{color:var(--g);font-weight:600;margin-top:6px}.edif .st{align-self:flex-start}
+.ficha-u{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:start}.ficha-u dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0}.ficha-u dt{color:var(--mut)}.ficha-u dd{margin:0;overflow-wrap:anywhere}@media(max-width:600px){.ficha-u{grid-template-columns:minmax(0,1fr)}}
 aside .who button{all:unset;color:#5fd0c9;cursor:pointer;font-size:13.5px;margin-top:6px}
 .sync{font-size:12.5px;color:#9fb0d0}
-header.ah{background:var(--card);border-bottom:1px solid var(--line);padding:12px clamp(16px,3vw,32px);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;position:sticky;top:0;z-index:5}
+header.ah{background:var(--card);border-bottom:1px solid var(--line);padding:12px clamp(16px,3vw,32px);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;position:sticky;top:68px;z-index:5}
 .ah .asset{display:flex;flex-direction:column}.ah .asset b{font-size:17px}.ah .asset span{font-size:13.5px;color:var(--mut)}
 .ah .sp{flex:1}.ah .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font-size:13px;border:1px solid var(--line);border-radius:14px;padding:3px 10px;background:var(--bg);white-space:nowrap}
@@ -91,14 +114,36 @@ td.n,th.n{text-align:right;white-space:nowrap;font-family:"JetBrains Mono";font-
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;flex:none}.tabs button[aria-selected=true]{border-bottom-color:var(--g);font-weight:600}
 .abc{display:inline-flex;gap:4px}.abc button{min-width:42px;min-height:36px;font-family:"JetBrains Mono";font-weight:600;padding:0}
 .abc button[aria-pressed=true][data-v=A]{background:#017D79;color:#fff;border-color:#017D79}.abc button[aria-pressed=true][data-v=B]{background:#d6b13a;color:#13201B;border-color:#d6b13a}.abc button[aria-pressed=true][data-v=C]{background:#b4513a;color:#fff;border-color:#b4513a}
+.navg{display:block;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#7f93bd;padding:12px 10px 4px}
+.ambito{padding:12px 16px}.ambito select{font-size:15px;padding:6px 8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px;flex:none}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:7px 0 0 7px}.seg button:last-child{border-radius:0 7px 7px 0;margin-left:-1px}.seg button[aria-pressed=true],.cdia[aria-pressed=true]{background:var(--g2);border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cdow{font-size:12.5px;color:var(--mut);text-align:center;font-weight:600}
+.cdia{all:unset;box-sizing:border-box;min-height:92px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:var(--card);overflow:hidden}.cdia:hover{border-color:var(--g)}.cdia:focus-visible{outline:2px solid var(--g)}
+.cdia.hoy .dn{background:var(--g);color:#fff;border-radius:10px;padding:0 6px}.dn{font-size:13px;font-weight:600;align-self:flex-start}
+.ev{font-size:11.5px;line-height:1.25;border-left:3px solid var(--c);padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mas{font-size:11px;color:var(--mut)}
+@media(max-width:700px){.cdia{min-height:54px}.ev{display:none}.cdia .mas{display:none}}
+table.anual td.cel{background:color-mix(in srgb,var(--g) var(--a),transparent)}table.anual tfoot th{color:var(--ink)}
+button.lnk{all:unset;cursor:pointer;color:var(--mut);font-weight:600}button.lnk:hover{color:var(--g);text-decoration:underline}
+.gbar{margin:0}.gbar svg{width:100%;height:auto;display:block}.gbar .gl{stroke:var(--line);stroke-width:1}.gbar .ax{font-size:12px;fill:var(--mut)}.gbar .vl{font-size:12px;fill:var(--ink);font-weight:600}.gbar path{fill:var(--g)}.gbar .hb:hover path{opacity:.8}
+.hbars{display:flex;flex-direction:column;gap:7px}.hbr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:10px;align-items:center;font-size:14px}.hl{display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.hbt{height:10px;background:var(--bg);border-radius:0 5px 5px 0}.hbt i{display:block;height:100%;background:var(--g);border-radius:0 5px 5px 0;min-width:2px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}.kgrid .card{margin:0}.kv{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}.kv b{font-family:Archivo;font-size:30px}.mej{margin:0 0 10px;padding-left:18px}.plan{margin:0;padding-left:20px}.plan li{margin-bottom:8px}
+.concl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.concl li{display:flex;gap:10px;align-items:flex-start;font-size:15px}.ci{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--g2);color:var(--g)}.concl .w .ci{background:var(--ambbg);color:var(--ambink)}.concl .b .ci{background:var(--badbg);color:var(--bad)}
 .tk{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--card)}.tk.ok{border-left:4px solid var(--g)}.tk.co{border-left:4px solid var(--amb)}.tk.re{border-left:4px solid #b4513a}
+.ot{border-left:4px solid var(--g)}
+.v3c{position:relative;height:clamp(320px,52vh,520px);border-radius:8px;background:light-dark(linear-gradient(#f4f7f9,#dfe7ec),linear-gradient(#18262f,#0d1820));overflow:hidden}.v3c canvas{display:block;width:100%;height:100%;touch-action:none}
+.v3tip{position:absolute;pointer-events:none;background:#0A183D;color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;max-width:260px}
+.v3ley{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px}.v3ley i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}.v3ley .lg{all:unset;cursor:pointer}.v3ley .lg:hover{text-decoration:underline}
+.graf{width:100%;height:auto;display:block;margin:8px 0}.graf .ln{stroke:var(--g);stroke-width:2}.graf .pred{stroke:var(--g);stroke-width:2;stroke-dasharray:3 4}.graf .av{stroke:#d9a400;stroke-dasharray:5 4}.graf .al{stroke:#c0392b;stroke-dasharray:5 4}.graf text{font:11px "Source Sans 3",sans-serif;fill:var(--mut)}.graf .avt{fill:#a07a00}.graf .alt{fill:#c0392b}
+.sens.aviso{border-left:4px solid var(--amb)}.sens.alarma{border-left:4px solid #c0392b}.dec{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.st.al{background:#f8d7d2;color:#8b1a0e}
+header.site .salir{background:transparent;border:1px solid rgb(255 255 255/.35);color:#fff;font-size:15px;padding:8px 12px;border-radius:6px;cursor:pointer;min-height:0}header.site .salir:hover{background:rgb(255 255 255/.08)}tr.sel td{background:var(--g2)}
 .tk q{display:block;font-size:16.5px;quotes:"«" "»";margin-bottom:8px}
 .big{font-family:Archivo;font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1}
 .timer{font-family:"JetBrains Mono";font-size:clamp(48px,8vw,88px);font-weight:600;line-height:1}
 .slide{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:10px;background:var(--card)}.slide .k{font-family:"JetBrains Mono";font-size:12px;color:var(--g)}
 .cols4{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;overflow-x:auto}
 .ok{color:var(--g)}.warn{color:var(--ambink)}.bad{color:var(--bad)}
-.jgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:start}.jtree{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto;padding:12px}
+.jgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:start}.jtree{position:sticky;top:158px;max-height:calc(100vh - 178px);overflow:auto;padding:12px}
 ul.tree,ul.tree ul{list-style:none;margin:0;padding:0}ul.tree ul{padding-left:16px;border-left:1px solid var(--line);margin-left:8px}
 ul.tree summary{list-style:none;cursor:pointer}ul.tree summary::-webkit-details-marker{display:none}
 .jn{all:unset;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;width:100%;box-sizing:border-box;font-size:14.5px}.jn:hover{background:var(--g2)}.jn.on{background:var(--g);color:#fff}.jn.on .lv,.jn.on .mut{color:#d9efee}.jn:focus-visible{outline:2px solid var(--g)}
@@ -112,7 +157,7 @@ ul.tree summary{list-style:none;cursor:pointer}ul.tree summary::-webkit-details-
 const API='https://myoandm-ia.mpascualsaez.workers.dev/opera'; // intermediario: código de curso, clave de la responsable, expedientes compartidos e IA
 const SYNC_MS=5000; // cada cuánto se leen los cambios de los demás
 const TARIFA_DEF=45; // €/h por defecto para el presupuesto de mantenimiento
-const SIGLAS={AIM:'Modelo de información del activo',COBie:'Intercambio de información de operación del edificio',GMAO:'Gestión del mantenimiento asistida por ordenador',LOI:'Nivel de información',OT:'Orden de trabajo',MTBF:'Tiempo medio entre fallos',MTTR:'Tiempo medio de reparación',OEE:'Eficiencia global del equipo',RUL:'Vida útil remanente',FDD:'Detección y diagnóstico de fallos',NLP:'Procesamiento del lenguaje natural',MDM:'Gestión de datos maestros',SLA:'Acuerdo de nivel de servicio',BIM:'Modelado de información de la construcción',IA:'Inteligencia artificial',ACS:'Agua caliente sanitaria',VRV:'Volumen de refrigerante variable',CGD:'Cuadro general de distribución',KPI:'Indicador clave de rendimiento',BMS:'Sistema de gestión del edificio',PCI:'Protección contra incendios',ROI:'Retorno de la inversión',N2:'Nivel 2 de autonomía: la IA recomienda y el gestor decide'};
+const SIGLAS={IoT:'Internet de las cosas: sensores conectados',AIM:'Modelo de información del activo',COBie:'Intercambio de información de operación del edificio',GMAO:'Gestión del mantenimiento asistida por ordenador',LOI:'Nivel de información',OT:'Orden de trabajo',MTBF:'Tiempo medio entre fallos',MTTR:'Tiempo medio de reparación',OEE:'Eficiencia global del equipo',RUL:'Vida útil remanente',FDD:'Detección y diagnóstico de fallos',NLP:'Procesamiento del lenguaje natural',MDM:'Gestión de datos maestros',SLA:'Acuerdo de nivel de servicio',BIM:'Modelado de información de la construcción',IA:'Inteligencia artificial',ACS:'Agua caliente sanitaria',VRV:'Volumen de refrigerante variable',CGD:'Cuadro general de distribución',KPI:'Indicador clave de rendimiento',BMS:'Sistema de gestión del edificio',PCI:'Protección contra incendios',ROI:'Retorno de la inversión',N2:'Nivel 2 de autonomía: la IA recomienda y el gestor decide'};
 const ab=s=>`<abbr title="${esc(SIGLAS[s]||'')}">${s}</abbr>`;
 const sigl=list=>`<div class="sigl">${list.map(s=>`${s}: ${esc(SIGLAS[s])}`).join('<br>')}</div>`;
 
@@ -135,16 +180,26 @@ const DEMO_HIST={rad:['Purga y equilibrado del circuito al inicio de temporada',
 const CATS=['Climatización','Calefacción','Eléctrico','Iluminación','Fontanería','Seguridad (PCI)','Transporte vertical','Audiovisuales','Otros'];
 const URG=['Baja','Media','Alta','Crítica'];
 const TICKETS=[ // datos de demostración; la propuesta es la de un clasificador automático, a veces equivocada
- {id:'T-101',txt:'Hace mucho calor en la sala de reuniones y el aparato de la pared no enfría nada',p:['Climatización','Fancoil · sistema VRV','Sala de reuniones','Media']},
- {id:'T-102',txt:'El ascensor hace ruido al parar en la segunda planta, como un golpe',p:['Transporte vertical','Ascensor','Edificio principal','Media']},
- {id:'T-103',txt:'En el aula taller el radiador del fondo está frío desde el lunes',p:['Calefacción','Calefacción central','Aula taller','Baja']},
- {id:'T-104',txt:'El proyector del aula magna se apaga solo a mitad de clase',p:['Eléctrico','Cuadro eléctrico','Aula magna','Media']},
- {id:'T-105',txt:'Las luces del pasillo se quedan encendidas toda la noche aunque no haya nadie',p:['Iluminación','Luminarias LED','Interior','Baja']},
- {id:'T-106',txt:'Gotea el grifo de agua caliente en los baños de la segunda planta',p:['Fontanería','Sanitarios · ACS','Planta 2','Media']},
- {id:'T-107',txt:'Ha pitado un detector del pasillo un rato y luego ha dejado de sonar',p:['Otros','Sin identificar','Pasillo','Baja']},
- {id:'T-108',txt:'Salta la luz en la planta 1 cada vez que enchufamos las máquinas del taller',p:['Eléctrico','Cuadro eléctrico · CGD secundario','Planta 1','Alta']},
- {id:'T-109',txt:'Se oye un zumbido fuerte que sale del cuarto técnico',p:['Climatización','Fancoil · sistema VRV','Cuarto técnico','Media']},
- {id:'T-110',txt:'El fluxor del baño de chicas no para de echar agua',p:['Fontanería','Sanitarios · fluxores','Planta 2','Alta']}];
+ {id:'T-101',nodo:'e-fan',txt:'Hace mucho calor en la sala de reuniones y el aparato de la pared no enfría nada',p:['Climatización','Fancoil · sistema VRV','Sala de reuniones','Media']},
+ {id:'T-102',nodo:'e-asc',txt:'El ascensor hace ruido al parar en la segunda planta, como un golpe',p:['Transporte vertical','Ascensor','Edificio principal','Media']},
+ {id:'T-103',nodo:'e-rad',txt:'En el aula taller el radiador del fondo está frío desde el lunes',p:['Calefacción','Calefacción central','Aula taller','Baja']},
+ {id:'T-104',nodo:'e-pro',txt:'El proyector del aula magna se apaga solo a mitad de clase',p:['Eléctrico','Cuadro eléctrico','Aula magna','Media']},
+ {id:'T-105',nodo:'e-lum2',txt:'Las luces del pasillo se quedan encendidas toda la noche aunque no haya nadie',p:['Iluminación','Luminarias LED','Interior','Baja']},
+ {id:'T-106',nodo:'e-san-valvulasdeacs',txt:'Gotea el grifo de agua caliente en los baños de la segunda planta',p:['Fontanería','Sanitarios · ACS','Planta 2','Media']},
+ {id:'T-107',nodo:'e-det',txt:'Ha pitado un detector del pasillo un rato y luego ha dejado de sonar',p:['Otros','Sin identificar','Pasillo','Baja']},
+ {id:'T-108',nodo:'e-cua',txt:'Salta la luz en la planta 1 cada vez que enchufamos las máquinas del taller',p:['Eléctrico','Cuadro eléctrico · CGD secundario','Planta 1','Alta']},
+ {id:'T-109',nodo:'e-bom-motor',txt:'Se oye un zumbido fuerte que sale del cuarto técnico',p:['Climatización','Fancoil · sistema VRV','Cuarto técnico','Media']},
+ {id:'T-110',nodo:'e-san-fluxores',txt:'El fluxor del baño de chicas no para de echar agua',p:['Fontanería','Sanitarios · fluxores','Planta 2','Alta']},
+ {id:'T-111',nodo:'s-cal',txt:'Varias aulas tienen los radiadores fríos a primera hora de la mañana',p:['Calefacción','Calefacción central','Varias aulas','Alta']},
+ {id:'T-112',nodo:'ss-prod',txt:'La presión del circuito de calefacción baja cada pocos días',p:['Calefacción','Producción de calor','Cuarto técnico','Media']},
+ {id:'T-113',nodo:'ss-ilu',txt:'Parpadean las luces en varias aulas de la planta 1',p:['Iluminación','Iluminación','Planta 1','Media']},
+ {id:'T-114',nodo:'s-ele',txt:'Huele a quemado junto a los cuadros eléctricos de la planta baja',p:['Eléctrico','Baja tensión','Planta baja','Crítica']}];
+// Órdenes de trabajo: gremio a partir de la categoría y plazo de respuesta según la urgencia.
+const GREMIO_DE={'Climatización':'Climatización','Calefacción':'Calefacción','Eléctrico':'Electricidad','Iluminación':'Electricidad','Fontanería':'Fontanería','Seguridad (PCI)':'Protección contra incendios','Transporte vertical':'Ascensores','Audiovisuales':'Audiovisuales','Otros':'Mantenimiento general'};
+const GREMIOS=[...new Set(Object.values(GREMIO_DE)),'Albañilería y carpintería'];
+const TIPOS_OT=['Correctivo','Preventivo','Predictivo','Conductivo'];
+const PLAZO={Baja:'7 días',Media:'72 h',Alta:'24 h','Crítica':'4 h'};
+const ESTADOS_OT=['Abierta','Asignada','En curso','Cerrada'];
 
 
 /* ================= jerarquía funcional del edificio (ejemplo docente) ================= */
@@ -227,7 +282,8 @@ function historial(id){const {n,par}=JIDX[id];const propios=new Set(desc(n).map(
 const nombreNodo=id=>JIDX[id]?.n.n||id;
 const ruta=id=>{const o=JIDX[id];return o?[...o.par,o.n]:[]};
 
-const SECS=[['ficha','Ficha del activo',['AIM','COBie','LOI']],['tickets','Bandeja de incidencias',['NLP','N2']],['rend','Rendimiento',['KPI','MTBF','MTTR','OEE','RUL']],['audit','Auditoría del ecosistema',['AIM','GMAO','OT','KPI','IA','FDD']],['negocio','Caso de negocio',['ROI']],['gob','Gobernanza y gestión del cambio',['MDM','SLA']],['pres','Presentación y evaluación',[]],['exp','Expediente',[]]];
+const MACRO=[['dash','Cuadro de mando'],['ots','Órdenes de trabajo'],['cal','Calendario de mantenimiento'],['kpi','KPIs y mejoras']];
+const SECS=[['ficha','Ficha del activo',['AIM','COBie','LOI']],['tickets','Incidencias y órdenes de trabajo',['OT','GMAO']],['sens','Sensores y analítica',['IoT','FDD','RUL']],['rend','Rendimiento',['KPI','MTBF','MTTR','OEE','RUL']],['audit','Auditoría del ecosistema',['AIM','GMAO','OT','KPI','IA','FDD']],['negocio','Caso de negocio',['ROI']],['gob','Gobernanza y gestión del cambio',['MDM','SLA']],['pres','Presentación y evaluación',[]],['exp','Expediente',[]]];
 const AUDIT=[['AIM',[['aim1','Jerarquía coherente'],['aim2','LOI completo en activos críticos'],['aim3','IDs únicos entre sistemas']]],['GMAO',[['gm1','Activos cargados desde el AIM'],['gm2','Historial de OT digital'],['gm3','KPIs automáticos']]],['Gemelo',[['gd1','3D con datos en tiempo real'],['gd2','Alertas contextualizadas'],['gd3','Integración con el GMAO']]],['IA',[['ia1','Informes automáticos'],['ia2','Clasificación de tickets'],['ia3','FDD o predicción en activos críticos']]]];
 const AHORROS=[['mant','Eficiencia del mantenimiento',20,35,'om'],['disp','Disponibilidad de activos',15,30,'paradas'],['ener','Eficiencia energética',10,20,'inef'],['vida','Vida útil de activos',10,25,'amort'],['sost','Sostenibilidad',8,15,'riesgo']];
 const BASES={om:'Presupuesto anual de O&M (sección 1)',paradas:'Coste anual de paradas',inef:'Coste anual de ineficiencias y energía',riesgo:'Coste anual del riesgo',amort:'Amortización anual del activo'};
@@ -251,7 +307,7 @@ const filled=v=>v!=null&&String(v).trim()!=='';
 function nuevoEquipo(n,nombre){return{n,nombre:nombre||'Equipo '+n,email:'',miembros:[],activoId:'',activo:{nombre:'',ubic:'',fab:'',mod:'',problema:'',datos:''},
  ficha:{input:{nombre:'',fab:'',mod:''},component:{nombre:'',serie:'',instalacion:'',etiqueta:''},type:{nombre:'',fab:'',mod:'',vida:'',categoria:''},system:{nombre:'',categoria:''},space:{nombre:'',planta:''},
   atributos:[],jobs:[],repuestos:[],garantia:{garante:'',duracion:'',inicio:''},jer:{edificio:'Campus ETSAM · edificio principal',sistema:'',subsistema:'',equipo:'',componente:''},tarifa:String(TARIFA_DEF),src:{}},
- tickets:{},rend:{diag:'',pred:'',reco:'',decision:'',motivo:''},audit:{},auditNotas:{},
+ tickets:{},ots:{},sens:{lista:[],dec:{},seq:0},otSeq:0,otsEdif:{},jerExtra:[],nodo:'',activos:{},rend:{diag:'',pred:'',reco:'',decision:'',motivo:''},audit:{},auditNotas:{},
  negocio:{paradas:'',inef:'',riesgo:'',reposicion:'',vidaUtil:'',sol:{},ahorro:{},base:{},justif:{},conocimiento:'',planB:''},
  gob:{},cambio:{},hipotesis:{},pres:{distinto:'',preguntas:[],rubricas:{}},updatedAt:0}}
 const S={user:null,sec:'ficha',jerSel:'edif',pista:null,teams:{},control:{bloq:{}},mode:'local',db:null,sample:null,dl:null,tab:'desc',viewTeam:'',timer:{phase:'pres',left:600,run:false}};
@@ -260,9 +316,25 @@ const ck=n=>/^\d+$/.test(String(n))?'e'+n:String(n); // clave del documento en e
 const dk=k=>/^e\d+$/.test(k)?k.slice(1):k;
 function idTecnico(email){let a=0x811c9dc5,b=0x01000193;for(const c of email.toLowerCase()){a=Math.imul(a^c.charCodeAt(0),16777619)>>>0;b=Math.imul(b^c.charCodeAt(0),2246822519)>>>0}return 't'+(a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0')).slice(0,12)}
 const VACIO=nuevoEquipo('-','Sin técnicos todavía');
+// Cada técnico puede tener varios activos (equipos de la jerarquía). Los datos del activo actual están en el
+// propio expediente; los de los demás se guardan en t.activos[nodo] y se intercambian al cambiar de activo.
+const ACAMPOS=['activoId','activo','ficha','tickets','ots','sens','rend','audit','auditNotas','negocio','gob','cambio'];
+const nodoDe=t=>t.nodo||(t.activoId?'e-'+t.activoId:'');
+function cambiarActivo(t,nodo){if(nodoDe(t)===nodo)return false;t.activos=t.activos||{};const base=nuevoEquipo(t.n);
+ const actual=nodoDe(t);if(actual&&t.activo?.nombre)t.activos[actual]=clon(Object.fromEntries(ACAMPOS.map(c=>[c,t[c]])));
+ const g=t.activos[nodo];ACAMPOS.forEach(c=>t[c]=clon(g?.[c]??base[c]));delete t.activos[nodo];t.nodo=nodo;return !g}
+const misActivos=t=>[...(nodoDe(t)&&t.activo?.nombre?[[nodoDe(t),t.activo.nombre]]:[]),...Object.entries(t.activos||{}).map(([k,v])=>[k,v.activo?.nombre||k])];
+// Incidencias del activo: las del propio equipo y sus componentes, y las de su subsistema y sistema.
+function ambito(nodo){const o=JIDX[nodo];if(!o)return new Set();const ids=new Set(desc(o.n).map(x=>x.id));o.par.forEach(x=>{if(x.t==='Sistema'||x.t==='Subsistema')ids.add(x.id)});return ids}
+const incidenciasDe=t=>{const A=ambito(nodoDe(t));return TICKETS.filter(k=>A.has(k.nodo))};
+function dondeInc(t,k){const n=JIDX[k.nodo]?.n;if(!n)return'';if(k.nodo===nodoDe(t))return'Del propio activo';return `${NIV[n.t]} · ${n.n}`}
+const otCoste=o=>{const mo=(num(o.horas)||0)*(num(o.operarios)||1)*(num(o.tarifa)||0);const mat=(o.materiales||[]).reduce((a,m)=>a+(num(m.cant)||0)*(num(m.pu)||0),0);return{mo,mat,total:mo+mat}};
+function otStats(t){const L=Object.values(t.ots||{});return{n:L.length,abiertas:L.filter(o=>o.estado!=='Cerrada').length,cerradas:L.filter(o=>o.estado==='Cerrada').length,coste:L.reduce((a,o)=>a+otCoste(o).total,0),horas:L.reduce((a,o)=>a+(num(o.horas)||0)*(num(o.operarios)||1),0)}}
 const T=()=>S.teams[S.user?.team]||S.teams[S.viewTeam]||S.teams[IDS()[0]]||VACIO;
 const isResp=()=>S.user?.role==='resp';
-S.ses=null;S.ver={};S.base={};
+S.amb='edif';S.calY=new Date().getFullYear();S.calM=new Date().getMonth();S.calV='mes';S.calD=null;S.calG='';S.otF={estado:'',gremio:'',tipo:''};S.dashP='12';S.dashN=25;
+S.ses=null;S.ver={};S.base={};S.edif=null;S.jerTodo=false;S.jerAbiertos=new Set();S.yoData=null;S.usuariosData=null;
+try{S.edif=localStorage.getItem('opera.edif')||null}catch(e){}
 try{S.ses=JSON.parse(localStorage.getItem('opera.sesion')||'null')}catch(e){}
 try{const u=JSON.parse(localStorage.getItem('opera.user')||'null');if(u&&S.ses?.curso)S.user=u;const t=JSON.parse(localStorage.getItem('opera.teams')||'null');if(t)Object.assign(S.teams,t);const c=JSON.parse(localStorage.getItem('opera.control')||'null');if(c)S.control=c}catch(e){}
 
@@ -276,7 +348,7 @@ function fusion(base,mio,suyo,ruta=''){
  if(Array.isArray(mio)&&Array.isArray(suyo)){if(/(preguntas|miembros)$/.test(ruta)){const vistos=new Set(suyo.map(x=>JSON.stringify(x)));return [...clon(suyo),...mio.filter(x=>!vistos.has(JSON.stringify(x)))]}return clon(mio)}
  if(mio&&suyo&&typeof mio==='object'&&typeof suyo==='object'&&!Array.isArray(mio)&&!Array.isArray(suyo)){const out={};new Set([...Object.keys(mio),...Object.keys(suyo)]).forEach(k=>{const v=fusion(base?.[k],mio[k],suyo[k],ruta+'.'+k);if(v!==undefined)out[k]=v});return out}
  return clon(mio)}
-function hdr(){const h={'content-type':'application/json','x-opera-codigo':S.ses?.curso||''};if(S.ses?.resp)h['x-opera-resp']=S.ses.resp;return h}
+function hdr(){const h={'content-type':'application/json','x-opera-codigo':S.ses?.curso||'','x-opera-usuario':S.user?.email||''};if(S.ses?.resp)h['x-opera-resp']=S.ses.resp;return h}
 async function api(ruta,opt={}){const r=await fetch(API+ruta,{...opt,headers:hdr(),cache:'no-store'});const j=await r.json().catch(()=>({}));return{r,j}}
 let saveT=null,dirty=new Set(),guardando=false;
 function touch(n){const t=S.teams[n];t.updatedAt=Date.now();dirty.add(n);clearTimeout(saveT);saveT=setTimeout(flush,1200);setSync('Guardando…')}
@@ -295,12 +367,16 @@ async function leerEstado(){if(!S.ses?.curso||!S.user)return;try{const{r,j}=awai
   if(S.mode!=='db'){S.mode='db';const sinSubir=IDS().filter(n=>S.teams[n].updatedAt&&!(j.docs[ck(n)]));sinSubir.forEach(n=>dirty.add(n))}
   let cambio=false;
   for(const[k,d]of Object.entries(j.docs)){if(k==='control')continue;const n=dk(k);if(!d||d.version<=(S.ver[k]||0))continue;
-   S.ver[k]=d.version;if(dirty.has(n)){continue} // lo fusionará la próxima subida
+   if(dirty.has(n)||guardando)continue; // sin tocar la versión: la próxima subida recibe 409 y fusiona
+   S.ver[k]=d.version;
    S.base[k]=clon(d.data);S.teams[n]=Object.assign(nuevoEquipo(n),d.data);cambio=true}
   const c=j.docs.control;if(c&&c.version>(S.ver.control||0)){S.ver.control=c.version;S.base.control=clon(c.data);S.control=Object.assign({bloq:{}},c.data);cambio=true}
   if(dirty.size)flush();else setSync('Conectado · compartido');if(cambio){local();softRender()}}
  catch(e){if(S.mode==='db'){S.mode='local';render()}setSync('Sin conexión con el servidor: se guarda en este navegador')}}
 let syncI=null;function initDb(){clearInterval(syncI);if(!S.ses?.curso)return Promise.resolve();syncI=setInterval(()=>{if(!document.hidden)leerEstado()},SYNC_MS);return leerEstado()}
+// Recordar qué ramas del árbol abre o cierra cada usuario.
+document.addEventListener('toggle',e=>{const el=e.target;if(!el.matches?.('details[data-n]'))return;const id=el.dataset.n;
+ if(el.open)S.jerAbiertos.add(id);else{if(S.jerTodo){S.jerTodo=false;document.querySelectorAll('details[data-n][open]').forEach(x=>S.jerAbiertos.add(x.dataset.n))}S.jerAbiertos.delete(id)}},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)leerEstado()});
 function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render()}
 let toastT;function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0A183D;color:#fff;padding:10px 16px;border-radius:8px;z-index:60;max-width:90vw;font-size:14.5px';document.body.appendChild(e)}e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4500)}
@@ -323,7 +399,8 @@ function negocio(t){const n=t.negocio,om=presupuesto(t),par=num(n.paradas)||0,in
  return{om,amort,problema,inv,porH,ahorro,filas,payback:ahorro>0&&inv>0?inv/ahorro:NaN}}
 function secStatus(t,k){if(S.control.bloq?.[k]&&!isResp())return'l';let tot=0,ok=0;const c=(b)=>{tot++;if(b)ok++};
  if(k==='ficha'){if(!t.activo.nombre)return'p';const p=loiTotal(t);return p>=80?'c':'e'}
- if(k==='tickets'){const v=ticketStats(t).val;return v>=TICKETS.length?'c':v?'e':'p'}
+ if(k==='sens'){const z=t.sens||{lista:[]};if(!z.lista.length)return'p';const n=nodoDe(t);const pend=z.lista.some(x=>{const c=defSensor(n,x),v=serie(n,x);if(!v.length)return false;const A=analiza(c,v);return (A.estado!=='normal'||A.dAlarma<60)&&!(z.dec?.[x.id]?.accion&&filled(z.dec[x.id].motivo))});return z.lista.length>=2&&!pend?'c':'e'}
+ if(k==='tickets'){const inc=incidenciasDe(t),L=Object.values(t.ots||{});if(!L.length)return'p';const ok=o=>o.gremio&&isFinite(num(o.horas))&&o.urgencia;return inc.every(k=>L.some(o=>o.inc===k.id))&&L.every(ok)?'c':'e'}
  if(k==='rend'){[t.rend.diag,t.rend.pred,t.rend.reco,t.rend.decision,t.rend.motivo].forEach(c)}
  if(k==='audit'){AUDIT.forEach(([,cr])=>cr.forEach(([id])=>c(t.audit[id])))}
  if(k==='negocio'){const n=t.negocio;[n.paradas,n.inef,n.riesgo,n.planB,AHORROS.some(a=>filled(n.ahorro?.[a[0]])),HOR.some(([h])=>PART.some(([p])=>filled(n.sol?.[h+'_'+p])))].forEach(c)}
@@ -335,59 +412,132 @@ const ST={p:'Pendiente',e:'En curso',c:'Completada',l:'Bloqueada'};
 
 /* ================= render ================= */
 let after=()=>{};
-function render(){const r=$('#root');if(!S.user){r.innerHTML=vLogin();after=()=>{};return}
- if(S.user.role!=='resp'&&!T().activo.nombre&&S.sec!=='jer')S.sec='jer';
+function render(){jerSync();const r=$('#root');const sal=document.querySelector('header.site .salir');if(sal)sal.hidden=!S.user;if(!S.user){r.innerHTML=vLogin();after=()=>{};return}
+ if(!S.edif||!EDIFICIOS.some(e=>e.id===S.edif)){r.innerHTML=vCartera();after=()=>{};return}
+ if(S.user.role!=='resp'&&!T().activo.nombre&&!['jer','yo',...MACRO.map(m=>m[0])].includes(S.sec))S.sec='jer';
  r.innerHTML=vShell();after();}
+/* ---------- cartera de activos del usuario ---------- */
+const EDIFICIOS=[{id:'etsam',nombre:'Campus ETSAM · edificio principal',ubic:'Madrid',uso:'Docente · universidad'}];
+const fh=iso=>iso?new Date(iso).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}):'—';
+function cuenta(n,t){return (n.t===t?1:0)+(n.h||[]).reduce((a,c)=>a+cuenta(c,t),0)}
+function vCartera(){const u=S.user;return `<div class="cartera"><img src="assets/opera-logo.png" alt="OPERA by myO&amp;M" width="200" height="61" style="display:block;height:auto">
+ <p class="mut" style="margin:18px 0 0">${isResp()?'<b>Responsable del módulo</b>':`<b>${esc(u.name)}</b> · código de usuario <span class="codigo">${esc(u.codigo||'')}</span>`}</p>
+ <h2 style="margin:6px 0 4px">Mis activos</h2><p class="mut" style="margin:0 0 18px">Elige el activo con el que vas a trabajar.</p>
+ <div class="g3">${EDIFICIOS.map(e=>`<button class="card edif" data-edif="${e.id}" data-free><span class="st c">Activo</span><b>${esc(e.nombre)}</b><span class="small mut">${esc(e.ubic)} · ${esc(e.uso)}</span><span class="small">${cuenta(JER,'Sistema')} sistemas · ${cuenta(JER,'Subsistema')} subsistemas · ${cuenta(JER,'Equipo')} equipos</span><span class="ir">Entrar →</span></button>`).join('')}</div>
+ <p style="margin-top:24px"><button class="sm" data-act="logout" data-free>Cerrar sesión</button></p></div>`}
 const RESP_URL=new URLSearchParams(location.search).has('responsable');
 function vLogin(){return `<div class="login"><div class="brand"><img class="brand-logo" src="assets/opera-logo-claro.png" alt="OPERA by myO&amp;M" width="240" height="73">
  <div><h1>Operación inteligente de activos</h1><p>Ficha COBie de cada activo, incidencias, KPIs, caso de negocio y gobernanza del dato, en equipo y en tiempo real.</p></div>
- <div class="meta"><a href="https://myoandm.es">myoandm.es</a> · <a href="https://myoandm.es/aviso-legal/">Aviso legal</a> · <a href="https://myoandm.es/privacidad/">Privacidad</a> · <a href="https://myoandm.es/cookies/">Cookies</a></div></div>
+</div>
  <form id="fLogin" novalidate><h2>Iniciar sesión</h2><p class="mut">Escribe el código de acceso y tus datos de técnico.</p>
  <div><label class="f" for="lCurso">Código de acceso</label><input id="lCurso" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(S.ses?.curso||'')}" style="text-transform:uppercase;letter-spacing:1px"></div>
  ${RESP_URL?'':`<div class="g2l"><div><label class="f" for="lName">Nombre</label><input id="lName" autocomplete="given-name"></div><div><label class="f" for="lApe">Apellidos</label><input id="lApe" autocomplete="family-name"></div></div>
  <div><label class="f" for="lMail">Email</label><input id="lMail" type="email" autocomplete="email" inputmode="email"></div>`}
  ${RESP_URL?'<div><label class="f" for="lName">Nombre</label><input id="lName" autocomplete="name"></div><div><label class="f" for="lKey">Clave de la responsable</label><input id="lKey" type="password" autocomplete="off"></div>':''}
  <p class="err" id="lErr" role="alert"></p><button class="pri" type="submit">Entrar</button></form></div>`}
-function vElegir(){const t=T();return `<div style="max-width:1000px;margin:0 auto;padding:40px 20px"><img src="assets/opera-logo.png" alt="OPERA by myO&amp;M" width="200" height="61" style="display:block;height:auto">
- <h2>Selección del activo · ${esc(t.nombre)}</h2><p class="mut">Elige el activo del edificio con el que trabajará el equipo durante el módulo, o introduce uno propio. Los datos son los facilitados por la propiedad; lo que falta lo completa el equipo.</p>
- <div class="g3">${ACTIVOS.map(a=>`<button class="card" style="text-align:left;height:auto;padding:16px;display:block" data-pick="${a.id}"><b>${esc(a.nombre)}</b><br><span class="small mut">${esc([a.ubic,[a.fab,a.mod].filter(Boolean).join(' ')].filter(Boolean).join(' · ')||'Ubicación a completar')}</span><br><span class="small">${esc(a.datos)}</span>${a.completar?'<br><span class="small warn">Fabricante y modelo: a completar por el equipo</span>':''}</button>`).join('')}</div>
- <form class="card" id="fPropio" novalidate><h3>Activo propio</h3><div class="g3">
- <div><label class="f" for="pNom">Nombre *</label><input id="pNom"></div><div><label class="f" for="pUb">Ubicación</label><input id="pUb"></div><div><label class="f" for="pFab">Fabricante</label><input id="pFab"></div>
- <div><label class="f" for="pMod">Modelo</label><input id="pMod"></div><div style="grid-column:span 2"><label class="f" for="pPro">Problema más frecuente</label><input id="pPro"></div></div>
- <div class="row" style="margin-top:12px"><button class="pri" type="submit">Usar este activo</button><span class="err" id="pErr"></span></div></form></div>`}
-function propioForm(){return `<form class="card" id="fPropio" novalidate><h3>O introduce un activo propio</h3><div class="g3">
- <div><label class="f" for="pNom">Nombre *</label><input id="pNom" data-free></div><div><label class="f" for="pUb">Ubicación</label><input id="pUb" data-free></div><div><label class="f" for="pFab">Fabricante</label><input id="pFab" data-free></div>
- <div><label class="f" for="pMod">Modelo</label><input id="pMod" data-free></div><div style="grid-column:span 2"><label class="f" for="pPro">Problema más frecuente</label><input id="pPro" data-free></div></div>
- <div class="row" style="margin-top:12px"><button class="pri" type="submit" data-free>Usar este activo</button><span class="err" id="pErr"></span></div></form>`}
 function vShell(){const resp=isResp();const t=T();const a=t.activo;
- const nav=resp?[['panel','Panel de equipos'],['jer','Jerarquía funcional'],...SECS]:[['jer','Jerarquía funcional'],...SECS];const numOf=k=>k==='panel'?'··':k==='jer'?'00':String(SECS.findIndex(s=>s[0]===k)+1).padStart(2,'0');
+ const nav=resp?[['panel','Panel de equipos'],['usuarios','Fichas de usuarios'],['jer','Jerarquía funcional'],...MACRO,...SECS]:[['jer','Jerarquía funcional'],...MACRO,...SECS,['yo','Mi ficha']];const numOf=k=>['panel','usuarios','yo'].includes(k)?'··':k==='jer'?'E0':MACRO.some(m=>m[0]===k)?'E'+(MACRO.findIndex(m=>m[0]===k)+1):String(SECS.findIndex(s=>s[0]===k)+1).padStart(2,'0');
  return `<div class="shell"><aside><img class="side-logo" src="assets/opera-logo-claro.png" alt="OPERA by myO&amp;M" width="150" height="46">
- <nav aria-label="Secciones">${nav.map(([k,l],i)=>{const st=k==='panel'||k==='jer'?'':secStatus(t,k);return `<button data-sec="${k}" ${S.sec===k?'aria-current="page"':''}><span class="num">${numOf(k)}</span><span>${esc(l)}</span>${st&&k!=='exp'?`<span class="st ${st}">${ST[st]}</span>`:''}</button>`}).join('')}</nav>
- <div class="who">${resp?'<b>Responsable del módulo</b>':`<b>${esc(t.nombre)}</b>`}<br>${esc(S.user.name)}<div class="sync" id="sync">${S.mode==='db'?'Conectado · compartido':'Guardado en este navegador'}</div><button data-act="logout">Cerrar sesión</button><a class="salir-web" href="https://myoandm.es/">Volver a myoandm.es</a></div></aside>
+ <nav aria-label="Secciones">${nav.map(([k,l],i)=>{const st=['panel','jer','yo','usuarios',...MACRO.map(m=>m[0])].includes(k)?'':secStatus(t,k);return `${k==='jer'?'<span class="navg">Edificio · escala macro</span>':k==='ficha'?`<span class="navg">Activo · escala micro</span>`:''}<button data-sec="${k}" ${S.sec===k?'aria-current="page"':''}><span class="num">${numOf(k)}</span><span>${esc(l)}</span>${st&&k!=='exp'?`<span class="st ${st}">${ST[st]}</span>`:''}</button>`}).join('')}</nav>
+ <div class="who"><span class="edifn">${esc(EDIFICIOS.find(e=>e.id===S.edif)?.nombre||'')}</span><button data-act="cartera" data-free>Mis activos</button><br>${resp?'<b>Responsable del módulo</b><br>'+esc(S.user.name):`<b>${esc(S.user.name)}</b><br><span class="codigo">${esc(S.user.codigo||'')}</span>`}<div class="sync" id="sync">${S.mode==='db'?'Conectado · compartido':'Guardado en este navegador'}</div><button data-act="logout">Cerrar sesión</button></div></aside>
  <div><header class="ah"><div class="asset"><span>${resp&&S.sec!=='panel'?`Viendo: ${esc(t.nombre)}`:'Activo seleccionado'}</span><b>${esc(a.nombre||'Sin activo')}${a.fab||a.mod?' · '+esc([a.fab,a.mod].filter(Boolean).join(' ')):''}</b><span>${esc(a.ubic||'Ubicación a completar')}</span></div><span class="sp"></span>
- <div class="chips">${resp?`<label class="chip">Técnico <select data-act="viewTeam" style="width:auto;padding:2px 6px;font-size:13px;border:0;background:transparent">${IDS().map(n=>`<option value="${n}" ${T().n==n?'selected':''}>${esc(S.teams[n].nombre)}</option>`).join('')}</select></label>`:''}<span class="chip">${ab('LOI')} ${loiTotal(t)} %</span><span class="chip">Presupuesto O&amp;M ${eur(presupuesto(t))}/año</span><a class="chip web" href="https://myoandm.es/">Volver a myoandm.es</a></div></header>
+ <div class="chips">${resp?`<label class="chip">Técnico <select data-act="viewTeam" style="width:auto;padding:2px 6px;font-size:13px;border:0;background:transparent">${IDS().map(n=>`<option value="${n}" ${T().n==n?'selected':''}>${esc(S.teams[n].nombre)}</option>`).join('')}</select></label>`:''}${!resp&&misActivos(t).length>1?`<label class="chip">Activo <select data-act="miActivo" style="width:auto;padding:2px 6px;font-size:13px;border:0;background:transparent">${misActivos(t).map(([k,nm])=>`<option value="${esc(k)}" ${k===nodoDe(t)?'selected':''}>${esc(nm)}</option>`).join('')}</select></label>`:''}<span class="chip">${ab('LOI')} ${loiTotal(t)} %</span><span class="chip">Presupuesto O&amp;M ${eur(presupuesto(t))}/año</span></div></header>
  <main id="main">${vSec()}</main></div></div>`}
 function lockNote(k){return S.control.bloq?.[k]?(isResp()?'<p class="note w">Sección bloqueada para los equipos. Solo la responsable puede editar.</p>':'<p class="note w">La responsable ha bloqueado esta sección. Puedes consultarla pero no editarla.</p>'):''}
 const ro=k=>S.control.bloq?.[k]&&!isResp();
 function head(k,title,sub){const sec=SECS.find(s=>s[0]===k);return `<div class="sechead"><h2>${title}</h2>${sub?`<p class="mut" style="margin:0">${sub}</p>`:''}${sec&&sec[2].length?sigl(sec[2]):''}</div>${lockNote(k)}`}
-function vSec(){after=()=>{};const k=S.sec;if(k==='panel')return vPanel();
- const html={jer:()=>vJer()+(S.user.role==='eq'?propioForm():''),ficha:vFicha,tickets:vTickets,rend:vRend,audit:vAudit,negocio:vNeg,gob:vGob,pres:vPres,exp:vExp}[k]();
+function vSec(){after=()=>{};const k=S.sec;if(k==='panel')return vPanel();if(k==='yo')return vYo();if(k==='usuarios')return vUsuarios();
+ if(k==='jer')after=v3Montar;
+ const html={jer:vJer,dash:vDash,ots:vOTs,cal:vCal,kpi:vKpi,ficha:vFicha,tickets:vTickets,sens:vSens,rend:vRend,audit:vAudit,negocio:vNeg,gob:vGob,pres:vPres,exp:vExp}[k]();
  return ro(k)?html.replace(/<(input|textarea|select)(?![^>]*data-free)/g,'<$1 disabled').replace(/<button(?![^>]*data-free)(?![^>]*data-sec)/g,'<button disabled'):html}
+
+/* ---------- fichas de usuario ---------- */
+function cargar(k){S[k+'Data']=null;api('/'+k).then(({r,j})=>{S[k+'Data']=r.ok?j:{error:j?.error?.message||('Error '+r.status)};if(S.sec===k)softRender()}).catch(()=>{S[k+'Data']={error:'Sin conexión con el servidor.'};if(S.sec===k)softRender()})}
+const nomExp=c=>S.teams[dk(c)]?.nombre||(c==='control'?'Bloqueos del módulo':c);
+const campos=l=>l.map(x=>x.replace(/\./g,' › ')).join(', ');
+function vYo(){const d=S.yoData;const h='<div class="sechead"><h2>Mi ficha</h2><p class="mut" style="margin:0">Todo lo que guardas queda registrado con tu código de usuario.</p></div>';
+ if(!d)return h+'<p class="mut">Cargando…</p>';if(d.error)return h+`<p class="note w">${esc(d.error)}</p>`;const u=d.usuario||{};
+ return h+`<div class="card ficha-u"><div><span class="small mut">Código de usuario</span><b class="codigo grande">${esc(u.codigo)}</b></div>
+ <dl><dt>Nombre</dt><dd>${esc(u.nombre)}</dd><dt>Apellidos</dt><dd>${esc(u.apellidos)}</dd><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Alta</dt><dd>${fh(u.alta)}</dd><dt>Último acceso</dt><dd>${fh(u.ultimo)}</dd><dt>Accesos</dt><dd>${esc(u.accesos)}</dd></dl></div>
+ <div class="card"><h3>Mi actividad</h3>${d.actividad?.length?`<div class="scroll"><table><thead><tr><th>Fecha</th><th>Expediente</th><th>Versión</th><th>Qué cambió</th></tr></thead><tbody>${d.actividad.map(a=>`<tr><td class="n">${fh(a.cuando)}</td><td>${esc(nomExp(a.clave))}</td><td class="n">${esc(a.version)}</td><td class="small">${esc(campos(a.cambios))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small mut">Todavía no has guardado cambios.</p>'}</div>`}
+function vUsuarios(){const d=S.usuariosData;const h='<div class="sechead"><h2>Fichas de usuarios</h2><p class="mut" style="margin:0">Cada usuario tiene un código asociado a su email. Los cambios quedan registrados a su nombre.</p></div>';
+ if(!d)return h+'<p class="mut">Cargando…</p>';if(d.error)return h+`<p class="note w">${esc(d.error)}</p>`;
+ return h+(d.usuarios?.length?`<div class="card scroll"><table><thead><tr><th>Código</th><th>Nombre</th><th>Apellidos</th><th>Email</th><th>Alta</th><th>Último acceso</th><th>Accesos</th><th>Cambios</th><th>Último cambio</th><th></th></tr></thead><tbody>${d.usuarios.map(u=>`<tr><td class="mono">${esc(u.codigo)}</td><td>${esc(u.nombre)}</td><td>${esc(u.apellidos)}</td><td>${esc(u.email)}</td><td class="n">${fh(u.alta)}</td><td class="n">${fh(u.ultimo)}</td><td class="n">${esc(u.accesos)}</td><td class="n">${esc(u.cambios)}</td><td class="n">${fh(u.ultimoCambio)}</td><td>${S.teams[u.expediente]?`<button class="sm" data-view="${u.expediente}" data-free>Expediente</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">Todavía no se ha dado de alta ningún usuario.</p>')}
 
 /* ---------- campo con origen ---------- */
 function srcTag(path){const s=T().ficha.src[path];if(!s)return'';const l={ia:'IA · sin validar',val:'IA · validado',user:'Usuario'}[s];return `<button class="src ${s}" data-src="${path}" title="${s==='ia'?'Pulsa para marcar como validado por el equipo':'Origen del dato'}">${l}</button>`}
 function fld(path,label,ph=''){const v=get(T(),path)??'';return `<div><label class="f" for="f_${path}">${label}${srcTag(path)}</label><input id="f_${path}" data-b="${path}" value="${esc(v)}" placeholder="${esc(ph)}"></div>`}
 
 
+/* ---------- Visor 3D: modelo de ejemplo del edificio, generado aquí y enlazado a la jerarquía ---------- */
+const HP=3.6,PLANTAS=['Planta baja','Planta 1','Planta 2','Cubierta'];
+// Cada equipo de la jerarquía en el modelo: planta (0-3), x, z (m), tamaño [ancho, alto, fondo] y altura sobre el forjado.
+const POS3D={'e-cal':[0,3,3,[2,1.8,1.4]],'e-bom':[0,6.2,2,[.8,.7,.6]],'e-bom2':[0,7.4,2,[.8,.7,.6]],'e-acu':[0,3,8,[1.2,2,1.2]],'e-col':[0,9,5,[.3,HP*3,.3]],'e-cgbt':[0,12,.5,[2.4,2,.6]],
+ 'e-asc':[0,16,7,[2,HP*3+1.6,2]],'e-pro':[0,25,8,[.7,.3,.5],2.9],'e-cab':[0,30,14,[2.5,2.4,2]],'e-cent':[0,13,15.6,[.7,.8,.2],1.2],'e-emer':[0,20,15.7,[.5,.2,.15],2.7],'e-asc2':[0,38,12,[2.2,HP*2,2.2]],
+ 'e-rad':[1,4,15.6,[1.6,.6,.12],.2],'e-rad2':[1,20,15.6,[1.6,.6,.12],.2],'e-cua':[1,12,.4,[1.2,1.6,.3],.6],'e-lum':[1,5,10,[1.2,.08,.3],3.3],'e-det2':[1,24,8,[.25,.12,.25],3.35],'e-pro2':[1,30,9,[.7,.3,.5],2.9],'e-san2':[1,36,2.5,[2.4,1,.6]],
+ 'e-fan':[2,5,15.6,[1,.4,.25],2.6],'e-fan2':[2,19,15.6,[1,.4,.25],2.6],'e-cua2':[2,12,.4,[1.2,1.6,.3],.6],'e-lum2':[2,26,7,[8,.08,.3],3.3],'e-det':[2,30,7,[.25,.12,.25],3.35],'e-san':[2,36,2.5,[2.4,1,.6]],
+ 'e-uext':[3,6,6,[3,1.8,1.2]]};
+const ESTANCIAS=[[0,'Cuarto técnico',0,0,10,10],[0,'Vestíbulo',10,0,20,16],[0,'Aula magna',20,0,34,16],[0,'Talleres',34,0,40,16],
+ [1,'Aula taller',0,8,10,16],[1,'Aula 1.3',16,8,24,16],[1,'Aula 1.1',26,6,34,16],[1,'Aseos',34,0,40,6],
+ [2,'Sala de reuniones',0,8,10,16],[2,'Despacho de dirección',14,8,24,16],[2,'Pasillo',10,6,40,8],[2,'Aseos',34,0,40,6]];
+const COLSIS={'s-cal':0xe4572e,'s-ele':0xf2b705,'s-fon':0x2e86de,'s-pci':0xc0392b,'s-tv':0x8e44ad,'s-av':0x16a085};
+const COLEST={alarma:0xc0392b,ot:0xf2a900,inc:0xff8c42,ok:0x2a9d8f,nada:0x9aa5ad};
+const V3={el:null,ok:false,meshes:{},losas:[],modo:'sistema',planta:'todas'};
+const datosActivo=(t,k)=>k===nodoDe(t)?t:t.activos?.[k];
+function otsBajo(t,id){return todasOTs().filter(x=>enAmbito(id,x.k)).map(x=>({...x.o,activo:x.k}))}
+const sensBajo=(t,id)=>sensBajoTodos(id);
+const incBajo=id=>{const ids=new Set(desc(JIDX[id]?.n||JER).map(x=>x.id));return TICKETS.filter(k=>ids.has(k.nodo))};
+function estado3D(t,id){if(sensBajo(t,id).some(x=>x.A.estado==='alarma'))return'alarma';const ots=otsBajo(t,id);if(ots.some(o=>o.estado!=='Cerrada'))return'ot';const inc=incBajo(id);if(inc.some(k=>!ots.some(o=>o.inc===k.id)))return'inc';return ots.length?'ok':'nada'}
+function v3Elegir(id){S.jerSel=id;S.pista=null;ruta(id).forEach(x=>S.jerAbiertos.add(x.id));render()}
+async function v3Crear(){try{const THREE=await import('three');const{OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,2,.1,600),r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+ V3.el.innerHTML='';V3.el.appendChild(r.domElement);const tip=document.createElement('div');tip.className='v3tip';tip.hidden=true;V3.el.appendChild(tip);
+ const ctl=new OrbitControls(cam,r.domElement);ctl.enableDamping=true;V3.inicio=()=>{cam.position.set(52,40,52);ctl.target.set(20,4.5,8);ctl.update()};V3.inicio();
+ sc.add(new THREE.HemisphereLight(0xffffff,0x8899aa,1.3));const dl=new THREE.DirectionalLight(0xffffff,1.2);dl.position.set(30,60,25);sc.add(dl);
+ const add=(o,pl)=>{o.userData.planta=pl;sc.add(o);V3.losas.push(o);return o};
+ for(let i=0;i<4;i++){const slab=new THREE.Mesh(new THREE.BoxGeometry(40,.25,16),new THREE.MeshStandardMaterial({color:0xcfd8df,transparent:true,opacity:i===0?.9:.45}));slab.position.set(20,i*HP,8);add(slab,i);
+  if(i<3){const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(40,HP,16)),new THREE.LineBasicMaterial({color:0x6b7a88}));e.position.set(20,i*HP+HP/2,8);add(e,i)}}
+ for(const[pl,nm,x0,z0,x1,z1] of ESTANCIAS){const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(x1-x0,HP*.96,z1-z0)),new THREE.LineBasicMaterial({color:0xa7b3bd,transparent:true,opacity:.7}));e.position.set((x0+x1)/2,pl*HP+HP*.48,(z0+z1)/2);e.userData.estancia=nm;add(e,pl)}
+ for(const[id,[pl,x,z,sz,h0]] of Object.entries(POS3D)){if(!JIDX[id])continue;const m=new THREE.Mesh(new THREE.BoxGeometry(...sz),new THREE.MeshStandardMaterial({color:0x999999,transparent:true,roughness:.6}));
+  m.position.set(x,pl*HP+(h0??0)+sz[1]/2+.13,z);m.userData={id,planta:pl,multi:sz[1]>HP};sc.add(m);V3.meshes[id]=m}
+ const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
+ const pick=e=>{const b=r.domElement.getBoundingClientRect();pt.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pt,cam);return ray.intersectObjects(Object.values(V3.meshes).filter(m=>m.visible))[0]?.object};
+ r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+ r.domElement.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const o=pick(e);if(o)v3Elegir(o.userData.id)}down=null});
+ r.domElement.addEventListener('pointermove',e=>{const o=pick(e);r.domElement.style.cursor=o?'pointer':'grab';if(!o){tip.hidden=true;return}const b=V3.el.getBoundingClientRect();tip.textContent=JIDX[o.userData.id].n.n;tip.style.left=(e.clientX-b.left+12)+'px';tip.style.top=(e.clientY-b.top+12)+'px';tip.hidden=false});
+ r.domElement.addEventListener('pointerleave',()=>{tip.hidden=true});
+ const loop=()=>{requestAnimationFrame(loop);if(!V3.el.isConnected)return;const w=V3.el.clientWidth,h=V3.el.clientHeight;if(!w||!h)return;const c=r.domElement;if(c.width!==Math.round(w*r.getPixelRatio())||c.height!==Math.round(h*r.getPixelRatio())){r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}ctl.update();r.render(sc,cam)};
+ Object.assign(V3,{ok:true,THREE,sc,cam,r,ctl});loop();v3Aplicar()}
+ catch(e){V3.el.innerHTML='<p class="note w" style="margin:12px">No se ha podido cargar el visor 3D. Comprueba la conexión y recarga la página; la jerarquía funciona igual.</p>'}}
+function v3Montar(){const host=document.getElementById('v3host');if(!host)return;if(!V3.el){V3.el=document.createElement('div');V3.el.className='v3c';V3.el.innerHTML='<p class="small mut" style="padding:12px">Cargando el modelo 3D…</p>';v3Crear()}host.appendChild(V3.el);v3Aplicar()}
+function v3Aplicar(){if(!V3.ok)return;const t=T(),sel=JIDX[S.jerSel]?S.jerSel:'edif',o=JIDX[sel],eqSel=o.n.t==='Componente'?o.par.at(-1).id:sel;const dentro=new Set(desc(JIDX[eqSel].n).map(x=>x.id));const pl=V3.planta;
+ for(const[id,m] of Object.entries(V3.meshes)){const sis=ruta(id).find(x=>x.t==='Sistema');m.visible=pl==='todas'||m.userData.planta==pl||(m.userData.multi&&+pl<3);
+  m.material.color.setHex(V3.modo==='estado'?COLEST[estado3D(t,id)]:COLSIS[sis?.id]||0x999999);const on=eqSel==='edif'||dentro.has(id);m.material.opacity=on?1:.12;m.material.depthWrite=on;m.material.emissive.setHex(id===eqSel?0x2a4a4a:0)}
+ V3.losas.forEach(x=>{x.visible=pl==='todas'||x.userData.planta==pl})}
+function vVisor(){const sis=JER.h;return `<div class="card v3wrap"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Modelo 3D de ejemplo</h3><span class="demo">Modelo simplificado</span><span class="grow"></span>
+ <label class="small">Color <select data-act="v3modo" style="width:auto">${[['sistema','Por sistema'],['estado','Por estado (OT, incidencias, sensores)']].map(([k,l])=>`<option value="${k}" ${V3.modo===k?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label class="small">Planta <select data-act="v3planta" style="width:auto"><option value="todas">Todas</option>${PLANTAS.map((p,i)=>`<option value="${i}" ${String(V3.planta)===String(i)?'selected':''}>${p}</option>`).join('')}</select></label>
+ <button class="sm" data-act="v3inicio" data-free>Vista inicial</button><button class="sm" data-jer="edif" data-free>Todo el edificio</button></div>
+ <div id="v3host"></div>
+ <div class="v3ley small">${V3.modo==='estado'?[['alarma','Sensor en alarma'],['ot','OT abierta'],['inc','Incidencia sin OT'],['ok','OT cerradas'],['nada','Sin actividad']].map(([k,l])=>`<span><i style="background:#${COLEST[k].toString(16).padStart(6,'0')}"></i>${l}</span>`).join(''):sis.map(x=>`<button data-jer="${x.id}" data-free class="lg"><i style="background:#${(COLSIS[x.id]||0x999999).toString(16).padStart(6,'0')}"></i>${esc(x.n)}</button>`).join('')}<span class="mut">Arrastra para girar · rueda para acercar · clic en un equipo para consultarlo</span></div></div>`}
+function consulta(){const t=T(),id=JIDX[S.jerSel]?S.jerSel:'edif',o=JIDX[id],n=o.n,eq=n.t==='Componente'?o.par.at(-1):n;
+ const inc=n.t==='Equipo'||n.t==='Componente'?TICKETS.filter(k=>ambito(eq.id).has(k.nodo)):incBajo(id),ots=otsBajo(t,eq.id),sen=sensBajo(t,eq.id),pos=POS3D[eq.id];
+ const abiertas=ots.filter(x=>x.estado!=='Cerrada');const coste=ots.reduce((a,x)=>a+otCoste(x).total,0);
+ return `<div class="card consulta"><h3 style="margin:0 0 4px">Datos de consulta · ${esc(n.n)}</h3><p class="small mut" style="margin:0 0 10px">${esc(NIV[n.t])}${pos?' · '+PLANTAS[pos[0]]:''}${n.t==='Equipo'||n.t==='Componente'?'':` · ${desc(n).filter(x=>x.t==='Equipo').length} equipos`}</p>
+ <div class="g4 small"><div class="kpi"><b>${inc.length}</b><span>Incidencias</span></div><div class="kpi"><b>${abiertas.length}/${ots.length}</b><span>OT abiertas / total</span></div><div class="kpi"><b>${eur(coste)}</b><span>Coste de OT</span></div><div class="kpi"><b>${sen.filter(x=>x.A.estado!=='normal').length}/${sen.length}</b><span>Sensores en aviso o alarma</span></div></div>
+ ${ots.length?`<div class="scroll" style="margin-top:10px"><table class="small"><thead><tr><th>OT</th><th>Activo</th><th>Tipo</th><th>Gremio</th><th>Urgencia</th><th>Estado</th><th>Coste</th></tr></thead><tbody>${ots.map(x=>`<tr><td class="mono">${esc(x.id)}</td><td>${esc(JIDX[x.activo]?.n.n||x.activo)}</td><td>${esc(x.tipo)}</td><td>${esc(x.gremio||'—')}</td><td>${esc(x.urgencia)}</td><td>${esc(x.estado)}</td><td class="n">${eur(otCoste(x).total)}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${inc.length?`<p class="small" style="margin:10px 0 0"><b>Incidencias:</b> ${inc.slice(0,6).map(k=>`${esc(k.id)} ${esc(k.txt)}`).join(' · ')}${inc.length>6?' …':''}</p>`:''}
+ ${sen.length?`<p class="small" style="margin:6px 0 0"><b>Sensores:</b> ${sen.map(x=>`${esc(x.c.n)}: ${nf(x.A.last,x.c.d??2)} ${esc(x.c.u)} (${x.A.estado})`).join(' · ')}</p>`:''}</div>`}
+
 /* ---------- Jerarquía funcional ---------- */
 const NIV={Edificio:'Edificio',Sistema:'Sistema',Subsistema:'Subsistema',Equipo:'Equipo',Componente:'Componente'};
 function arbol(n,lvl=0){const sel=S.jerSel===n.id,hist=n.t==='Equipo'?HIST.filter(h=>desc(n).some(d=>d.id===h.nodo)).length:0;
- const btn=`<button class="jn ${sel?'on':''}" data-jer="${n.id}" data-free><span class="lv">${NIV[n.t]}</span><span class="nm">${esc(n.n)}</span>${n.asset?'<span class="st c">Activo del curso</span>':''}${n.ej?'<span class="st p">Ejemplo</span>':''}${hist?`<span class="mono small mut">${hist} ev.</span>`:''}</button>`;
+ const btn=`<button class="jn ${sel?'on':''}" data-jer="${n.id}" data-free><span class="lv">${NIV[n.t]}</span><span class="nm">${esc(n.n)}</span>${S.user?.role==='eq'&&misActivos(T()).some(([k])=>k===n.id)?'<span class="st c">Mi activo</span>':''}${n.extra?'<span class="st p">Añadido</span>':''}${hist?`<span class="mono small mut">${hist} ev.</span>`:''}</button>`;
  if(!n.h||!n.h.length||n.t==='Equipo')return `<li>${btn}</li>`;
- return `<li><details ${lvl<3||ruta(S.jerSel).some(r=>r.id===n.id)?'open':''}><summary>${btn}</summary><ul>${n.h.map(c=>arbol(c,lvl+1)).join('')}</ul></details></li>`}
+ return `<li><details data-n="${n.id}" ${lvl===0||S.jerTodo||S.jerAbiertos.has(n.id)?'open':''}><summary>${btn}</summary><ul>${n.h.map(c=>arbol(c,lvl+1)).join('')}</ul></details></li>`}
 function histTable(rows){return rows.length?`<table><thead><tr><th>Fecha</th><th>Elemento</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody>${rows.map(h=>`<tr><td class="n">${esc(h.f.split('-').reverse().join('/'))}</td><td>${esc(nombreNodo(h.nodo))}</td><td>${esc(h.tipo)}</td><td>${esc(h.txt)}</td></tr>`).join('')}</tbody></table>`:'<p class="small mut">Sin registros.</p>'}
 function jerDetalle(){const id=S.jerSel||'edif',o=JIDX[id];if(!o)return'';const n=o.n,p=ruta(id),a=n.asset?ACTIVOS.find(x=>x.id===n.asset):null;const t=S.user?.role==='eq'?T():null;
- const miga=`<p class="small mut" style="margin:0 0 6px">${p.map(x=>esc(x.n)).join(' → ')}</p>`;
+ const miga=`<p class="small mut" style="margin:0 0 6px">${p.map(x=>esc(x.n)).join(' → ')}</p>${n.extra?`<p class="small" style="margin:0 0 6px"><span class="st p">Añadido</span> por ${esc(n.por||'—')} · ${fh(n.cuando)}${n.doc===T().n&&!(n.h||[]).length&&!ro('jer')?` <button class="sm" data-jerdel="${n.id}">Quitar este elemento</button>`:''}</p>`:''}`;
  if(n.t!=='Equipo'&&n.t!=='Componente'){const ev=HIST.filter(h=>desc(n).some(d=>d.id===h.nodo)).sort((a,b)=>b.f.localeCompare(a.f));
   return `<div class="card">${miga}<h3>${esc(n.n)} <span class="st p">${NIV[n.t]}</span></h3><p class="mut small">${n.h?.length||0} elementos dependientes. Selecciona un equipo para ver su histórico en contexto.</p>
   <h3 style="font-size:16px">Histórico de todo el ${NIV[n.t].toLowerCase()} <span class="demo">Demostración</span></h3><div class="scroll">${histTable(ev)}</div></div>`}
@@ -395,7 +545,7 @@ function jerDetalle(){const id=S.jerSel||'edif',o=JIDX[id];if(!o)return'';const 
  return `<div class="card">${miga}<h3>${esc(n.n)} <span class="st p">${NIV[n.t]}</span>${eq.asset?'<span class="st c">Activo del curso</span>':''}${eq.ej?'<span class="st p">Ejemplo</span>':''}</h3>
  ${a?`<p style="margin:0 0 6px"><b>${esc([a.fab,a.mod].filter(Boolean).join(' ')||'Fabricante y modelo: a completar por el equipo')}</b><br><span class="small">${esc(a.datos)}</span></p>`:eq.ej?'<p class="small mut">Equipo de ejemplo para dar contexto a la jerarquía: sin datos técnicos facilitados.</p>':''}
  ${(eq.h||[]).length?`<p class="small"><b>Componentes:</b> ${eq.h.map(c=>`<button class="src user" data-jer="${c.id}" data-free>${esc(c.n)}</button>`).join(' ')}</p>`:''}
- ${S.user?.role==='eq'&&eq.asset&&!ro('jer')?`<div class="row" style="margin:10px 0"><button class="pri" data-elegir="${eq.asset}" data-free>${t.activoId===eq.asset?'Activo actual del equipo':'Trabajar con este activo'}</button>${t.activoId&&t.activoId!==eq.asset?'<span class="small warn">Cambiar de activo no borra lo ya registrado en la ficha.</span>':''}</div>`:''}</div>
+ ${S.user?.role==='eq'&&!ro('jer')?`<div class="row" style="margin:10px 0">${nodoDe(t)===eq.id?'<span class="st c">Activo actual</span><button class="sm" data-sec="ficha">Ver su ficha</button><button class="sm" data-sec="tickets">Incidencias y OT</button>':`<button class="pri" data-elegir="${eq.id}" data-free>${t.activos?.[eq.id]?'Abrir este activo':'Trabajar con este activo'}</button>${nodoDe(t)?'<span class="small mut">Cada activo conserva su ficha y sus órdenes de trabajo.</span>':''}`}</div>`:''}</div>
  <p><span class="demo">Histórico de demostración</span> <span class="small mut">Registros ficticios para el ejercicio de diagnóstico.</span></p>
  <div class="card"><h3>1 · En el propio equipo y sus componentes</h3><div class="scroll">${histTable(H.propio)}</div></div>
  <div class="card"><h3>2 · En su jerarquía (subsistema, sistema y equipos de los que depende)</h3><div class="scroll">${histTable(H.jer)}</div></div>
@@ -403,7 +553,7 @@ function jerDetalle(){const id=S.jerSel||'edif',o=JIDX[id];if(!o)return'';const 
  <div class="card"><h3>¿Qué le está pasando?</h3>${S.user?.role==='eq'||isResp()?`<label class="f" for="hip">Hipótesis del equipo a partir de los tres históricos</label><textarea id="hip" data-hip="${eq.id}" rows="3" ${S.user?.role==='eq'?'':'disabled'} placeholder="Qué relación veis entre los registros y qué comprobaríais primero">${esc(hip)}</textarea>`:''}
  ${pista?`<div class="row" style="margin-top:10px"><button data-pista="${eq.id}" data-free>${show?'Ocultar pista':'Mostrar pista'}</button></div>${show?`<p class="note i">${esc(pista)}</p>`:''}`:''}</div>`}
 function vJer(){return `<div class="sechead"><h2>Jerarquía funcional · Campus ETSAM</h2><p class="mut" style="margin:0">Edificio → sistema → subsistema → equipo → componente. La misma en ${ab('BIM')} y ${ab('GMAO')}. Explora cualquier elemento y su histórico antes de trabajar con un activo concreto.</p>${sigl(['BIM','GMAO','ACS','VRV'])}</div>
- <div class="jgrid"><div class="card jtree"><ul class="tree">${arbol(JER)}</ul></div><div>${jerDetalle()}</div></div>`}
+ ${vVisor()}<div class="jgrid"><div class="card jtree"><div class="row" style="margin-bottom:8px"><button class="sm" data-act="jerTodo" data-free>Desplegar todo</button><button class="sm" data-act="jerNada" data-free>Plegar todo</button></div><ul class="tree">${arbol(JER)}</ul></div><div>${consulta()}${jerDetalle()}${jerAlta()}</div></div>`}
 
 /* ---------- 1. Ficha ---------- */
 function vFicha(){const t=T(),f=t.ficha,L=loi(t),low=[...L].sort((a,b)=>a.p-b.p).slice(0,2),P=presupuesto(t);
@@ -421,7 +571,7 @@ function vFicha(){const t=T(),f=t.ficha,L=loi(t),low=[...L].sort((a,b)=>a.p-b.p)
  <div class="card"><h3>System</h3><div class="g2">${fld('ficha.system.nombre','Sistema')}${fld('ficha.system.categoria','Categoría del sistema')}</div></div>
  <div class="card"><h3>Space</h3><div class="g2">${fld('ficha.space.nombre','Espacio')}${fld('ficha.space.planta','Planta')}</div></div></div>
  ${listCard('atributos','Atributos técnicos',[['n','Atributo'],['v','Valor'],['u','Unidad']])}
- ${listCard('jobs','Tareas de mantenimiento (Job)',[['t','Tarea'],['f','Veces/año'],['h','Horas/vez']],`<div class="row" style="margin-top:10px"><label class="f" for="f_ficha.tarifa" style="margin:0">Tarifa €/h</label><input id="f_ficha.tarifa" data-b="ficha.tarifa" value="${esc(f.tarifa)}" style="width:100px" inputmode="decimal"><span class="grow"></span><b>Presupuesto anual de O&amp;M: <span class="mono">${eur(P)}</span></b></div><p class="small mut" style="margin:4px 0 0">Tareas × veces/año × horas × tarifa, más el coste anual de repuestos. Es la base del caso de negocio.</p>`)}
+ ${listCard('jobs','Tareas de mantenimiento (Job) <button class="sm" data-amb="'+esc(nodoDe(t)||'edif')+'" data-go="cal" data-free>Ver en el calendario</button>',[['t','Tarea'],['f','Veces/año'],['h','Horas/vez']],`<div class="row" style="margin-top:10px"><label class="f" for="f_ficha.tarifa" style="margin:0">Tarifa €/h</label><input id="f_ficha.tarifa" data-b="ficha.tarifa" value="${esc(f.tarifa)}" style="width:100px" inputmode="decimal"><span class="grow"></span><b>Presupuesto anual de O&amp;M: <span class="mono">${eur(P)}</span></b></div><p class="small mut" style="margin:4px 0 0">Tareas × veces/año × horas × tarifa, más el coste anual de repuestos. Es la base del caso de negocio.</p>`)}
  ${listCard('repuestos','Repuestos',[['n','Repuesto'],['ref','Referencia'],['coste','Coste anual €']])}
  <div class="g2"><div class="card"><h3>Garantía</h3><div class="g3">${fld('ficha.garantia.garante','Garante')}${fld('ficha.garantia.duracion','Duración')}${fld('ficha.garantia.inicio','Inicio','AAAA-MM-DD')}</div></div>
  <div class="card"><h3>Jerarquía funcional</h3><div class="g2">${fld('ficha.jer.edificio','Edificio')}${fld('ficha.jer.sistema','Sistema')}${fld('ficha.jer.subsistema','Subsistema')}${fld('ficha.jer.equipo','Equipo')}${fld('ficha.jer.componente','Componente')}</div><p class="small mut" style="margin:8px 0 0">${esc(['edificio','sistema','subsistema','equipo','componente'].map(k=>f.jer[k]||'…').join(' → '))}</p></div></div>
@@ -433,15 +583,327 @@ function listCard(key,title,cols,extra=''){const rows=T().ficha[key];return `<di
  ${rows.length?`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th>Origen</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map(([c,l])=>`<td><input data-b="ficha.${key}.${i}.${c}" value="${esc(r[c]??'')}" aria-label="${esc(l)} fila ${i+1}" ${['f','h','coste'].includes(c)?'inputmode="decimal" style="max-width:120px"':''}></td>`).join('')}<td>${srcTag(`ficha.${key}.${i}`)||'<span class="small mut">—</span>'}</td><td><button class="sm" data-del="${key}.${i}" aria-label="Eliminar fila ${i+1}">Quitar</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mut small">Sin filas todavía.</p>'}${extra}</div>`}
 
 /* ---------- 2. Tickets ---------- */
-function vTickets(){const t=T(),s=ticketStats(t);return `${head('tickets',`Bandeja de incidencias · ${ab('NLP')}`,'Tickets en texto libre con la clasificación que propone el sistema. Nivel '+ab('N2')+': la IA recomienda, el gestor decide.')}
- <div class="g3" style="margin-bottom:16px"><div class="kpi"><b>${s.val} / ${TICKETS.length}</b><span>Tickets validados</span></div><div class="kpi"><b>${s.pct} %</b><span>Clasificaciones corregidas por el gestor</span></div><div class="kpi"><b>${Object.values(t.tickets).filter(x=>x.estado==='rechazado').length}</b><span>Propuestas rechazadas</span></div></div>
- <p><span class="demo">Datos de demostración</span> <span class="small mut">Tickets y propuestas ficticios para el ejercicio.</span></p>
- ${TICKETS.map(k=>{const r=t.tickets[k.id]||{};const e=r.estado;return `<div class="tk ${e==='aceptado'?'ok':e==='corregido'?'co':e==='rechazado'?'re':''}" data-tk="${k.id}"><div class="row"><span class="mono small mut">${k.id}</span><span class="grow"></span>${e?`<span class="st ${e==='aceptado'?'c':e==='corregido'?'e':'l'}">${e[0].toUpperCase()+e.slice(1)}</span>`:''}</div>
- <q>${esc(k.txt)}</q><div class="scroll"><table><thead><tr><th></th><th>Categoría</th><th>Sistema afectado</th><th>Ubicación</th><th>Urgencia</th></tr></thead><tbody>
- <tr><td class="small mut">Propuesta</td>${k.p.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>
- ${e==='corregido'||r.editing?`<tr><td class="small mut">Corrección</td><td><select data-tb="${k.id}.cat">${CATS.map(c=>`<option ${((r.cat||k.p[0])===c)?'selected':''}>${c}</option>`).join('')}</select></td><td><input data-tb="${k.id}.sis" value="${esc(r.sis??k.p[1])}"></td><td><input data-tb="${k.id}.ubi" value="${esc(r.ubi??k.p[2])}"></td><td><select data-tb="${k.id}.urg">${URG.map(c=>`<option ${((r.urg||k.p[3])===c)?'selected':''}>${c}</option>`).join('')}</select></td></tr>`:''}</tbody></table></div>
- ${e==='corregido'||e==='rechazado'||r.editing?`<label class="f" style="margin-top:8px" for="j_${k.id}">Justificación ${e==='rechazado'?'del rechazo':'de la corrección'} *</label><textarea id="j_${k.id}" data-tb="${k.id}.motivo" rows="2">${esc(r.motivo||'')}</textarea>`:''}
- <div class="row" style="margin-top:10px"><button class="sm" data-tka="aceptado">Aceptar</button><button class="sm" data-tka="corregido">Corregir</button><button class="sm" data-tka="rechazado">Rechazar</button>${e&&e!=='aceptado'&&!filled(r.motivo)?'<span class="small bad">Falta la justificación</span>':''}</div></div>`}).join('')}`}
+function vTickets(){const t=T(),inc=incidenciasDe(t),todas=todasOTs(),ots=todas.filter(x=>x.k===nodoDe(t)).map(x=>x.o),st=statsL(ots);
+ if(!t.activo.nombre)return head('tickets','Incidencias y órdenes de trabajo')+'<p class="note w">Elige primero un activo en la jerarquía funcional.</p>';
+ const otDe=id=>todas.find(x=>x.o.inc===id)?.o;
+ return `${head('tickets','Incidencias y órdenes de trabajo',`Incidencias del activo, de sus componentes y de su subsistema y sistema. Cada incidencia genera una ${ab('OT')} con gremio, materiales, tiempo, coste y urgencia.`)}
+ <div class="g4" style="margin-bottom:16px"><div class="kpi"><b>${st.abiertas}</b><span>OT abiertas</span></div><div class="kpi"><b>${st.cerradas}</b><span>OT cerradas</span></div><div class="kpi"><b>${nf(st.horas,1)} h</b><span>Horas estimadas</span></div><div class="kpi"><b>${eur(st.coste)}</b><span>Coste estimado</span></div></div>
+ <div class="card"><h3>Incidencias de ${esc(t.activo.nombre)} <span class="demo">Demostración</span></h3>
+ ${inc.length?inc.map(k=>{const o=otDe(k.id);return `<div class="tk ${o?(o.estado==='Cerrada'?'ok':'co'):''}"><div class="row"><span class="mono small mut">${k.id}</span><span class="small">${esc(dondeInc(t,k))}</span><span class="grow"></span>${o?`<span class="st ${o.estado==='Cerrada'?'c':'e'}">${esc(o.id)} · ${esc(o.estado)}</span>`:''}</div>
+  <q>${esc(k.txt)}</q><p class="small mut" style="margin:0 0 8px">Clasificación propuesta: ${esc(k.p[0])} · urgencia ${esc(k.p[3])}</p>
+  <div class="row">${o?`<button class="sm" data-otsel="${o.id}" data-free>Ver ${esc(o.id)}</button>`:`<button class="sm pri" data-genot="${k.id}">Generar OT</button>`}</div></div>`}).join(''):'<p class="small mut">No hay incidencias registradas en este activo ni en su subsistema o sistema.</p>'}
+ <div class="row" style="margin-top:6px"><button class="sm" data-genot="">Nueva OT sin incidencia (preventivo)</button><span class="grow"></span><button class="sm" data-amb="edif" data-go="ots" data-free>Todas las OT del edificio</button><button class="sm" data-amb="${nodoDe(t)}" data-go="cal" data-free>Calendario de este activo</button></div></div>
+ ${ots.length?`<div class="card"><h3>Órdenes de trabajo</h3><div class="scroll"><table><thead><tr><th>OT</th><th>Tipo</th><th>Gremio</th><th>Urgencia</th><th>Estado</th><th>Horas</th><th>Coste</th><th>Creada por</th><th></th></tr></thead><tbody>${ots.map(o=>`<tr ${S.otSel===o.id?'class="sel"':''}><td class="mono">${esc(o.id)}</td><td>${esc(o.tipo)}</td><td>${esc(o.gremio||'—')}</td><td>${esc(o.urgencia)}</td><td>${esc(o.estado)}</td><td class="n">${nf((num(o.horas)||0)*(num(o.operarios)||1),1)}</td><td class="n">${eur(otCoste(o).total)}</td><td class="small">${esc(o.creadaPor||'')}</td><td><button class="sm" data-otsel="${o.id}" data-free>Abrir</button></td></tr>`).join('')}</tbody></table></div></div>`:''}
+ ${S.otSel&&ots.some(o=>o.id===S.otSel)?vOT(t,buscarOT(S.otSel).o):''}`}
+function nuevaOT(t,x,cont){cont=cont||(t.ots=t.ots||{});t.otSeq=(t.otSeq||0)+1;const id=`OT-${S.user?.codigo?String(S.user.codigo).replace('OP-',''):'R'+String(t.n).slice(-4)}-${String(t.otSeq).padStart(3,'0')}`;
+ cont[id]=Object.assign({id,inc:'',nodo:nodoDe(t),tipo:'Correctivo',gremio:'',urgencia:'Media',estado:'Abierta',desc:'',materiales:[],horas:'',operarios:'1',tarifa:t.ficha.tarifa||String(TARIFA_DEF),horasReales:'',creada:new Date().toISOString(),creadaPor:firma(),cerrada:''},x);return id}
+function vOT(t,o){const c=otCoste(o),inc=TICKETS.find(k=>k.id===o.inc),loc=buscarOT(o.id),act=loc?.a,rep=(act?.ficha?.repuestos||[]).map(r=>r.n).filter(Boolean);const F=(k,l,extra='')=>`<div><label class="f" for="ot_${k}">${l}</label><input id="ot_${k}" data-ot="${o.id}.${k}" value="${esc(o[k]??'')}" ${extra}></div>`;
+ const SEL=(k,l,ops)=>`<div><label class="f" for="ot_${k}">${l}</label><select id="ot_${k}" data-ot="${o.id}.${k}">${ops.map(x=>`<option ${o[k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
+ return `<div class="card ot" id="otCard"><div class="row"><h3 style="margin:0">${esc(o.id)}</h3><span class="st ${o.estado==='Cerrada'?'c':'e'}">${esc(o.estado)}</span><span class="grow"></span><span class="small mut">Creada ${fh(o.creada)} por ${esc(o.creadaPor||'—')}${o.cerrada?' · cerrada '+fh(o.cerrada):''}</span></div>
+ <p class="small" style="margin:6px 0 12px"><b>${act?'Activo':'Elemento'}:</b> ${esc(act?.activo?.nombre||nombreNodo(o.nodo))}${loc&&loc.d!==t?` · <b>Expediente de:</b> ${esc(quienDoc(loc.d))}`:''}${o.modPor?` · <b>Último cambio:</b> ${esc(o.modPor)}`:''}${inc?` · <b>Incidencia:</b> ${esc(inc.id)} «${esc(inc.txt)}» (${esc(act===t?dondeInc(t,inc):nombreNodo(inc.nodo))})`:o.sensor?` · <b>Origen:</b> sensor «${esc(o.sensor)}»`:o.prog?` · <b>Origen:</b> calendario de mantenimiento (${fd(o.fechaProg)})`:' · Sin incidencia de origen'}</p>
+ <div class="g4">${SEL('tipo','Tipo',TIPOS_OT)}${SEL('gremio','Gremio',GREMIOS)}${SEL('urgencia','Urgencia',URG)}${SEL('estado','Estado',ESTADOS_OT)}</div>
+ <p class="small mut" style="margin:6px 0 0">Plazo de respuesta para urgencia ${esc(o.urgencia)}: <b>${PLAZO[o.urgencia]||'—'}</b></p>
+ <div style="margin-top:10px"><label class="f" for="ot_desc">Trabajo a realizar</label><textarea id="ot_desc" data-ot="${o.id}.desc" rows="2">${esc(o.desc||'')}</textarea></div>
+ <h3 style="font-size:16px;margin-top:16px">Materiales y repuestos</h3><datalist id="repDl">${rep.map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
+ <div class="scroll"><table><thead><tr><th>Repuesto o material</th><th>Referencia</th><th>Cantidad</th><th>€/ud.</th><th>Importe</th><th></th></tr></thead><tbody>${(o.materiales||[]).map((m,i)=>`<tr><td><input data-otm="${o.id}.${i}.n" value="${esc(m.n||'')}" list="repDl" aria-label="Repuesto ${i+1}"></td><td><input data-otm="${o.id}.${i}.ref" value="${esc(m.ref||'')}" aria-label="Referencia ${i+1}"></td><td><input data-otm="${o.id}.${i}.cant" value="${esc(m.cant??'')}" inputmode="decimal" style="max-width:80px" aria-label="Cantidad ${i+1}"></td><td><input data-otm="${o.id}.${i}.pu" value="${esc(m.pu??'')}" inputmode="decimal" style="max-width:100px" aria-label="Precio ${i+1}"></td><td class="n">${eur((num(m.cant)||0)*(num(m.pu)||0),2)}</td><td><button class="sm" data-otdel="${o.id}.${i}" aria-label="Quitar material ${i+1}">×</button></td></tr>`).join('')}</tbody></table></div>
+ <button class="sm" data-otadd="${o.id}">Añadir material</button>${rep.length?'':'<span class="small mut"> · Los repuestos de la ficha del activo aparecen como sugerencia.</span>'}
+ <h3 style="font-size:16px;margin-top:16px">Tiempo y coste</h3>
+ <div class="g4">${F('horas','Horas estimadas por operario','inputmode="decimal"')}${F('operarios','Operarios','inputmode="numeric"')}${F('tarifa','Tarifa €/h','inputmode="decimal"')}${F('horasReales','Horas reales (al cerrar)','inputmode="decimal"')}</div>
+ <div class="g3" style="margin-top:12px"><div class="kpi"><b>${eur(c.mo)}</b><span>Mano de obra</span></div><div class="kpi"><b>${eur(c.mat)}</b><span>Materiales</span></div><div class="kpi"><b>${eur(c.total)}</b><span>Coste total estimado</span></div></div>
+ <div class="row" style="margin-top:12px"><button class="sm" data-otsel="" data-free>Cerrar ficha de la OT</button><span class="grow"></span><button class="sm" data-otborrar="${o.id}">Eliminar OT</button></div></div>`}
+
+/* ================= Escala edificio (macro) · entorno colaborativo ================= */
+// En el edificio cuenta lo que escriben todos los usuarios del curso: cada uno guarda en su expediente y el servidor
+// reparte todos los expedientes a todos (leerEstado). Las vistas de edificio suman los de todos.
+const DOCS=()=>IDS().map(n=>S.teams[n]).filter(d=>d&&d.n!=='-');
+const quienDoc=d=>d?.nombre&&!/^Equipo /.test(d.nombre)?d.nombre:'Usuario';
+const firma=()=>S.user?.codigo?S.user.codigo+' · '+S.user.name:'Responsable';
+const LVL={Edificio:0,Sistema:1,Subsistema:2,Equipo:3,Componente:4};
+const HIJO={Edificio:'Sistema',Sistema:'Subsistema',Subsistema:'Equipo',Equipo:'Componente'};
+const equipos=()=>Object.values(JIDX).map(o=>o.n).filter(n=>n.t==='Equipo');
+const idsAmb=id=>new Set(desc(JIDX[id]?.n||JER).map(x=>x.id));
+function equipoDe(id){const o=JIDX[id];if(!o)return null;if(o.n.t==='Equipo')return id;if(o.n.t==='Componente')return o.par.findLast(p=>p.t==='Equipo')?.id||null;return null}
+const sistemaDe=id=>{const o=JIDX[id];if(!o)return null;return o.n.t==='Sistema'?o.n:o.par.find(p=>p.t==='Sistema')||null};
+const colSis=id=>'#'+(COLSIS[sistemaDe(id)?.id]??0x9aa5ad).toString(16).padStart(6,'0');
+const enAmbito=(amb,k)=>idsAmb(amb).has(k)||k===equipoDe(amb);
+const DIA=864e5,BASE=Date.UTC(2026,0,1);
+const isoD=ms=>new Date(ms).toISOString().slice(0,10);
+const fd=f=>f?f.split('-').reverse().join('/'):'—';
+const pad2=n=>String(n).padStart(2,'0');
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],MES3=MESES.map(m=>m.slice(0,3));
+const hsh=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
+const sum=(L,f)=>L.reduce((a,x)=>a+((typeof f==='function'?f(x):x[f])||0),0);
+
+/* ---------- árbol colaborativo: elementos añadidos por los usuarios ---------- */
+// Cada usuario guarda en su expediente los elementos que añade (jerExtra); aquí se injertan todos en la jerarquía común.
+function indexar(){for(const k in JIDX)delete JIDX[k];(function walk(n,par){if(!n.id)n.id=(par.at(-1)?.id||'x')+'-'+n.n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'').slice(0,14);JIDX[n.id]={n,par};(n.h||[]).forEach(c=>walk(c,[...par,n]))})(JER,[])}
+function jerSync(){const ex=DOCS().flatMap(d=>(d.jerExtra||[]).map(x=>({...x,doc:d.n}))).sort((a,b)=>String(a.cuando).localeCompare(String(b.cuando)));
+ const f=JSON.stringify(ex.map(x=>[x.id,x.padre,x.n,x.t,x.clase]));if(f===jerSync.f)return;jerSync.f=f;
+ (function limpiar(n){if(n.h)n.h=n.h.filter(c=>!c.extra);(n.h||[]).forEach(limpiar)})(JER);indexar();
+ let pend=ex,avanza=true;while(pend.length&&avanza){avanza=false;const resto=[];pend.forEach(x=>{const p=JIDX[x.padre];if(!p||JIDX[x.id]){if(!p)resto.push(x);return}
+  if(HIJO[p.n.t]!==x.t)return;const nodo={id:x.id,n:x.n,t:x.t,extra:1,por:x.por,cuando:x.cuando,doc:x.doc,h:[]};if(x.clase)nodo.clase=x.clase;
+  (p.n.h=p.n.h||[]).push(nodo);JIDX[x.id]={n:nodo,par:[...p.par,p.n]};avanza=true});pend=resto}}
+const CLASES={caldera:'Caldera',bomba:'Bomba',radiador:'Radiador',tuberia:'Tuberías y colectores',uext:'Unidad exterior de climatización',fancoil:'Fancoil',cgbt:'Cuadro general de baja tensión',cuadro:'Cuadro eléctrico secundario',luminaria:'Luminaria',emergencia:'Alumbrado de emergencia',acumulador:'Acumulador de ACS',sanitario:'Aparatos sanitarios',central:'Central de detección',detector:'Detector de incendio',ascensor:'Ascensor o montacargas',proyector:'Proyector',cabina:'Cabina o rack de equipos'};
+function jerAlta(){const o=JIDX[S.jerSel||'edif'];if(!o)return'';const tipo=HIJO[o.n.t];if(!tipo||!S.teams[T().n]||ro('jer'))return'';
+ return `<form class="card" id="fJer" novalidate><h3>Añadir dentro de «${esc(o.n.n)}»</h3><p class="small mut" style="margin:0 0 10px">Nuevo ${tipo.toLowerCase()} en la jerarquía común: lo verán todos los usuarios del edificio, con tu nombre.</p>
+ <div class="g3"><div><label class="f" for="jNom">Nombre del ${tipo.toLowerCase()} *</label><input id="jNom" data-free placeholder="${tipo==='Equipo'?'p. ej. Enfriadora · cubierta':tipo==='Componente'?'p. ej. Filtro de aire':'p. ej. Ventilación'}"></div>
+ ${tipo==='Equipo'?`<div><label class="f" for="jCla">Tipo de equipo</label><select id="jCla" data-free><option value="">Otro (sin plan de referencia)</option>${Object.entries(CLASES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></div>`:''}
+ <div style="align-self:end"><button class="pri" type="submit" data-free>Añadir ${tipo.toLowerCase()}</button></div></div><p class="err" id="jErr"></p></form>`}
+
+/* ---------- órdenes de trabajo de todo el edificio ---------- */
+function todasOTs(){const L=[];DOCS().forEach(d=>{misActivos(d).forEach(([k])=>Object.values(datosActivo(d,k)?.ots||{}).forEach(o=>L.push({o,k,d})));Object.values(d.otsEdif||{}).forEach(o=>L.push({o,k:equipoDe(o.nodo)||o.nodo||'edif',d}))});return L}
+function buscarOT(id){if(!id)return null;for(const d of DOCS()){if(d.ots?.[id])return{o:d.ots[id],cont:d.ots,d,a:d};for(const v of Object.values(d.activos||{}))if(v.ots?.[id])return{o:v.ots[id],cont:v.ots,d,a:v};if(d.otsEdif?.[id])return{o:d.otsEdif[id],cont:d.otsEdif,d,a:null}}return null}
+// Dónde guarda una OT nueva quien la crea: en su activo si trabaja con ese equipo, si no en las OT de edificio de su expediente.
+function contenedorOT(t,eq){if(eq&&eq===nodoDe(t))return t.ots=t.ots||{};const a=eq&&t.activos?.[eq];if(a)return a.ots=a.ots||{};return t.otsEdif=t.otsEdif||{}}
+const statsL=L=>({n:L.length,abiertas:L.filter(o=>o.estado!=='Cerrada').length,cerradas:L.filter(o=>o.estado==='Cerrada').length,coste:sum(L,o=>otCoste(o).total),horas:sum(L,o=>(num(o.horas)||0)*(num(o.operarios)||1))});
+const PLAZO_H={Baja:168,Media:72,Alta:24,'Crítica':4};
+const enPlazo=o=>{const c=new Date(o.creada).getTime();if(!isFinite(c))return true;const fin=o.estado==='Cerrada'&&o.cerrada?new Date(o.cerrada).getTime():Date.now();return fin<=c+(PLAZO_H[o.urgencia]||72)*36e5};
+function sensBajoTodos(amb){return DOCS().flatMap(d=>misActivos(d).filter(([k])=>enAmbito(amb,k)).flatMap(([k])=>{const a=datosActivo(d,k);return (a?.sens?.lista||[]).map(s=>{const c=defSensor(k,s),v=serie(k,s);return v.length?{c,A:analiza(c,v),activo:k,dec:a.sens.dec?.[s.id],d}:null}).filter(Boolean)}))}
+
+/* ---------- selector de ámbito: de todo el edificio (macro) a un equipo (micro) ---------- */
+function barAmb(extra=''){const t=T(),o=JIDX[S.amb]||JIDX.edif,n=DOCS().length;
+ return `<div class="card ambito"><div class="row"><label class="f" for="amb" style="margin:0">Ámbito</label><select id="amb" data-act="amb" data-free style="width:auto;max-width:440px">${Object.values(JIDX).map(x=>x.n).filter(x=>x.t!=='Componente').map(x=>`<option value="${x.id}" ${x.id===o.n.id?'selected':''}>${'  '.repeat(LVL[x.t])}${esc(x.n)}</option>`).join('')}</select>
+ <span class="st ${o.n.t==='Edificio'?'c':'p'}">Escala ${o.n.t==='Edificio'?'edificio':o.n.t.toLowerCase()}</span>${o.n.id!=='edif'?'<button class="sm" data-amb="edif" data-free>Todo el edificio</button>':''}${nodoDe(t)&&nodoDe(t)!==o.n.id?`<button class="sm" data-amb="${nodoDe(t)}" data-free>Mi activo actual</button>`:''}${extra}<span class="grow"></span><span class="small mut">Datos de ${n} usuario${n===1?'':'s'} del edificio</span></div></div>`}
+const headM=(t,s)=>`<div class="sechead"><h2>${t}</h2><p class="mut" style="margin:0">${s}</p></div>`;
+
+/* ---------- calendario de mantenimiento ---------- */
+// Plan de referencia por tipo de equipo [tarea, veces/año, horas/vez]. Se usa en los equipos que nadie ha documentado;
+// si algún usuario tiene el equipo en su ficha con tareas, manda su plan (el más completo).
+const PLAN_REF={
+ caldera:[['Revisión de combustión y rendimiento',2,3],['Limpieza de quemador e intercambiador',1,4],['Comprobación de presión y vaso de expansión',4,.5]],
+ bomba:[['Comprobación de presión, caudal y ruido',4,.5],['Revisión de cierre mecánico y rodamientos',1,2]],
+ radiador:[['Purga y comprobación de la válvula termostática',1,.3]],
+ tuberia:[['Revisión de equilibrado y fugas en montantes',1,3]],
+ uext:[['Limpieza de la batería condensadora',2,2],['Comprobación de presiones y carga de refrigerante',1,2]],
+ fancoil:[['Limpieza o cambio de filtro',4,.5],['Limpieza de la bandeja de condensados',2,.5]],
+ cgbt:[['Termografía del cuadro general',1,3],['Reapriete de conexiones',1,2]],
+ cuadro:[['Prueba de disparo de diferenciales',4,.5],['Termografía del cuadro',1,1]],
+ luminaria:[['Revisión de sensores de presencia y temporización',2,.5]],
+ emergencia:[['Prueba de funcionamiento del alumbrado de emergencia',4,1],['Prueba de autonomía',1,2]],
+ acumulador:[['Tratamiento térmico antilegionela',12,1],['Purga y limpieza del acumulador',1,3]],
+ sanitario:[['Revisión de grifería y fluxores',2,1],['Purga de puntos terminales de ACS',12,.5]],
+ central:[['Prueba de la central y de los lazos',4,1]],
+ detector:[['Prueba de detectores con gas de ensayo',4,.5]],
+ ascensor:[['Revisión del mantenedor',12,1.5],['Inspección periódica por organismo de control',.5,2]],
+ proyector:[['Limpieza del filtro de aire',4,.3],['Revisión de horas de la fuente de luz',1,.3]],
+ cabina:[['Limpieza y revisión de la ventilación de equipos',2,.5]]};
+function planDe(eq){let best=null;DOCS().forEach(d=>{const a=datosActivo(d,eq);if(!a?.ficha)return;const j=(a.ficha.jobs||[]).filter(x=>filled(x.t)&&num(x.f)>0&&num(x.h)>=0);
+  if(j.length&&(!best||j.length>best.jobs.length))best={jobs:j.map(x=>({t:x.t,f:num(x.f),h:num(x.h)})),tarifa:num(a.ficha.tarifa)||TARIFA_DEF,origen:'Ficha de '+quienDoc(d),ref:false}});
+ return best||{jobs:(PLAN_REF[JIDX[eq]?.n.clase]||[]).map(([t,f,h])=>({t,f,h})),tarifa:TARIFA_DEF,origen:'Plan de referencia',ref:true}}
+// Fechas: cada tarea se reparte en el año cada 365/f días, con un desfase propio para no juntar todo el 1 de enero; sábados y domingos pasan al lunes.
+function ocurrencias(amb,y){const y0=(Date.UTC(y,0,1)-BASE)/DIA,y1=(Date.UTC(y+1,0,1)-BASE)/DIA,out=[];
+ equipos().filter(n=>enAmbito(amb,n.id)).forEach(n=>{const P=planDe(n.id),g=GREMIO_CLASE[n.clase]||'Mantenimiento general';
+  P.jobs.forEach(j=>{if(!(j.f>0))return;const iv=365/j.f,off=hsh(n.id+'|'+j.t)%Math.max(1,Math.floor(Math.min(iv,365)));
+   for(let k=Math.ceil((y0-off)/iv)-1;k<1e4;k++){const dd=Math.round(off+k*iv);if(dd>=y1)break;if(dd<y0)continue;let ms=BASE+dd*DIA;const w=new Date(ms).getUTCDay();if(w===6)ms+=2*DIA;else if(w===0)ms+=DIA;const f=isoD(ms);if(+f.slice(0,4)!==y)continue;
+    out.push({id:`${n.id}|${j.t}|${f}`,nodo:n.id,tarea:j.t,h:j.h,coste:j.h*P.tarifa,tarifa:P.tarifa,gremio:g,origen:P.origen,f})}})});
+ return out.sort((a,b)=>a.f.localeCompare(b.f)||a.nodo.localeCompare(b.nodo))}
+function vCal(){const y=S.calY,m=S.calM,hoy=isoD(Date.now()),ots=todasOTs(),otDe=id=>ots.find(x=>x.o.prog===id)?.o;
+ const todas=ocurrencias(S.amb,y),occ=todas.filter(o=>!S.calG||o.gremio===S.calG),gremios=[...new Set(todas.map(o=>o.gremio))].sort();
+ const eqs=[...new Set(occ.map(o=>o.nodo))],venc=occ.filter(o=>o.f<hoy&&otDe(o.id)?.estado!=='Cerrada').length,ref=eqs.filter(k=>planDe(k).ref).length;
+ const fila=o=>{const ot=otDe(o.id);return `<tr><td class="n">${fd(o.f)}</td><td><span class="dot" style="--c:${colSis(o.nodo)}"></span>${esc(nombreNodo(o.nodo))}<br><span class="small mut">${esc(sistemaDe(o.nodo)?.n||'')}</span></td><td>${esc(o.tarea)}</td><td>${esc(o.gremio)}</td><td class="n">${nf(o.h,1)} h</td><td class="n">${eur(o.coste)}</td><td class="small">${esc(o.origen)}</td>
+  <td>${ot?`<button class="sm" data-otsel="${esc(ot.id)}" data-go="ots" data-free>${esc(ot.id)} · ${esc(ot.estado)}</button>`:`<button class="sm pri" data-calot="${esc(o.id)}">Generar OT</button>`}</td></tr>`};
+ const tabla=L=>L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Elemento</th><th>Tarea</th><th>Gremio</th><th class="n">Horas</th><th class="n">Coste</th><th>Origen del plan</th><th>OT</th></tr></thead><tbody>${L.map(fila).join('')}</tbody></table></div>`:'<p class="small mut">Sin tareas programadas.</p>';
+ let cuerpo='';
+ if(S.calV==='anio'){const filas=equipos().filter(n=>eqs.includes(n.id)).map(n=>{const L=occ.filter(o=>o.nodo===n.id),pm=MES3.map((_,i)=>L.filter(o=>+o.f.slice(5,7)-1===i));return{n,L,pm}});
+  const tot=MES3.map((_,i)=>occ.filter(o=>+o.f.slice(5,7)-1===i)),mx=Math.max(1,...filas.flatMap(r=>r.pm.map(p=>p.length)));
+  cuerpo=`<div class="card"><h3>Carga mensual de mantenimiento programado · ${y}</h3>${barras(tot.map((L,i)=>({l:MES3[i],v:sum(L,'h'),tip:`${MESES[i]}: ${L.length} tareas · ${nf(sum(L,'h'),1)} h · ${eur(sum(L,'coste'))}`})),'h','Horas de mantenimiento programado por mes')}</div>
+  <div class="card"><h3>Plan anual por elemento</h3><div class="scroll"><table class="anual"><thead><tr><th>Elemento</th>${MES3.map((x,i)=>`<th class="n"><button class="lnk" data-calmes="${i}" data-free>${x}</button></th>`).join('')}<th class="n">Horas</th><th class="n">Coste</th><th>Origen del plan</th></tr></thead>
+  <tbody>${filas.map(r=>`<tr><td><span class="dot" style="--c:${colSis(r.n.id)}"></span>${esc(r.n.n)}</td>${r.pm.map(p=>`<td class="n cel" style="--a:${Math.round(p.length/mx*55)}%" title="${p.length} tareas · ${nf(sum(p,'h'),1)} h">${p.length||''}</td>`).join('')}<td class="n">${nf(sum(r.L,'h'),1)}</td><td class="n">${eur(sum(r.L,'coste'))}</td><td class="small">${esc(planDe(r.n.id).origen)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><th>Total</th>${tot.map(L=>`<th class="n">${L.length}</th>`).join('')}<th class="n">${nf(sum(occ,'h'),1)}</th><th class="n">${eur(sum(occ,'coste'))}</th><th></th></tr></tfoot></table></div></div>`}
+ else{const first=Date.UTC(y,m,1),dow=(new Date(first).getUTCDay()+6)%7,nd=new Date(Date.UTC(y,m+1,0)).getUTCDate(),porDia={};occ.forEach(o=>{if(+o.f.slice(5,7)-1===m)(porDia[o.f]=porDia[o.f]||[]).push(o)});
+  const celdas=[...Array(dow)].map(()=>'<div class="cvac"></div>').concat([...Array(nd)].map((_,i)=>{const f=`${y}-${pad2(m+1)}-${pad2(i+1)}`,L=porDia[f]||[];
+   return `<button class="cdia${f===hoy?' hoy':''}" data-cald="${f}" aria-pressed="${S.calD===f}" aria-label="${i+1} de ${MESES[m]}: ${L.length} tareas" data-free><span class="dn">${i+1}</span>${L.slice(0,3).map(o=>`<span class="ev" style="--c:${colSis(o.nodo)}">${esc(o.tarea)}</span>`).join('')}${L.length>3?`<span class="mas">+${L.length-3} más</span>`:''}</button>`}));
+  const lista=S.calD&&+S.calD.slice(5,7)-1===m&&+S.calD.slice(0,4)===y?(porDia[S.calD]||[]):occ.filter(o=>+o.f.slice(5,7)-1===m);
+  cuerpo=`<div class="card"><div class="row" style="margin-bottom:10px"><button class="sm" data-calm="-1" aria-label="Mes anterior" data-free>‹</button><h3 style="margin:0;min-width:11em;text-align:center">${MESES[m]} ${y}</h3><button class="sm" data-calm="1" aria-label="Mes siguiente" data-free>›</button><button class="sm" data-calm="0" data-free>Hoy</button></div>
+  <div class="cal">${['L','M','X','J','V','S','D'].map(x=>`<div class="cdow">${x}</div>`).join('')}${celdas.join('')}</div>
+  <p class="small mut" style="margin:8px 0 0">El color indica el sistema; pulsa un día para ver sus tareas.</p></div>
+  <div class="card"><h3>${S.calD&&lista===porDia[S.calD]?`Tareas del ${fd(S.calD)}`:`Tareas de ${MESES[m].toLowerCase()} de ${y}`} <span class="mono small mut">${lista.length}</span>${S.calD?'<button class="sm" data-cald="" data-free>Ver todo el mes</button>':''}</h3>${tabla(lista)}</div>`}
+ return `${headM('Calendario de mantenimiento',`Tareas de mantenimiento de cada elemento (sus «Job» de la ficha ${ab('COBie')} o el plan de referencia de su tipo), repartidas según su frecuencia. Desde cada tarea se genera la ${ab('OT')} preventiva.`)}
+ ${barAmb(`<label class="f" for="calG" style="margin:0 0 0 8px">Gremio</label><select id="calG" data-act="calG" data-free style="width:auto"><option value="">Todos</option>${gremios.map(g=>`<option ${S.calG===g?'selected':''}>${esc(g)}</option>`).join('')}</select>`)}
+ <div class="row" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Vista"><button class="sm" data-calv="mes" aria-pressed="${S.calV!=='anio'}" data-free>Mes</button><button class="sm" data-calv="anio" aria-pressed="${S.calV==='anio'}" data-free>Año</button></div>
+ <button class="sm" data-caly="-1" aria-label="Año anterior" data-free>‹ ${y-1}</button><b>${y}</b><button class="sm" data-caly="1" aria-label="Año siguiente" data-free>${y+1} ›</button></div>
+ <div class="g4" style="margin-bottom:16px"><div class="kpi"><b>${occ.length}</b><span>Tareas programadas en ${y}</span></div><div class="kpi"><b>${nf(sum(occ,'h'),0)} h</b><span>Horas de mantenimiento</span></div><div class="kpi"><b>${eur(sum(occ,'coste'))}</b><span>Coste de mano de obra</span></div><div class="kpi"><b>${venc}</b><span>Tareas pasadas sin OT cerrada</span></div></div>
+ ${ref?`<p class="note i">${ref} de ${eqs.length} elementos usan el plan de referencia de su tipo porque nadie ha documentado aún sus tareas en la ficha del activo.</p>`:''}
+ ${cuerpo}`}
+
+/* ---------- gráfico de barras (una serie, un tono) ---------- */
+function barras(serie,u,titulo){const W=720,H=170,izq=40,bw=(W-izq)/serie.length,mx=Math.max(1,...serie.map(s=>s.v)),r=4;const esc1=v=>H-v/mx*(H-14);
+ const im=serie.reduce((b,s,i)=>s.v>serie[b].v?i:b,0);
+ return `<figure class="gbar"><svg viewBox="0 0 ${W} ${H+22}" role="img" aria-label="${esc(titulo)}">
+ ${[0,.5,1].map(f=>`<line x1="${izq}" x2="${W}" y1="${esc1(mx*f)}" y2="${esc1(mx*f)}" class="gl"/><text x="${izq-6}" y="${esc1(mx*f)+4}" class="ax" text-anchor="end">${nf(mx*f,0)}</text>`).join('')}
+ ${serie.map((s,i)=>{const w=Math.min(34,bw*.62),x=izq+i*bw+(bw-w)/2,y=esc1(s.v),h=H-y;const d=h>r?`M${x},${H}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${H}Z`:`M${x},${H}V${y}H${x+w}V${H}Z`;
+  return `<g class="hb"><title>${esc(s.tip)}</title><rect x="${izq+i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>${s.v>0?`<path d="${d}"/>`:''}${i===im&&s.v>0?`<text x="${x+w/2}" y="${y-5}" class="vl" text-anchor="middle">${nf(s.v,0)}${u==='h'?' h':''}</text>`:''}<text x="${izq+i*bw+bw/2}" y="${H+16}" class="ax" text-anchor="middle">${esc(s.l)}</text></g>`}).join('')}</svg>
+ <details><summary class="small">Ver como tabla</summary><table class="small"><tbody>${serie.map(s=>`<tr><td>${esc(s.tip)}</td></tr>`).join('')}</tbody></table></details></figure>`}
+// Barras horizontales con etiqueta: el nombre va siempre escrito, el color solo acompaña.
+const hbar=(L,fmt=v=>nf(v,0))=>{const mx=Math.max(1,...L.map(x=>x.v));return `<div class="hbars">${L.map(x=>`<div class="hbr" title="${esc(x.tip||'')}"><span class="hl">${x.c?`<span class="dot" style="--c:${x.c}"></span>`:''}${esc(x.l)}</span><span class="hbt"><i style="width:${x.v/mx*100}%"></i></span><span class="mono small">${fmt(x.v)}</span></div>`).join('')}</div>`};
+
+/* ---------- órdenes de trabajo: listado global ---------- */
+function vOTs(){const t=T(),F=S.otF,todas=todasOTs(),enA=todas.filter(x=>enAmbito(S.amb,x.k)),st=statsL(enA.map(x=>x.o)),fuera=enA.filter(x=>x.o.estado!=='Cerrada'&&!enPlazo(x.o)).length;
+ const L=enA.filter(x=>(!F.estado||(F.estado==='abiertas'?x.o.estado!=='Cerrada':x.o.estado===F.estado))&&(!F.gremio||x.o.gremio===F.gremio)&&(!F.tipo||x.o.tipo===F.tipo)).sort((a,b)=>String(b.o.creada).localeCompare(String(a.o.creada)));
+ const inc=incBajo(S.amb).filter(k=>!todas.some(x=>x.o.inc===k.id));
+ const porSis={};enA.forEach(x=>{const s=sistemaDe(x.k);const k=s?.id||'edif';const g=porSis[k]=porSis[k]||{l:s?.n||'Edificio',c:colSis(x.k),n:0,ab:0,coste:0};g.n++;if(x.o.estado!=='Cerrada')g.ab++;g.coste+=otCoste(x.o).total});
+ const SEL=(k,l,ops)=>`<label class="f" for="of_${k}" style="margin:0">${l}</label><select id="of_${k}" data-act="otF" data-k="${k}" data-free style="width:auto"><option value="">Todos</option>${ops.map(([v,n])=>`<option value="${esc(v)}" ${F[k]===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+ const sel=S.otSel&&buscarOT(S.otSel);
+ return `${headM('Órdenes de trabajo · todo el edificio',`Todas las ${ab('OT')} que han abierto los usuarios del edificio, de cualquier elemento de la jerarquía. Cambia el ámbito para bajar de edificio a sistema, subsistema o equipo.`)}
+ ${barAmb()}
+ <div class="g4" style="margin-bottom:16px"><div class="kpi"><b>${st.abiertas}/${st.n}</b><span>OT abiertas / total</span></div><div class="kpi"><b>${fuera}</b><span>Abiertas fuera de plazo</span></div><div class="kpi"><b>${nf(st.horas,1)} h</b><span>Horas estimadas</span></div><div class="kpi"><b>${eur(st.coste)}</b><span>Coste estimado</span></div></div>
+ <div class="card"><div class="row" style="margin-bottom:10px">${SEL('estado','Estado',[['abiertas','Abiertas (no cerradas)'],...ESTADOS_OT.map(x=>[x,x])])}${SEL('tipo','Tipo',TIPOS_OT.map(x=>[x,x]))}${SEL('gremio','Gremio',GREMIOS.map(x=>[x,x]))}</div>
+ ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>OT</th><th>Elemento</th><th>Tipo</th><th>Gremio</th><th>Urgencia</th><th>Estado</th><th>Fecha</th><th>Creada por</th><th class="n">Coste</th><th></th></tr></thead><tbody>${L.map(({o,k})=>`<tr ${S.otSel===o.id?'class="sel"':''}><td class="mono" data-l="OT">${esc(o.id)}</td><td data-l="Elemento"><span class="dot" style="--c:${colSis(k)}"></span>${esc(nombreNodo(k))}</td><td data-l="Tipo">${esc(o.tipo)}</td><td data-l="Gremio">${esc(o.gremio||'—')}</td><td data-l="Urgencia">${esc(o.urgencia)}</td><td data-l="Estado">${esc(o.estado)}${o.estado!=='Cerrada'&&!enPlazo(o)?' <span class="st l">Fuera de plazo</span>':''}</td><td class="n" data-l="Fecha">${o.fechaProg?fd(o.fechaProg):fh(o.creada)}</td><td class="small" data-l="Creada por">${esc(o.creadaPor||'')}</td><td class="n" data-l="Coste">${eur(otCoste(o).total)}</td><td><button class="sm" data-otsel="${esc(o.id)}" data-free>Abrir</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small mut">No hay órdenes de trabajo con estos filtros. Se generan desde las incidencias, el calendario o los sensores.</p>'}</div>
+ ${sel?vOT(t,sel.o):''}
+ <div class="g2"><div class="card"><h3>Por sistema</h3>${Object.keys(porSis).length?hbar(Object.values(porSis).sort((a,b)=>b.n-a.n).map(g=>({l:g.l,c:g.c,v:g.n,tip:`${g.l}: ${g.n} OT, ${g.ab} abiertas, ${eur(g.coste)}`})),v=>v+' OT'):'<p class="small mut">Sin OT en este ámbito.</p>'}</div>
+ <div class="card"><h3>Incidencias sin OT <span class="mono small mut">${inc.length}</span></h3>${inc.length?inc.map(k=>`<div class="tk"><div class="row"><span class="mono small mut">${k.id}</span><span class="small">${esc(NIV[JIDX[k.nodo]?.n.t]||'')} · ${esc(nombreNodo(k.nodo))}</span><span class="grow"></span><span class="small">Urgencia ${esc(k.p[3])}</span></div><q>${esc(k.txt)}</q><div class="row"><button class="sm pri" data-genotinc="${k.id}">Generar OT</button></div></div>`).join(''):'<p class="small mut">Todas las incidencias del ámbito tienen OT.</p>'}</div></div>`}
+
+/* ---------- KPIs con propuestas de mejora ---------- */
+const CRIT=new Set(['caldera','bomba','uext','ascensor','cgbt','central','acumulador']);
+function kpis(amb){const hoy=isoD(Date.now()),y=+hoy.slice(0,4),todas=todasOTs(),L=todas.filter(x=>enAmbito(amb,x.k)).map(x=>x.o),otP=new Map(todas.filter(x=>x.o.prog).map(x=>[x.o.prog,x.o]));
+ const occ=ocurrencias(amb,y).filter(o=>o.f<=hoy),pct=(a,b)=>b?a/b*100:NaN;
+ const prev=L.filter(o=>o.tipo==='Preventivo'||o.tipo==='Predictivo').length,corr=L.filter(o=>o.tipo==='Correctivo').length;
+ const inc=incBajo(amb),cerr=L.filter(o=>o.tipo==='Correctivo'&&o.estado==='Cerrada'&&isFinite(num(o.horasReales))),cmp=L.filter(o=>o.estado==='Cerrada'&&isFinite(num(o.horasReales))&&num(o.horas)>0);
+ const eqs=equipos().filter(n=>enAmbito(amb,n.id)),crit=eqs.filter(n=>CRIT.has(n.clase)),sens=sensBajoTodos(amb),ct=sum(L,o=>otCoste(o).total);
+ return [
+ {k:'cumpl',n:'Cumplimiento del preventivo',f:'Tareas del calendario vencidas este año con OT cerrada ÷ tareas vencidas',v:pct(occ.filter(o=>otP.get(o.id)?.estado==='Cerrada').length,occ.length),u:'%',meta:90,mas:true,ir:'cal',
+  mej:['Genera desde el calendario, el primer día laborable de cada mes, las OT preventivas del mes.','Asigna gremio y operarios al crear la OT y ciérrala con las horas reales.','Agrupa en rutas las tareas del mismo gremio y planta para reducir desplazamientos.','Si una tarea se incumple siempre, revisa su frecuencia frente a la normativa (RITE, REBT, RIPCI) en vez de dejarla vencer.'],
+  nd:'Todavía no hay tareas vencidas este año en el ámbito.'},
+ {k:'prev',n:'Peso del preventivo y predictivo',f:'OT preventivas y predictivas ÷ OT preventivas, predictivas y correctivas',v:pct(prev,prev+corr),u:'%',meta:70,mas:true,ir:'cal',
+  mej:['Analiza los correctivos repetidos de un mismo equipo y añade a su ficha una tarea preventiva que ataque la causa.','Convierte los avisos de sensores en OT predictivas antes de que llegue la avería.','Documenta las tareas de los equipos que aún usan el plan de referencia.'],nd:'Aún no hay OT en el ámbito: genera las del calendario y las de las incidencias.'},
+ {k:'plazo',n:'OT dentro del plazo de respuesta',f:'OT cerradas o abiertas dentro del plazo de su urgencia ÷ OT (Baja 7 días, Media 72 h, Alta 24 h, Crítica 4 h)',v:pct(L.filter(enPlazo).length,L.length),u:'%',meta:95,mas:true,ir:'ots',
+  mej:['Revisa cada mañana las OT críticas y altas abiertas y asígnalas primero.','Clasifica bien la urgencia al crear la OT: no todo es «Alta».','Ten en almacén los repuestos que más se repiten en las OT (ficha del activo).','Pacta con cada empresa mantenedora tiempos de respuesta (SLA) alineados con estos plazos.'],nd:'Aún no hay OT en el ámbito.'},
+ {k:'incot',n:'Incidencias con OT',f:'Incidencias del ámbito con orden de trabajo ÷ incidencias',v:pct(inc.filter(k=>todas.some(x=>x.o.inc===k.id)).length,inc.length),u:'%',meta:100,mas:true,ir:'ots',
+  mej:['Toda incidencia debe acabar en una OT o en un cierre justificado.','Revisa las incidencias de sistema y subsistema: afectan a varios equipos a la vez.'],nd:'No hay incidencias registradas en el ámbito.'},
+ {k:'mttr',n:'Tiempo medio de reparación (MTTR)',f:'Media de horas reales de las OT correctivas cerradas',v:cerr.length?sum(cerr,o=>num(o.horasReales))/cerr.length:NaN,u:'h',meta:4,mas:false,ir:'ots',
+  mej:['Prepara kits de repuestos por tipo de avería.','Documenta en la ficha del activo el procedimiento de diagnóstico de las averías más repetidas.','Forma a los técnicos en los equipos críticos con más correctivos.'],nd:'Registra las horas reales al cerrar las OT correctivas para poder medirlo.'},
+ {k:'desv',n:'Desviación de horas estimadas',f:'Media de |horas reales − estimadas| ÷ estimadas en las OT cerradas',v:cmp.length?sum(cmp,o=>Math.abs(num(o.horasReales)-num(o.horas))/num(o.horas))/cmp.length*100:NaN,u:'%',meta:15,mas:false,ir:'ots',
+  mej:['Ajusta las horas por tarea de la ficha con el histórico de horas reales.','Separa en la OT el tiempo de desplazamiento y espera del trabajo efectivo.'],nd:'Cierra OT con horas estimadas y reales para poder medirlo.'},
+ {k:'ccorr',n:'Coste correctivo sobre el total',f:'Coste de las OT correctivas ÷ coste de todas las OT',v:ct?sum(L.filter(o=>o.tipo==='Correctivo'),o=>otCoste(o).total)/ct*100:NaN,u:'%',meta:30,mas:false,ir:'kpi',
+  mej:['Prioriza el preventivo en los equipos con más coste correctivo (Cuadro de mando · equipos con más eventos).','Estudia sustituir los equipos cuyo coste correctivo anual se acerca a su amortización.'],nd:'Aún no hay OT con coste en el ámbito.'},
+ {k:'doc',n:'Elementos con plan documentado',f:'Equipos con tareas en una ficha de activo ÷ equipos del ámbito',v:pct(eqs.filter(n=>!planDe(n.id).ref).length,eqs.length),u:'%',meta:80,mas:true,ir:'jer',
+  mej:['Abre los equipos del ámbito desde la jerarquía y completa su ficha COBie con sus tareas: el calendario usará sus frecuencias reales.','Reparte los equipos sin documentar entre los usuarios del edificio.'],nd:'No hay equipos en el ámbito.'},
+ {k:'mon',n:'Equipos críticos monitorizados',f:'Equipos críticos (caldera, bombas, unidad exterior, ascensores, cuadro general, central de incendios, ACS) con algún sensor ÷ equipos críticos',v:pct(crit.filter(n=>sens.some(s=>s.activo===n.id)).length,crit.length),u:'%',meta:50,mas:true,ir:'jer',
+  mej:['Empieza por los críticos sin sensor: vibración y presión en bombas, presión y temperatura de impulsión en caldera, presiones en la unidad exterior.','Prueba primero con sensores teóricos en «Sensores y analítica» para justificar la inversión.'],nd:'No hay equipos críticos en el ámbito.'},
+ {k:'alar',n:'Alertas de sensores sin decisión',f:'Sensores en aviso o alarma sin decisión tomada',v:sens.length?sens.filter(s=>(s.A.estado==='aviso'||s.A.estado==='alarma')&&!s.dec?.accion).length:NaN,u:'',meta:0,mas:false,ir:'jer',
+  mej:['Decide en cada sensor en aviso o alarma: OT predictiva, solución, ajuste de umbral u observación, con su justificación.'],nd:'No hay sensores en el ámbito.'}
+ ].map(x=>{const ok=isFinite(x.v)?(x.mas?x.v>=x.meta:x.v<=x.meta):null;const cerca=isFinite(x.v)&&!ok&&(x.mas?x.v>=x.meta*.8:x.meta>0&&x.v<=x.meta*1.5);return{...x,est:ok==null?'nd':ok?'ok':cerca?'cerca':'mal'}})}
+const KEST={ok:['c','✓ Cumple'],cerca:['e','◐ Cerca'],mal:['l','✕ No cumple'],nd:['p','○ Sin datos']};
+const IRA={cal:'Ir al calendario',ots:'Ir a las OT',jer:'Ir a la jerarquía',kpi:''};
+function vKpi(){const K=kpis(S.amb),mal=K.filter(x=>x.est==='mal'||x.est==='cerca').sort((a,b)=>(a.est==='mal'?0:1)-(b.est==='mal'?0:1));const val=x=>isFinite(x.v)?nf(x.v,x.u==='%'?0:1)+(x.u?(x.u==='%'?' %':' '+x.u):''):'—';
+ return `${headM('KPIs y propuestas de mejora',`Ficha de indicadores del ámbito elegido, calculados con lo que han registrado todos los usuarios. Cada ${ab('KPI')} tiene su meta y, si no se alcanza, qué hacer para conseguirla.`)}
+ ${barAmb()}
+ <div class="card"><h3>Plan de mejora prioritario</h3>${mal.length?`<ol class="plan">${mal.map(x=>`<li><b>${esc(x.n)}</b> <span class="st ${KEST[x.est][0]}">${KEST[x.est][1]}</span> <span class="small mut">${val(x)} · meta ${x.mas?'≥':'≤'} ${x.meta}${x.u==='%'?' %':x.u?' '+x.u:''}</span><br>${esc(x.mej[0])}</li>`).join('')}</ol>`:`<p class="small mut">${K.every(x=>x.est==='nd')?'Todavía no hay datos suficientes en el ámbito.':'Todos los indicadores con datos cumplen su meta.'}</p>`}</div>
+ <div class="kgrid">${K.map(x=>`<article class="card kf" data-kpi="${x.k}"><div class="row"><h3 style="margin:0">${esc(x.n)}</h3><span class="grow"></span><span class="st ${KEST[x.est][0]}">${KEST[x.est][1]}</span></div>
+  <div class="kv"><b>${val(x)}</b><span class="small mut">Meta ${x.mas?'≥':'≤'} ${x.meta}${x.u==='%'?' %':x.u?' '+x.u:''}</span></div>
+  ${x.u==='%'&&isFinite(x.v)?`<div class="bar"><i class="${x.est==='ok'?'lv5':x.est==='cerca'?'lv3':'lv1'}" style="width:${Math.min(100,x.v)}%"></i></div>`:''}
+  <p class="small mut" style="margin:6px 0">${esc(x.f)}</p>
+  ${x.est==='nd'?`<p class="small"><b>Cómo empezar a medirlo:</b> ${esc(x.nd)}</p>`:x.est==='ok'?'<p class="small">Se cumple la meta. Mantén el registro para que el dato siga siendo fiable.</p>':`<p class="small" style="margin-bottom:4px"><b>Cómo mejorarlo:</b></p><ul class="small mej">${x.mej.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`}
+  ${IRA[x.ir]?`<button class="sm" data-amb="${S.amb}" data-go="${x.ir}" data-free>${IRA[x.ir]}</button>`:''}</article>`).join('')}</div>`}
+
+/* ---------- cuadro de mando: análisis de todo lo que ha pasado ---------- */
+function eventos(amb,desde){const ev=[];HIST.forEach(h=>{const k=equipoDe(h.nodo)||h.nodo;if(enAmbito(amb,k)||idsAmb(amb).has(h.nodo))ev.push({f:h.f,k,tipo:h.tipo,txt:h.txt,por:'Histórico (demostración)',demo:1})});
+ todasOTs().filter(x=>enAmbito(amb,x.k)).forEach(({o,k})=>{ev.push({f:String(o.creada).slice(0,10),k,tipo:'OT '+o.tipo.toLowerCase(),txt:`${o.id} · ${o.desc||o.gremio||''}`,por:o.creadaPor||'',ot:o});if(o.estado==='Cerrada'&&o.cerrada)ev.push({f:String(o.cerrada).slice(0,10),k,tipo:'OT cerrada',txt:o.id,por:o.modPor||o.creadaPor||''})});
+ DOCS().forEach(d=>(d.jerExtra||[]).forEach(x=>{if(enAmbito(amb,x.id)||idsAmb(amb).has(x.padre))ev.push({f:String(x.cuando).slice(0,10),k:x.id,tipo:'Alta en jerarquía',txt:`${x.t}: ${x.n}`,por:x.por})}));
+ return ev.filter(e=>!desde||e.f>=desde).sort((a,b)=>b.f.localeCompare(a.f))}
+function vDash(){const hoy=isoD(Date.now()),P={'3':90,'12':365,'todo':0}[S.dashP],desde=P?isoD(Date.now()-P*DIA):'',ev=eventos(S.amb,desde),todas=todasOTs().filter(x=>enAmbito(S.amb,x.k)),st=statsL(todas.map(x=>x.o)),sens=sensBajoTodos(S.amb);
+ const usuarios=new Set(ev.filter(e=>!e.demo).map(e=>e.por).filter(Boolean));
+ // eventos por mes (últimos 12 meses o el periodo)
+ const nm=S.dashP==='3'?3:12,ah=new Date(),meses=[...Array(nm)].map((_,i)=>{const d=new Date(Date.UTC(ah.getUTCFullYear(),ah.getUTCMonth()-(nm-1-i),1));return d.toISOString().slice(0,7)});
+ const porMes=meses.map(mm=>{const L=ev.filter(e=>e.f.slice(0,7)===mm);return{l:MES3[+mm.slice(5)-1]+(mm.slice(5)==='01'||mm===meses[0]?' '+mm.slice(2,4):''),v:L.length,tip:`${MESES[+mm.slice(5)-1]} ${mm.slice(0,4)}: ${L.length} eventos (${L.filter(e=>e.tipo==='Aviso'||e.tipo==='Alarma').length} avisos o alarmas, ${L.filter(e=>/^OT/.test(e.tipo)).length} de OT)`}});
+ const porSis={};ev.forEach(e=>{const s=sistemaDe(e.k);const k=s?.id||'edif';(porSis[k]=porSis[k]||{l:s?.n||'Edificio',c:colSis(e.k),v:0}).v++});
+ const porEq={};ev.forEach(e=>{const k=equipoDe(e.k);if(!k)return;const g=porEq[k]=porEq[k]||{k,n:0,corr:0,av:0,ult:''};g.n++;if(/orrectivo/.test(e.tipo))g.corr++;if(e.tipo==='Aviso'||e.tipo==='Alarma')g.av++;if(e.f>g.ult)g.ult=e.f});
+ const top=Object.values(porEq).sort((a,b)=>b.n-a.n).slice(0,8);
+ const porUsu={};todas.forEach(({o})=>{const u=o.creadaPor||'—';const g=porUsu[u]=porUsu[u]||{u,n:0,ab:0,coste:0};g.n++;if(o.estado!=='Cerrada')g.ab++;g.coste+=otCoste(o).total});
+ // conclusiones automáticas
+ const C=[];const sis=Object.values(porSis).sort((a,b)=>b.v-a.v);
+ if(sis.length&&ev.length)C.push(['i',`${sis[0].l} concentra ${sis[0].v} de ${ev.length} eventos (${nf(sis[0].v/ev.length*100,0)} %) del periodo.`]);
+ const rec=eventos(S.amb,isoD(Date.now()-60*DIA)),porSub={};rec.forEach(e=>{const o=JIDX[e.k];const s=o?.n.t==='Subsistema'?o.n:o?.par.find(p=>p.t==='Subsistema');if(!s)return;const g=porSub[s.id]=porSub[s.id]||{n:s.n,eq:new Set(),v:0};g.v++;if(equipoDe(e.k))g.eq.add(equipoDe(e.k))});
+ Object.values(porSub).filter(g=>g.v>=3&&g.eq.size>=2).sort((a,b)=>b.v-a.v).forEach(g=>C.push(['w',`Posible causa común en «${g.n}»: ${g.v} eventos en 60 días en ${g.eq.size} equipos (${[...g.eq].map(nombreNodo).join(', ')}). Conviene analizarlos juntos, no equipo a equipo.`]));
+ top.filter(g=>g.corr>=2).forEach(g=>C.push(['w',`${nombreNodo(g.k)} repite ${g.corr} correctivos: candidato a análisis de causa raíz y a una tarea preventiva específica.`]));
+ const fuera=todas.filter(x=>x.o.estado!=='Cerrada'&&!enPlazo(x.o)).length;if(fuera)C.push(['b',`${fuera} OT abiertas han superado el plazo de respuesta de su urgencia.`]);
+ const sinOT=incBajo(S.amb).filter(k=>!todasOTs().some(x=>x.o.inc===k.id)).length;if(sinOT)C.push(['w',`${sinOT} incidencias del ámbito siguen sin orden de trabajo.`]);
+ const al=sens.filter(s=>s.A.estado==='alarma').length;if(al)C.push(['b',`${al} sensores en alarma.`]);
+ const occ=ocurrencias(S.amb,+hoy.slice(0,4)).filter(o=>o.f<=hoy),otP=new Set(todasOTs().filter(x=>x.o.prog&&x.o.estado==='Cerrada').map(x=>x.o.prog));if(occ.length)C.push([occ.filter(o=>otP.has(o.id)).length/occ.length>=.9?'i':'w',`Preventivo del año: ${occ.filter(o=>otP.has(o.id)).length} de ${occ.length} tareas vencidas tienen la OT cerrada.`]);
+ C.push(['i',usuarios.size?`${usuarios.size} usuario${usuarios.size===1?' ha':'s han'} registrado actividad en el ámbito: ${st.n} OT, ${eur(st.coste)}.`:'Ningún usuario ha registrado todavía OT ni elementos en este ámbito.']);
+ const P2=[['3','Últimos 3 meses'],['12','Últimos 12 meses'],['todo','Todo el histórico']];
+ return `${headM('Cuadro de mando',`Análisis de todo lo que ha pasado en el ámbito: histórico, órdenes de trabajo, sensores y cambios en la jerarquía, de todos los usuarios del edificio.`)}
+ ${barAmb(`<label class="f" for="dashP" style="margin:0 0 0 8px">Periodo</label><select id="dashP" data-act="dashP" data-free style="width:auto">${P2.map(([v,l])=>`<option value="${v}" ${S.dashP===v?'selected':''}>${l}</option>`).join('')}</select>`)}
+ <div class="g4" style="margin-bottom:16px"><div class="kpi"><b>${ev.length}</b><span>Eventos en el periodo</span></div><div class="kpi"><b>${st.abiertas}/${st.n}</b><span>OT abiertas / total</span></div><div class="kpi"><b>${eur(st.coste)}</b><span>Coste de OT</span></div><div class="kpi"><b>${sens.filter(s=>s.A.estado!=='normal').length}/${sens.length}</b><span>Sensores en aviso o alarma</span></div></div>
+ <div class="card"><h3>Lo que ha pasado</h3><ul class="concl">${C.map(([n,x])=>`<li class="${n}"><span class="ci">${n==='b'?'✕':n==='w'?'!':'i'}</span>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="card"><h3>Eventos por mes <span class="demo">Incluye histórico de demostración</span></h3>${barras(porMes,'','Eventos por mes')}</div>
+ <div class="g2"><div class="card"><h3>Eventos por sistema</h3>${sis.length?hbar(sis):'<p class="small mut">Sin eventos.</p>'}</div>
+ <div class="card"><h3>Elementos con más eventos</h3>${top.length?`<table class="small"><thead><tr><th>Equipo</th><th class="n">Eventos</th><th class="n">Avisos</th><th class="n">Correctivos</th><th>Último</th><th></th></tr></thead><tbody>${top.map(g=>`<tr><td><span class="dot" style="--c:${colSis(g.k)}"></span>${esc(nombreNodo(g.k))}</td><td class="n">${g.n}</td><td class="n">${g.av}</td><td class="n">${g.corr}</td><td class="n">${fd(g.ult)}</td><td><button class="sm" data-amb="${g.k}" data-go="dash" data-free>Analizar</button></td></tr>`).join('')}</tbody></table>`:'<p class="small mut">Sin eventos.</p>'}</div></div>
+ <div class="card"><h3>Actividad de los usuarios</h3>${Object.keys(porUsu).length?`<div class="scroll"><table class="small"><thead><tr><th>Usuario</th><th class="n">OT creadas</th><th class="n">Abiertas</th><th class="n">Coste</th></tr></thead><tbody>${Object.values(porUsu).sort((a,b)=>b.n-a.n).map(g=>`<tr><td>${esc(g.u)}</td><td class="n">${g.n}</td><td class="n">${g.ab}</td><td class="n">${eur(g.coste)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small mut">Aún no hay OT de ningún usuario en el ámbito.</p>'}</div>
+ <div class="card"><h3>Cronología</h3>${ev.length?`<div class="scroll"><table class="small stack"><thead><tr><th>Fecha</th><th>Elemento</th><th>Tipo</th><th>Descripción</th><th>Quién</th></tr></thead><tbody>${ev.slice(0,S.dashN||25).map(e=>`<tr><td class="n" data-l="Fecha">${fd(e.f)}</td><td data-l="Elemento"><span class="dot" style="--c:${colSis(e.k)}"></span>${esc(nombreNodo(e.k))}</td><td data-l="Tipo">${esc(e.tipo)}</td><td data-l="Descripción">${esc(e.txt)}</td><td class="small" data-l="Quién">${esc(e.por)}</td></tr>`).join('')}</tbody></table></div>${ev.length>(S.dashN||25)?`<button class="sm" data-act="dashMas" data-free>Ver más</button>`:''}`:'<p class="small mut">Sin eventos en el periodo.</p>'}</div>`}
+
+/* ---------- Sensores teóricos y analítica (lecturas simuladas) ---------- */
+// Catálogo de sensores por tipo de equipo. av/al: umbrales de aviso y alarma; dir -1 cuando el riesgo es que el valor baje.
+const SENS={
+ vib:{n:'Vibración del motor',u:'mm/s',base:1.8,r:.15,av:4.5,al:7.1,d:2,proto:'LoRaWAN',coste:180,fallo:'Desgaste de rodamientos, desalineación o cavitación',ref:'Zonas de severidad ISO 10816-3',sol:'Análisis espectral de vibraciones; cambio de rodamientos y alineación en parada programada.'},
+ tmot:{n:'Temperatura del motor',u:'°C',base:48,r:1.2,av:70,al:80,d:1,proto:'Modbus RTU',coste:90,fallo:'Sobrecarga o ventilación deficiente',sol:'Revisar consumo y ventilación del motor; limpiar aletas.'},
+ dp:{n:'Presión diferencial de la bomba',u:'bar',base:.55,r:.015,av:.42,al:.32,dir:-1,d:2,proto:'Modbus RTU',coste:240,fallo:'Aire en el circuito, filtro obstruido o rodete dañado',sol:'Purgar el circuito, limpiar el filtro en Y y comprobar la presión de llenado.'},
+ amp:{n:'Consumo eléctrico',u:'A',base:.42,r:.015,av:.55,al:.65,d:2,proto:'Modbus TCP',coste:120,fallo:'Rozamiento o bloqueo parcial',sol:'Comprobar rozamientos y estado del rodete; medir aislamiento del motor.'},
+ pres:{n:'Presión del circuito',u:'bar',base:1.6,r:.03,av:1.1,al:.8,dir:-1,d:2,proto:'BACnet',coste:150,fallo:'Fugas o vaso de expansión sin carga',sol:'Buscar fugas, recargar el vaso de expansión y revisar la válvula de seguridad.'},
+ timp:{n:'Temperatura de impulsión',u:'°C',base:68,r:1.4,av:58,al:52,dir:-1,d:1,proto:'BACnet',coste:70,fallo:'Falta de caudal o aire en el emisor',sol:'Purgar emisores y equilibrar el circuito.'},
+ tamb:{n:'Temperatura del local',u:'°C',base:21.5,r:.5,av:25.5,al:27.5,d:1,proto:'LoRaWAN',coste:60,fallo:'El equipo no cubre la demanda',sol:'Revisar consigna, horario y estado del equipo que da servicio al local.'},
+ dt:{n:'Salto térmico impulsión–retorno',u:'°C',base:10.5,r:.5,av:7,al:5,dir:-1,d:1,proto:'BACnet',coste:140,fallo:'Filtro o batería sucios, falta de caudal',sol:'Limpiar filtro y batería; comprobar la válvula de expansión.'},
+ dpfil:{n:'Presión diferencial del filtro',u:'Pa',base:60,r:3,av:150,al:200,d:0,proto:'BACnet',coste:110,fallo:'Colmatación del filtro',sol:'Cambiar o limpiar el filtro según pérdida de carga, no por calendario.'},
+ cond:{n:'Nivel de la bandeja de condensados',u:'%',base:12,r:2,av:60,al:80,d:0,proto:'LoRaWAN',coste:85,fallo:'Desagüe obstruido',sol:'Limpiar el desagüe y la bandeja; tratamiento antibacteriano.'},
+ bornas:{n:'Temperatura de bornas',u:'°C',base:36,r:.9,av:60,al:75,d:1,proto:'Modbus TCP',coste:260,fallo:'Conexión floja o sobrecarga',sol:'Termografía y reapriete de conexiones en corte programado.'},
+ fuga:{n:'Corriente de fuga a tierra',u:'mA',base:6,r:.7,av:15,al:24,d:1,proto:'Modbus TCP',coste:210,fallo:'Aislamiento degradado: disparos del diferencial',sol:'Medir aislamiento por circuitos y separar las cargas del taller.'},
+ lux:{n:'Nivel de iluminación',u:'lx',base:520,r:12,av:400,al:300,dir:-1,d:0,proto:'DALI-2',coste:75,fallo:'Depreciación del LED o fallo del driver',sol:'Sustituir el driver o el módulo LED; recalibrar la regulación.'},
+ horas:{n:'Horas encendido al día',u:'h',base:10,r:.8,av:15,al:19,d:1,proto:'DALI-2',coste:40,fallo:'Funcionamiento fuera de horario',sol:'Reorientar el sensor de presencia y ajustar el horario de limpieza.'},
+ acs:{n:'Temperatura del ACS',u:'°C',base:62,r:.8,av:58,al:55,dir:-1,d:1,proto:'BACnet',coste:70,fallo:'Riesgo de legionela si baja de 60 °C (RD 487/2022)',sol:'Choque térmico y revisión de la producción y del retorno de ACS.'},
+ caud:{n:'Caudal en reposo',u:'L/min',base:.2,r:.08,av:1.5,al:3,d:2,proto:'LoRaWAN',coste:130,fallo:'Grifo o fluxor que no corta',sol:'Cambiar el pistón del fluxor o el cartucho del grifo.'},
+ suc:{n:'Suciedad de la cámara óptica',u:'%',base:18,r:1.5,av:70,al:85,d:0,proto:'Lazo de la central',coste:0,fallo:'Falsas alarmas por polvo',sol:'Limpiar o sustituir el detector antes de que dé falsas alarmas.'},
+ nivel:{n:'Error de nivelación en parada',u:'mm',base:3,r:.5,av:10,al:20,d:1,proto:'Telemetría del mantenedor',coste:0,fallo:'Desajuste de freno o encoder',sol:'Ajuste de freno y del encoder por el mantenedor.'},
+ puerta:{n:'Tiempo de cierre de puertas',u:'s',base:3.2,r:.12,av:4.5,al:6,d:2,proto:'Telemetría del mantenedor',coste:0,fallo:'Rozamiento en las guías de las puertas',sol:'Limpiar y ajustar guías y patines de las puertas de planta.'},
+ tproy:{n:'Temperatura interna del proyector',u:'°C',base:42,r:.9,av:55,al:62,d:1,proto:'RS-232 / red',coste:0,fallo:'Filtro de aire obstruido',sol:'Limpiar el filtro de aire y revisar la ventilación del techo.'}};
+const SENS_CLASE={bomba:['vib','tmot','dp','amp'],caldera:['pres','timp','tamb'],radiador:['timp','tamb'],tuberia:['pres'],uext:['vib','amp','tmot'],fancoil:['dt','dpfil','cond','tamb'],cgbt:['bornas','fuga','amp'],cuadro:['bornas','fuga'],luminaria:['lux','horas'],emergencia:['horas'],acumulador:['acs'],sanitario:['caud','acs'],central:['suc'],detector:['suc'],ascensor:['nivel','puerta','vib'],proyector:['tproy','horas'],cabina:['tamb']};
+const GREMIO_CLASE={bomba:'Calefacción',caldera:'Calefacción',radiador:'Calefacción',tuberia:'Calefacción',acumulador:'Fontanería',uext:'Climatización',fancoil:'Climatización',cgbt:'Electricidad',cuadro:'Electricidad',luminaria:'Electricidad',emergencia:'Electricidad',sanitario:'Fontanería',central:'Protección contra incendios',detector:'Protección contra incendios',ascensor:'Ascensores',proyector:'Audiovisuales',cabina:'Audiovisuales'};
+// Escenario de cada activo: día (de 90) en que empieza a degradarse el sensor y valor al que llega hoy.
+const ESCEN={'e-bom':{vib:[52,5.2],dp:[38,.41],amp:[60,.5]},'e-fan':{dpfil:[18,172],dt:[30,6.6],tamb:[45,25.8]},'e-cua':{fuga:[40,17.5],bornas:[70,49]},'e-asc':{puerta:[30,4.9],nivel:[58,9.2]},'e-pro':{tproy:[48,57.5]},'e-det':{suc:[8,77]},'e-lum':{horas:[0,18.5]},'e-san':{caud:[66,3.4]},'e-rad':{timp:[35,57]},'e-cal':{pres:[25,.98]},'e-uext':{vib:[60,3.6],amp:[50,.52]},'e-acu':{acs:[55,57]}};
+const DIAS=90;
+function rnd(seed){let x=2166136261;for(const c of seed)x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return()=>{x=(x+0x6D2B79F5)>>>0;let z=x;z=Math.imul(z^(z>>>15),z|1);z^=z+Math.imul(z^(z>>>7),z|61);return((z^(z>>>14))>>>0)/4294967296}}
+function defSensor(nodo,s){if(s.propio){const b=num(s.base),al=num(s.al);return{n:s.n,u:s.u||'',base:b,r:Math.abs(b)*.03||.1,av:num(s.av),al,dir:al<b?-1:1,d:2,proto:'—',coste:0,fallo:s.fallo||'',sol:''}}return SENS[s.cat]||{n:s.cat,u:'',base:NaN}}
+function serie(nodo,s){const c=defSensor(nodo,s);if(!isFinite(c.base))return[];const g=rnd(nodo+'|'+s.id+'|'+(s.cat||s.n)),e=ESCEN[nodo]?.[s.cat];const k=10**(c.d??2);
+ return Array.from({length:DIAS},(_,i)=>{const z=Math.sqrt(-2*Math.log(g()||1e-9))*Math.cos(2*Math.PI*g());let v=c.base+z*c.r;if(e&&i>=e[0])v+=(e[1]-c.base)*((i-e[0])/(DIAS-1-e[0]))**1.6;return Math.round(v*k)/k})}
+const fechaDia=i=>{const f=new Date();f.setHours(12,0,0,0);f.setDate(f.getDate()-(DIAS-1-i));return f};
+function analiza(c,v){const last=v.at(-1),w=v.slice(-30),mx=(w.length-1)/2,my=w.reduce((a,b)=>a+b,0)/w.length;
+ const pend=w.reduce((a,y,i)=>a+(i-mx)*(y-my),0)/w.reduce((a,_,i)=>a+(i-mx)**2,0);const dir=c.dir||1;
+ const estado=dir*(last-c.al)>=0?'alarma':dir*(last-c.av)>=0?'aviso':'normal';
+ const hasta=u=>dir*(u-last)<=0?0:(dir*pend>1e-9?(u-last)/pend:Infinity);
+ return{last,pend,estado,dAviso:hasta(c.av),dAlarma:hasta(c.al),media30:my,mediaIni:v.slice(0,30).reduce((a,b)=>a+b,0)/30}}
+function pearson(a,b){const n=Math.min(a.length,b.length),ma=a.reduce((x,y)=>x+y,0)/n,mb=b.reduce((x,y)=>x+y,0)/n;let sab=0,sa=0,sb=0;for(let i=0;i<n;i++){sab+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)**2;sb+=(b[i]-mb)**2}return sab/Math.sqrt(sa*sb)}
+function grafica(c,v,A){const W=640,H=170,P=40,pr=isFinite(A.dAlarma)&&A.dAlarma>0?Math.min(30,Math.ceil(A.dAlarma)):0,tot=v.length+pr,dd=c.d??2;
+ const ys=[...v,c.av,c.al,...(pr?[A.last+A.pend*pr]:[])];let lo=Math.min(...ys),hi=Math.max(...ys);const m=(hi-lo)*.08||1;lo-=m;hi+=m;
+ const X=i=>P+(W-P-8)*i/(tot-1),Y=y=>H-20-(H-30)*(y-lo)/(hi-lo),f=x=>x.toFixed(1);
+ const lin=(y,cl,l)=>`<line x1="${P}" x2="${W-8}" y1="${f(Y(y))}" y2="${f(Y(y))}" class="${cl}"/><text x="${W-10}" y="${f(Y(y)-3)}" text-anchor="end" class="${cl}t">${l} ${nf(y,dd)}</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}" class="graf" role="img" aria-label="${esc(c.n)}: lecturas de los últimos ${DIAS} días">${lin(c.av,'av','Aviso')}${lin(c.al,'al','Alarma')}
+ <polyline fill="none" class="ln" points="${v.map((y,i)=>f(X(i))+','+f(Y(y))).join(' ')}"/>${pr?`<line x1="${f(X(v.length-1))}" y1="${f(Y(A.last))}" x2="${f(X(tot-1))}" y2="${f(Y(A.last+A.pend*pr))}" class="pred"/><text x="${f(X(tot-1))}" y="${f(Y(A.last+A.pend*pr)+14)}" text-anchor="end" class="ax">previsión</text>`:''}
+ <text x="2" y="${f(Y(hi-m)+4)}" class="ax">${nf(hi-m,dd)}</text><text x="2" y="${f(Y(lo+m))}" class="ax">${nf(lo+m,dd)}</text>
+ <text x="${P}" y="${H-4}" class="ax">${fechaDia(0).toLocaleDateString('es-ES')}</text><text x="${f(X(v.length-1))}" y="${H-4}" text-anchor="end" class="ax">hoy</text></svg>`}
+function sensoresDe(t){const nodo=nodoDe(t);return (t.sens?.lista||[]).map(s=>{const c=defSensor(nodo,s),v=serie(nodo,s);return{s,c,v,A:v.length?analiza(c,v):null}}).filter(x=>x.A)}
+const enRiesgo=A=>A.estado!=='normal'||A.dAlarma<60;
+const cuando=A=>A.dAlarma===0?'ya en alarma':isFinite(A.dAlarma)?'en '+Math.round(A.dAlarma)+' días':'sin tendencia hacia la alarma';
+function vSens(){const t=T(),nodo=nodoDe(t),n=JIDX[nodo]?.n;t.sens=t.sens||{lista:[],dec:{},seq:0};
+ if(!t.activo.nombre)return head('sens','Sensores y analítica')+'<p class="note w">Elige primero un activo en la jerarquía funcional.</p>';
+ const cat=SENS_CLASE[n?.clase]||['tamb','amp'],usados=new Set(t.sens.lista.filter(s=>!s.propio).map(s=>s.cat)),L=sensoresDe(t);
+ return `${head('sens','Sensores y analítica',`Sensores teóricos para ${esc(t.activo.nombre)}. Las lecturas de los últimos ${DIAS} días son simuladas: sirven para decidir, analizar tendencias y plantear mantenimiento predictivo.`)}
+ <p><span class="demo">Lecturas simuladas</span> <span class="small mut">No son mediciones reales. Cada activo tiene su propio escenario.</span></p>
+ <div class="card"><h3>Catálogo de sensores para este equipo</h3><div class="scroll"><table><thead><tr><th>Sensor</th><th>Unidad</th><th>Aviso / alarma</th><th>Qué detecta</th><th>Comunicación</th><th>Coste instalado</th><th></th></tr></thead><tbody>
+ ${cat.map(k=>{const c=SENS[k];return `<tr><td>${esc(c.n)}${c.ref?`<br><span class="small mut">${esc(c.ref)}</span>`:''}</td><td>${esc(c.u)}</td><td class="n">${nf(c.av,c.d)} / ${nf(c.al,c.d)}</td><td class="small">${esc(c.fallo)}</td><td class="small">${esc(c.proto)}</td><td class="n">${c.coste?eur(c.coste):'Ya disponible'}</td><td>${usados.has(k)?'<span class="st c">Instalado</span>':`<button class="sm" data-sadd="${k}">Instalar</button>`}</td></tr>`}).join('')}</tbody></table></div>
+ <details style="margin-top:10px"><summary class="small">Añadir un sensor propio</summary><form id="fSens" class="g4" style="margin-top:8px" novalidate><div><label class="f" for="sN">Nombre *</label><input id="sN"></div><div><label class="f" for="sU">Unidad</label><input id="sU"></div><div><label class="f" for="sB">Valor normal *</label><input id="sB" inputmode="decimal"></div><div><label class="f" for="sAv">Umbral de aviso *</label><input id="sAv" inputmode="decimal"></div><div><label class="f" for="sAl">Umbral de alarma *</label><input id="sAl" inputmode="decimal"></div><div style="grid-column:span 2"><label class="f" for="sF">Qué detecta</label><input id="sF"></div><div style="align-self:end"><button class="sm pri" type="submit">Añadir sensor</button></div><p class="err" id="sErr" style="grid-column:1/-1;margin:0"></p></form></details></div>
+ ${L.length?`<div class="g4" style="margin-bottom:16px"><div class="kpi"><b>${L.length}</b><span>Sensores instalados</span></div><div class="kpi"><b>${L.filter(x=>x.A.estado!=='normal').length}</b><span>En aviso o alarma</span></div><div class="kpi"><b>${(()=>{const d=Math.min(...L.map(x=>x.A.dAlarma));return d===0?'Ahora':isFinite(d)?Math.round(d)+' días':'—'})()}</b><span>Primera alarma prevista</span></div><div class="kpi"><b>${eur(L.reduce((a,x)=>a+(x.c.coste||0),0))}</b><span>Inversión en sensores</span></div></div>`:'<p class="mut">Instala al menos un sensor del catálogo para ver sus lecturas.</p>'}
+ ${L.map(({s,c,v,A})=>{const dec=t.sens.dec?.[s.id]||{};return `<div class="card sens ${A.estado}"><div class="row"><h3 style="margin:0">${esc(c.n)}</h3><span class="st ${A.estado==='normal'?'c':A.estado==='aviso'?'e':'al'}">${A.estado[0].toUpperCase()+A.estado.slice(1)}</span><span class="grow"></span><button class="sm" data-sdel="${s.id}" aria-label="Quitar ${esc(c.n)}">Quitar</button></div>
+  ${grafica(c,v,A)}
+  <div class="g4 small"><div>Último valor<br><b>${nf(A.last,c.d??2)} ${esc(c.u)}</b></div><div>Media últimos 30 días<br><b>${nf(A.media30,c.d??2)}</b> <span class="mut">(al inicio: ${nf(A.mediaIni,c.d??2)})</span></div><div>Tendencia<br><b>${A.pend>=0?'+':''}${nf(A.pend*30,c.d??2)} ${esc(c.u)}/mes</b></div><div>Alarma prevista<br><b>${cuando(A)}</b></div></div>
+  <p class="small mut" style="margin:8px 0 0">Vigila: ${esc(c.fallo||'—')}</p>
+  ${enRiesgo(A)?`<div class="dec"><b>¿Qué decides?</b>${c.sol?`<p class="small" style="margin:4px 0 0">Solución habitual: ${esc(c.sol)}</p>`:''}<div class="row" style="margin:8px 0">${[['ot','Generar OT predictiva'],['sol','Aplicar una solución técnica'],['umbral','Revisar umbrales'],['obs','Seguir observando']].map(([k,l])=>`<button class="sm ${dec.accion===k?'pri':''}" data-sdec="${s.id}.${k}">${l}</button>`).join('')}${dec.ot?`<button class="sm" data-sec="tickets" data-free>${esc(dec.ot)}</button>`:''}</div>
+  <label class="f" for="sm_${s.id}">Justificación con los datos</label><textarea id="sm_${s.id}" data-smot="${s.id}" rows="2" placeholder="Qué indican las lecturas, qué riesgo hay y por qué esta decisión">${esc(dec.motivo||'')}</textarea></div>`:'<p class="small" style="margin:8px 0 0">Sin riesgo previsto en los próximos 60 días.</p>'}</div>`}).join('')}
+ ${L.length>1?vCorrel(L):''}
+ ${L.length?'<div class="row" style="margin-bottom:16px"><button class="sm" data-act="sensCsv">Descargar lecturas (CSV)</button><span class="small mut">Para analizarlas en Excel, Power BI o Python.</span></div>':''}`}
+function vCorrel(L){const a=L.find(x=>x.s.id===S.corA)||L[0],b=L.find(x=>x.s.id===S.corB&&x!==a)||L.find(x=>x!==a);const r=pearson(a.v,b.v),f=Math.abs(r);
+ const sel=(k,cur)=>`<select data-act="${k}" style="width:auto" aria-label="Sensor">${L.map(x=>`<option value="${x.s.id}" ${x===cur?'selected':''}>${esc(x.c.n)}</option>`).join('')}</select>`;
+ return `<div class="card"><h3>Analítica: relación entre sensores</h3><div class="row">${sel('corA',a)}<span>frente a</span>${sel('corB',b)}</div>
+ <p style="margin:10px 0 0">Correlación de Pearson en ${DIAS} días: <b>${isFinite(r)?nf(r,2):'—'}</b> · ${!isFinite(r)?'':f>=.7?'relación fuerte':f>=.4?'relación moderada':'relación débil o nula'}${isFinite(r)&&f>=.4?(r>0?': suben y bajan a la vez':': cuando uno sube, el otro baja'):''}.</p>
+ <p class="small mut" style="margin:6px 0 0">Una correlación no demuestra la causa: úsala para formular hipótesis y decidir qué comprobar en campo.</p></div>`}
 
 /* ---------- 3. Rendimiento ---------- */
 function vRend(){const t=T(),id=t.activoId,K=DEMO_KPI[id]||[NaN,NaN,null,'—'],P=DEMO_PRED[id]||[NaN,'—'],H=DEMO_HIST[id]||['Sin historial: activo introducido por el equipo'];const tab=S.tab;
@@ -524,27 +986,28 @@ function rubAvg(n){const r=S.teams[n].pres.rubricas||{};const per=Object.entries
 function vPanel(){return `<div class="sechead"><h2>Panel de equipos</h2><p class="mut" style="margin:0">Los cuatro expedientes en paralelo, bloqueo de secciones y puntuación de la rúbrica.</p></div>
  ${S.mode==='local'?'<p class="note w">Sin conexión con el servidor. Si los equipos trabajan sin conexión, importa aquí los JSON que te entreguen.</p>':'<p class="note i">Conectado al almacenamiento compartido: los datos de los equipos se actualizan en tiempo real.</p>'}
  <div class="card"><h3>Secciones abiertas para los equipos</h3><div class="row">${SECS.filter(s=>s[0]!=='exp').map(([k,l])=>`<label class="row chip" style="gap:6px;padding:6px 10px"><input type="checkbox" data-lock="${k}" ${S.control.bloq?.[k]?'':'checked'} style="width:18px;height:18px">${l}</label>`).join('')}</div><p class="small mut" style="margin:8px 0 0">Desmarca una sección para bloquearla.</p></div>
- <div class="cols4">${IDS().length?'':'<p class="mut">Todavía no ha entrado ningún técnico.</p>'}${IDS().map(n=>{const t=S.teams[n],c=negocio(t),g=firstGap(t),ts=ticketStats(t),r=rubAvg(n);return `<div class="card" style="margin:0"><h3>${esc(t.nombre)}</h3><p class="small mut" style="margin-top:-4px">${esc(t.miembros.join(', ')||'Sin miembros')}</p>
+ <div class="cols4">${IDS().length?'':'<p class="mut">Todavía no ha entrado ningún técnico.</p>'}${IDS().map(n=>{const t=S.teams[n],c=negocio(t),g=firstGap(t),ts=otStats(t),r=rubAvg(n);return `<div class="card" style="margin:0"><h3>${esc(t.nombre)}</h3><p class="small mut" style="margin-top:-4px">${esc(t.miembros.join(', ')||'Sin miembros')}</p>
  <p style="margin:0 0 8px"><b>${esc(t.activo.nombre||'Sin activo')}</b><br><span class="small mut">${esc([t.activo.fab,t.activo.mod].filter(Boolean).join(' ')||'—')}</span></p>
  <table class="small"><tbody>${SECS.filter(s=>s[0]!=='exp').map(([k,l])=>`<tr><td>${l}</td><td><span class="st ${secStatus(t,k)==='l'?'p':secStatus(t,k)}">${ST[secStatus(t,k)==='l'?'p':secStatus(t,k)]}</span></td></tr>`).join('')}
- <tr><td>${ab('LOI')}</td><td class="n">${loiTotal(t)} %</td></tr><tr><td>Presupuesto O&amp;M</td><td class="n">${eur(presupuesto(t))}</td></tr><tr><td>Tickets validados</td><td class="n">${ts.val} · ${ts.pct} % corr.</td></tr>
+ <tr><td>${ab('LOI')}</td><td class="n">${loiTotal(t)} %</td></tr><tr><td>Presupuesto O&amp;M</td><td class="n">${eur(presupuesto(t))}</td></tr><tr><td>Órdenes de trabajo</td><td class="n">${ts.n} · ${ts.abiertas} abiertas · ${eur(ts.coste)}</td></tr>
  <tr><td>Primer gap</td><td>${g?esc(g.cap):'—'}</td></tr><tr><td>Recuperación</td><td class="n">${isFinite(c.payback)?nf(c.payback,1)+' años':'—'}</td></tr>
  <tr><td>Rúbrica equipos</td><td class="n">${isFinite(r.eq)?nf(r.eq,1)+' ('+r.n+')':'—'}</td></tr><tr><td>Rúbrica responsable</td><td class="n">${isFinite(r.resp)?nf(r.resp,1):'—'}</td></tr></tbody></table>
  <div class="row" style="margin-top:10px"><button class="sm" data-view="${n}">Abrir expediente</button><button class="sm" data-expteam="${n}">Exportar</button></div></div>`}).join('')}</div>
  <div class="card" style="margin-top:16px"><h3>Datos</h3><div class="row"><button data-act="exportJson">Exportar todo (JSON)</button><label class="row" style="gap:8px"><span class="small">Importar JSON de un equipo o de todos</span><input type="file" accept="application/json,.json" data-act="importJson" style="width:auto"></label><span class="grow"></span><button data-act="resetAll">Vaciar todos los expedientes</button></div><p class="small mut" id="expMsg"></p></div>`}
 
 /* ================= exportación ================= */
-function expHTML(n){const t=S.teams[n],c=negocio(t),L=loi(t),G=guion(t),ts=ticketStats(t),g=firstGap(t),r=rubAvg(n);
+function expHTML(n){const t=S.teams[n],c=negocio(t),L=loi(t),G=guion(t),ts=otStats(t),g=firstGap(t),r=rubAvg(n);
  const tb=(rows,hd)=>`<table>${hd?`<tr>${hd.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:''}${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
  const f=t.ficha,src=p=>({ia:'IA sin validar',val:'IA validado',user:'Usuario'}[f.src[p]]||'');
  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Expediente OPERA by myO&amp;M · ${esc(t.nombre)}</title><style>body{font:13px/1.5 Arial,sans-serif;color:#13201B;margin:0}main{max-width:900px;margin:0 auto;padding:28px}h1{font-size:22px;margin:0}h2{font-size:16px;border-bottom:2px solid #017D79;padding-bottom:3px;margin:22px 0 8px;break-after:avoid}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #dfe5e1;padding:4px 6px;text-align:left;vertical-align:top}th{background:#D7EBE1}.m{color:#5d6b65}.d{background:#fff6d6;padding:1px 5px;font-size:11px}tr{break-inside:avoid}</style></head><body><main>
  <h1>Expediente OPERA · ${esc(t.nombre)}</h1><p class="m">OPERA by myO&amp;M · Exportado el ${esc(new Date().toLocaleString('es-ES'))}<br>Miembros: ${esc(t.miembros.join(', ')||'—')}</p>
  <h2>Activo</h2>${tb([['Activo',t.activo.nombre],['Ubicación',t.activo.ubic],['Fabricante / modelo',[t.activo.fab,t.activo.mod].filter(Boolean).join(' ')],['Datos de partida',t.activo.datos],['Problema más frecuente',t.activo.problema]])}
- <h2>Jerarquía funcional e hipótesis</h2>${t.activoId?`<p>${esc(ruta('e-'+t.activoId).map(x=>x.n).join(' → '))}</p>`:''}${Object.keys(t.hipotesis||{}).length?tb(Object.entries(t.hipotesis).filter(([,v])=>v).map(([k,v])=>[nombreNodo(k),v]),['Equipo analizado','Hipótesis del equipo']):'<p class="m">Sin hipótesis registradas.</p>'}
+ <h2>Jerarquía funcional e hipótesis</h2>${nodoDe(t)&&JIDX[nodoDe(t)]?`<p>${esc(ruta(nodoDe(t)).map(x=>x.n).join(' → '))}</p>`:''}${Object.keys(t.hipotesis||{}).length?tb(Object.entries(t.hipotesis).filter(([,v])=>v).map(([k,v])=>[nombreNodo(k),v]),['Equipo analizado','Hipótesis del equipo']):'<p class="m">Sin hipótesis registradas.</p>'}
  <h2>1. Ficha del activo (AIM / COBie)</h2><p>LOI global ${loiTotal(t)} % · Presupuesto anual de O&amp;M ${esc(eur(presupuesto(t)))}</p>${tb(L.map(x=>[x.k,x.p+' %','Calidad '+x.q+'/5']),['Sección','Completitud','Calidad'])}
  ${tb([['Component',[f.component.nombre,f.component.serie,f.component.instalacion,f.component.etiqueta].filter(Boolean).join(' · ')],['Type',[f.type.nombre,f.type.categoria,f.type.fab,f.type.mod,f.type.vida&&('vida '+f.type.vida)].filter(Boolean).join(' · ')],['System',[f.system.nombre,f.system.categoria].filter(Boolean).join(' · ')],['Space',[f.space.nombre,f.space.planta].filter(Boolean).join(' · ')],['Garantía',[f.garantia.garante,f.garantia.duracion,f.garantia.inicio].filter(Boolean).join(' · ')],['Jerarquía',['edificio','sistema','subsistema','equipo','componente'].map(k=>f.jer[k]||'…').join(' → ')]],['Hoja','Datos'])}
  ${tb(f.atributos.map((a,i)=>[a.n,a.v,a.u,src('ficha.atributos.'+i)]),['Atributo','Valor','Unidad','Origen'])}${tb(f.jobs.map((j,i)=>[j.t,j.f,j.h,src('ficha.jobs.'+i)]),['Tarea','Veces/año','Horas/vez','Origen'])}${tb(f.repuestos.map((x,i)=>[x.n,x.ref,x.coste,src('ficha.repuestos.'+i)]),['Repuesto','Referencia','Coste anual','Origen'])}
- <h2>2. Bandeja de incidencias (NLP) <span class="d">datos de demostración</span></h2><p>Validados ${ts.val}/${TICKETS.length} · corregidos por el gestor ${ts.pct} %</p>${tb(TICKETS.map(k=>{const r=t.tickets[k.id]||{};return[k.id,k.txt,k.p.join(' · '),r.estado||'pendiente',r.estado==='corregido'?[r.cat,r.sis,r.ubi,r.urg].join(' · '):'',r.motivo||'']}),['Ticket','Texto','Propuesta','Decisión','Corrección','Justificación'])}
+ <h2>2. Incidencias y órdenes de trabajo <span class="d">incidencias de demostración</span></h2><p>OT: ${ts.n} (${ts.abiertas} abiertas) · ${nf(ts.horas,1)} h · ${esc(eur(ts.coste))}</p>${tb(Object.values(t.ots||{}).map(o=>[o.id,o.inc||'—',o.tipo,o.gremio,o.urgencia,o.estado,o.desc||'',(o.materiales||[]).filter(m=>m.n).map(m=>`${m.n}${m.cant?' ×'+m.cant:''}`).join(', '),nf((num(o.horas)||0)*(num(o.operarios)||1),1)+' h',eur(otCoste(o).total),o.creadaPor||'']),['OT','Incidencia','Tipo','Gremio','Urgencia','Estado','Trabajo','Materiales','Horas','Coste','Creada por'])}
+ <h2>Sensores y analítica <span class="d">lecturas simuladas</span></h2>${(()=>{const L=sensoresDe(t);return L.length?tb(L.map(({s,c,A})=>{const dd=t.sens.dec?.[s.id]||{};return[c.n,nf(A.last,c.d??2)+' '+c.u,A.estado,cuando(A),{ot:'OT predictiva',sol:'Solución técnica',umbral:'Revisar umbrales',obs:'Seguir observando'}[dd.accion]||(enRiesgo(A)?'PENDIENTE':'—'),(dd.ot||'')+(dd.motivo?' '+dd.motivo:'')]}),['Sensor','Último valor','Estado','Alarma prevista','Decisión','OT / justificación']):'<p class="m">Sin sensores instalados.</p>'})()}
  <h2>3. Rendimiento <span class="d">KPIs de demostración</span></h2>${tb([['Diagnóstico',t.rend.diag],['Lectura predictiva',t.rend.pred],['Recomendación',t.rend.reco],['Decisión',t.rend.decision],['Motivo',t.rend.motivo]])}
  <h2>4. Auditoría del ecosistema</h2>${tb(AUDIT.flatMap(([cap,cr])=>cr.map(([id,l])=>[cap,l,t.audit[id]||'—',t.auditNotas[id]||''])),['Capa','Criterio','Estado','Evidencia'])}<p><b>Primer gap crítico:</b> ${g?esc(g.cap+' · '+g.l):'ninguno marcado'}</p>
  <h2>5. Caso de negocio</h2>${tb([['Coste del problema hoy',eur(c.problema)+'/año'],['Inversión total',eur(c.inv)],...HOR.map(([h,l])=>[l,eur(c.porH[h])]),['Ahorro esperado',eur(c.ahorro)+'/año'],['Plazo de recuperación',isFinite(c.payback)?nf(c.payback,1)+' años':'no calculable'],['Conocimiento y decisiones',t.negocio.conocimiento],['Plan B',t.negocio.planB]])}
@@ -577,26 +1040,41 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   const ape=$('#lApe').value.trim(),email=$('#lMail').value.trim().toLowerCase();
   if(!ape){err.textContent='Escribe tus apellidos.';$('#lApe').focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Escribe un email válido.';$('#lMail').focus();return}
-  entrar(f,{team:idTecnico(email),name:name+' '+ape,email,curso,clave:''});return}
- if(f.id==='fPropio'){const nom=$('#pNom').value.trim();if(!nom){$('#pErr').textContent='Indica el nombre del activo.';return}
-  const t=T();t.activoId='';t.activo={nombre:nom,ubic:$('#pUb').value.trim(),fab:$('#pFab').value.trim(),mod:$('#pMod').value.trim(),problema:$('#pPro').value.trim(),datos:''};initFicha(t);touch(t.n);render();return}
+  entrar(f,{team:idTecnico(email),name:name+' '+ape,nombre:name,apellidos:ape,email,curso,clave:''});return}
+ if(f.id==='fSens'){const v=id=>$('#'+id).value.trim();const n=v('sN'),b=num(v('sB')),av=num(v('sAv')),al=num(v('sAl'));
+  if(!n||![b,av,al].every(isFinite)){$('#sErr').textContent='Indica el nombre, el valor normal y los dos umbrales.';return}
+  if(!((av>b&&al>av)||(av<b&&al<av))){$('#sErr').textContent='El aviso debe estar entre el valor normal y la alarma.';return}
+  const t=T();t.sens=t.sens||{lista:[],dec:{},seq:0};t.sens.seq=(t.sens.seq||0)+1;t.sens.lista.push({id:'s'+t.sens.seq,propio:1,n,u:v('sU'),base:b,av,al,fallo:v('sF')});touch(t.n);render();return}
+ if(f.id==='fJer'){const o=JIDX[S.jerSel||'edif'],tipo=o&&HIJO[o.n.t],nom=$('#jNom').value.trim().replace(/\s+/g,' ').slice(0,90),t=T();if(!tipo||!S.teams[t.n])return;
+  if(!nom){$('#jErr').textContent='Escribe el nombre.';$('#jNom').focus();return}
+  if((o.n.h||[]).some(c=>c.n.toLowerCase()===nom.toLowerCase())){$('#jErr').textContent='Ya existe un elemento con ese nombre en este nivel.';return}
+  const id='x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);t.jerExtra=t.jerExtra||[];t.jerExtra.push({id,padre:o.n.id,t:tipo,n:nom,clase:$('#jCla')?.value||'',por:firma(),cuando:new Date().toISOString()});
+  touch(t.n);jerSync();S.jerSel=id;S.jerAbiertos.add(o.n.id);render();toast(`${tipo} añadido a la jerarquía`);return}
  if(f.dataset.q){const inp=f.querySelector('input'),txt=inp.value.trim();if(!txt)return;const tt=S.teams[f.dataset.q];tt.pres.preguntas.push({de:isResp()?'Responsable':S.teams[S.user.team].nombre+' · '+S.user.name,texto:txt.slice(0,500)});touch(tt.n);inp.value='';toast('Pregunta enviada a '+tt.nombre);render()}});
-async function entrar(f,{team,name,email,curso,clave}){const err=$('#lErr'),b=f.querySelector('button[type=submit]');b.disabled=true;err.textContent='Comprobando…';
+async function entrar(f,{team,name,nombre,apellidos,email,curso,clave}){const err=$('#lErr'),b=f.querySelector('button[type=submit]');b.disabled=true;err.textContent='Comprobando…';
  const previo=S.ses?.curso;S.ses={curso,resp:clave||''};
- try{const{r,j}=await api('/entrar',{method:'POST',body:JSON.stringify({rol:team==='resp'?'resp':'eq'})});
+ let usuario=null;
+ try{const{r,j}=await api('/entrar',{method:'POST',body:JSON.stringify(team==='resp'?{rol:'resp'}:{rol:'eq',email,nombre,apellidos})});
   if(!r.ok){S.ses=null;err.textContent=j?.error?.message||'No se ha podido entrar.';b.disabled=false;return}
-  S.ia=!!j.ia}
+  S.ia=!!j.ia;usuario=j.usuario||null;if(j.expediente)team=j.expediente}
  catch(x){S.ses=null;err.textContent='No hay conexión con el servidor. Inténtalo de nuevo.';b.disabled=false;return}
  if(previo!==curso){S.teams={};S.control={bloq:{}};S.ver={};S.base={};dirty.clear()} // otro curso: no mezclar datos
  try{localStorage.setItem('opera.sesion',JSON.stringify(S.ses))}catch(x){}
- S.mode='local';S.user=team==='resp'?{role:'resp',name}:{role:'eq',team,name,email};await initDb(); // primero se lee lo que ya hay en el servidor
+ S.mode='local';S.user=team==='resp'?{role:'resp',name}:{role:'eq',team,name,nombre,apellidos,email,codigo:usuario?.codigo||''};await initDb(); // primero se lee lo que ya hay en el servidor
  if(team==='resp'){S.sec='panel'}
- else{if(!S.teams[team])S.teams[team]=nuevoEquipo(team,name);const t=S.teams[team];S.jerSel=t.activoId?'e-'+t.activoId:'edif';if(t.nombre!==name||t.email!==email||!t.miembros.includes(name)){t.nombre=name;t.email=email;if(!t.miembros.includes(name))t.miembros.push(name);touch(team)}S.sec='ficha'}
+ else{if(!S.teams[team])S.teams[team]=nuevoEquipo(team,name);const t=S.teams[team];S.jerSel=t.activoId?'e-'+t.activoId:'edif';if(t.nombre!==name||t.email!==email||!t.miembros.includes(name)){t.nombre=name;t.email=email;if(!t.miembros.includes(name))t.miembros.push(name);touch(team)}S.sec='jer';if(t.activoId)ruta('e-'+t.activoId).forEach(x=>S.jerAbiertos.add(x.id))}
  try{localStorage.setItem('opera.user',JSON.stringify(S.user))}catch(x){}render()}
 function initFicha(t){const a=t.activo,f=t.ficha;f.input={nombre:a.nombre,fab:a.fab,mod:a.mod};f.type.fab=a.fab;f.type.mod=a.mod;f.space.nombre=a.ubic;f.system.nombre=ACTIVOS.find(x=>x.id===t.activoId)?.sistema||'';f.jer.sistema=f.system.nombre;f.jer.equipo=a.nombre;
  ['input.nombre','input.fab','input.mod','type.fab','type.mod','space.nombre','system.nombre','jer.sistema','jer.equipo'].forEach(p=>{if(filled(get(f,p)))f.src['ficha.'+p]='user'})}
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='team'){const k=$('#lKeyW');if(k)k.hidden=t.value!=='resp'}
  if(t.dataset.lock){S.control.bloq=S.control.bloq||{};S.control.bloq[t.dataset.lock]=!t.checked;saveControl();render()}
+ if(t.dataset.act==='v3modo'||t.dataset.act==='v3planta'){V3[t.dataset.act==='v3modo'?'modo':'planta']=t.value;render();return}
+ if(t.dataset.act==='corA'||t.dataset.act==='corB'){S[t.dataset.act]=t.value;render();return}
+ if(t.dataset.act==='amb'){S.amb=t.value;S.calD=null;S.otSel=null;render();return}
+ if(t.dataset.act==='calG'){S.calG=t.value;render();return}
+ if(t.dataset.act==='otF'){S.otF[t.dataset.k]=t.value;render();return}
+ if(t.dataset.act==='dashP'){S.dashP=t.value;S.dashN=25;render();return}
+ if(t.dataset.act==='miActivo'){const tt=T();cambiarActivo(tt,t.value);S.otSel=null;touch(tt.n);render();return}
  if(t.dataset.act==='viewTeam'){S.viewTeam=t.value;render()}
  if(t.dataset.act==='importJson'&&t.files?.[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);const list=d.teams?Object.values(d.teams):[d];let c=0;list.forEach(x=>{if(x&&x.n!=null&&x.n!=='-'){S.teams[x.n]=Object.assign(nuevoEquipo(x.n),x);touch(x.n);c++}});$('#expMsg').textContent=c?`Importados ${c} expediente(s).`:'El archivo no contiene expedientes de OPERA.';render()}catch(x){$('#expMsg').textContent='No se pudo leer el archivo JSON.'}};fr.readAsText(t.files[0])}
  if(t.dataset.b&&(t.tagName==='SELECT'||t.type==='radio'))bind(t)});
@@ -605,15 +1083,21 @@ function bind(el){const p=el.dataset.b,t=T();setp(t,p,el.value);
  touch(t.n);refreshLight(el)}
 function refreshLight(el){/* recalcula indicadores sin perder el foco */const sel=el.id?'#'+CSS.escape(el.id):null;const pos=el.selectionStart;clearTimeout(refreshLight.t);refreshLight.t=setTimeout(()=>{const a=document.activeElement;const id=a?.id,dsb=a?.dataset?.b,dst=a?.dataset?.tb,ps=a?.selectionStart;render();const n=id?document.getElementById(id):dsb?document.querySelector(`[data-b="${CSS.escape(dsb)}"]`):dst?document.querySelector(`[data-tb="${CSS.escape(dst)}"]`):null;if(n){n.focus();try{if(ps!=null)n.setSelectionRange(ps,ps)}catch(x){}}},450)}
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset.b&&el.tagName!=='SELECT'&&el.type!=='radio')bind(el);
+ if(el.dataset.smot){const t=T();t.sens.dec=t.sens.dec||{};(t.sens.dec[el.dataset.smot]=t.sens.dec[el.dataset.smot]||{}).motivo=el.value;touch(t.n)}
+ if(el.dataset.ot||el.dataset.otm){const[id,...r]=(el.dataset.ot||el.dataset.otm).split('.');const L=buscarOT(id),o=L?.o,t=L?.d;if(!o)return;o.modPor=firma();if(el.dataset.ot){o[r[0]]=el.value;if(r[0]==='estado')o.cerrada=el.value==='Cerrada'?new Date().toISOString():''}else{o.materiales[+r[0]][r[1]]=el.value}touch(t.n);if(el.tagName==='SELECT')render();else refreshLight(el)}
  if(el.dataset.tb){const[id,k]=el.dataset.tb.split('.');const t=T();t.tickets[id]=t.tickets[id]||{};t.tickets[id][k]=el.value;touch(t.n);refreshLight(el)}
  if(el.dataset.hip){const t=T();t.hipotesis=t.hipotesis||{};t.hipotesis[el.dataset.hip]=el.value;touch(t.n)}
  if(el.dataset.rub){const[n,k]=el.dataset.rub.split('.');const me=isResp()?'resp':ck(S.user.team);const tt=S.teams[n];tt.pres.rubricas=tt.pres.rubricas||{};tt.pres.rubricas[me]=tt.pres.rubricas[me]||{};let v=num(el.value);if(isFinite(v))v=Math.max(0,Math.min(10,v));tt.pres.rubricas[me][k]=el.value.trim()===''?'':String(v);touch(tt.n);refreshLight(el)}});
 let tmI=null;function tick(){const tm=S.timer;if(!tm.run)return;tm.left=Math.max(0,tm.left-1);const e=$('#tmr');if(e){e.textContent=fmtT(tm.left);e.classList.toggle('warn',tm.left<=60)}if(tm.left===0){tm.run=false;clearInterval(tmI);toast(tm.phase==='pres'?'Fin de los 10 minutos de presentación':'Fin del turno de preguntas');render()}}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
- if(d.sec){S.sec=d.sec;render();scrollTo({top:0});return}
- if(d.jer){S.jerSel=d.jer;S.pista=null;render();return}
+ if(d.sec){S.sec=d.sec;if(d.sec==='yo'||d.sec==='usuarios')cargar(d.sec);render();scrollTo({top:0});return}
+ if(d.edif){S.edif=d.edif;try{localStorage.setItem('opera.edif',d.edif)}catch(x){}render();scrollTo({top:0});return}
+ if(d.act==='cartera'){S.edif=null;try{localStorage.removeItem('opera.edif')}catch(x){}render();scrollTo({top:0});return}
+ if(d.act==='jerTodo'){S.jerTodo=true;render();return}
+ if(d.act==='jerNada'){S.jerTodo=false;S.jerAbiertos.clear();render();return}
+ if(d.jer){if(d.go)S.sec=d.go;S.jerSel=d.jer;S.pista=null;ruta(d.jer).forEach(x=>S.jerAbiertos.add(x.id));render();return}
  if(d.pista){S.pista=S.pista===d.pista?null:d.pista;render();return}
- if(d.elegir){const a=ACTIVOS.find(x=>x.id===d.elegir),t=T();if(t.activoId!==a.id){t.activoId=a.id;t.activo={nombre:a.nombre,ubic:a.ubic,fab:a.fab,mod:a.mod,problema:'',datos:a.datos};initFicha(t);const p=ruta('e-'+a.id);const f=t.ficha;f.jer.sistema=p.find(x=>x.t==='Sistema')?.n||f.jer.sistema;f.jer.subsistema=p.find(x=>x.t==='Subsistema')?.n||'';f.jer.equipo=p.find(x=>x.t==='Equipo')?.n||a.nombre;['jer.sistema','jer.subsistema','jer.equipo'].forEach(k=>f.src['ficha.'+k]='user');touch(t.n)}S.sec='ficha';render();scrollTo({top:0});return}
+ if(d.elegir){const n=JIDX[d.elegir]?.n,t=T();if(!n)return;S.otSel=null;if(cambiarActivo(t,n.id)){const a=n.asset?ACTIVOS.find(x=>x.id===n.asset):null;const nm=n.n.split(' · ');t.activoId=a?a.id:'';t.activo=a?{nombre:a.nombre,ubic:a.ubic,fab:a.fab,mod:a.mod,problema:'',datos:a.datos}:{nombre:nm[0],ubic:nm.slice(1).join(' · '),fab:'',mod:'',problema:'',datos:''};initFicha(t);const p=ruta(n.id);const f=t.ficha;f.jer.sistema=p.find(x=>x.t==='Sistema')?.n||f.jer.sistema;f.jer.subsistema=p.find(x=>x.t==='Subsistema')?.n||'';f.jer.equipo=p.find(x=>x.t==='Equipo')?.n||t.activo.nombre;['jer.sistema','jer.subsistema','jer.equipo'].forEach(k=>f.src['ficha.'+k]='user');touch(t.n)}S.sec='ficha';render();scrollTo({top:0});return}
  if(d.pick){const a=ACTIVOS.find(x=>x.id===d.pick),t=T();t.activoId=a.id;t.activo={nombre:a.nombre,ubic:a.ubic,fab:a.fab,mod:a.mod,problema:'',datos:a.datos};initFicha(t);touch(t.n);render();return}
  if(d.act==='logout'){if(dirty.size)await flush();S.user=null;S.ses=S.ses?{curso:S.ses.curso,resp:''}:null;clearInterval(syncI);try{localStorage.removeItem('opera.user');localStorage.setItem('opera.sesion',JSON.stringify(S.ses))}catch(x){}render();return}
  if(d.act==='genIA'){genIA();return}
@@ -625,6 +1109,32 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(d.add){if(ro('ficha'))return;const t=T();t.ficha[d.add].push({});touch(t.n);render();return}
  if(d.del){const[k,i]=d.del.split('.');const t=T();t.ficha[k].splice(+i,1);const src={};Object.entries(t.ficha.src).forEach(([p,v])=>{const m=p.match(new RegExp(`^ficha\\.${k}\\.(\\d+)$`));if(!m)src[p]=v;else if(+m[1]<+i)src[p]=v;else if(+m[1]>+i)src[`ficha.${k}.${m[1]-1}`]=v});t.ficha.src=src;touch(t.n);render();return}
  if(d.src){const t=T();if(t.ficha.src[d.src]==='ia'){t.ficha.src[d.src]='val';touch(t.n);render()}return}
+ if(d.genot!=null){const t=T(),k=TICKETS.find(x=>x.id===d.genot);const id=nuevaOT(t,k?{inc:k.id,nodo:k.nodo,tipo:'Correctivo',gremio:GREMIO_DE[k.p[0]]||'Mantenimiento general',urgencia:k.p[3],desc:k.txt}:{tipo:'Preventivo',urgencia:'Baja'});
+  S.otSel=id;touch(t.n);render();document.getElementById('otCard')?.scrollIntoView({block:'start'});return}
+ if(d.sadd){const t=T();t.sens=t.sens||{lista:[],dec:{},seq:0};t.sens.seq=(t.sens.seq||0)+1;t.sens.lista.push({id:'s'+t.sens.seq,cat:d.sadd});touch(t.n);render();return}
+ if(d.sdel){const t=T();t.sens.lista=t.sens.lista.filter(x=>x.id!==d.sdel);if(t.sens.dec)delete t.sens.dec[d.sdel];touch(t.n);render();return}
+ if(d.sdec){const[sid,acc]=d.sdec.split('.');const t=T();t.sens.dec=t.sens.dec||{};const dec=t.sens.dec[sid]=t.sens.dec[sid]||{};dec.accion=acc;
+  if(acc==='ot'&&!(dec.ot&&t.ots?.[dec.ot])){const x=sensoresDe(t).find(z=>z.s.id===sid);if(x){const{c,A}=x;dec.ot=nuevaOT(t,{tipo:'Predictivo',sensor:c.n,gremio:GREMIO_CLASE[JIDX[nodoDe(t)]?.n?.clase]||'Mantenimiento general',urgencia:A.estado==='alarma'?'Alta':A.estado==='aviso'?'Media':'Baja',
+   desc:`Predictivo · ${c.n}: ${nf(A.last,c.d??2)} ${c.u}, tendencia ${A.pend>=0?'+':''}${nf(A.pend*30,c.d??2)} ${c.u}/mes, alarma ${cuando(A)}. Revisar: ${c.fallo}.${c.sol?' Propuesta: '+c.sol:''}`});toast('Creada '+dec.ot+' en Incidencias y órdenes de trabajo')}}
+  touch(t.n);render();return}
+ if(d.act==='v3inicio'){V3.inicio?.();return}
+ if(d.amb!=null){S.amb=JIDX[d.amb]?d.amb:'edif';S.calD=null;S.otSel=null;if(d.go)S.sec=d.go;render();if(d.go)scrollTo({top:0});return}
+ if(d.calv){S.calV=d.calv;render();return}
+ if(d.calm!=null){if(d.calm==='0'){const h=new Date();S.calY=h.getFullYear();S.calM=h.getMonth()}else{const x=S.calM+ +d.calm;S.calY+=Math.floor(x/12);S.calM=(x%12+12)%12}S.calD=null;render();return}
+ if(d.caly){S.calY+= +d.caly;S.calD=null;render();return}
+ if(d.calmes!=null){S.calM=+d.calmes;S.calV='mes';S.calD=null;render();return}
+ if(d.cald!=null){S.calD=d.cald&&S.calD!==d.cald?d.cald:null;render();return}
+ if(d.calot){const t=T();if(!S.teams[t.n]){toast('Elige primero un expediente.');return}const[eq,,f]=d.calot.split('|');const o=ocurrencias(eq,+f.slice(0,4)).find(x=>x.id===d.calot);if(!o||todasOTs().some(x=>x.o.prog===o.id))return;
+  const id=nuevaOT(t,{tipo:'Preventivo',prog:o.id,fechaProg:o.f,nodo:o.nodo,gremio:o.gremio,urgencia:'Baja',desc:`${o.tarea} · programada para el ${fd(o.f)} (${o.origen})`,horas:String(o.h),tarifa:String(o.tarifa)},contenedorOT(t,o.nodo));touch(t.n);toast('Creada '+id);render();return}
+ if(d.genotinc){const t=T(),k=TICKETS.find(x=>x.id===d.genotinc);if(!k||!S.teams[t.n])return;const id=nuevaOT(t,{inc:k.id,nodo:k.nodo,tipo:'Correctivo',gremio:GREMIO_DE[k.p[0]]||'Mantenimiento general',urgencia:k.p[3],desc:k.txt},contenedorOT(t,equipoDe(k.nodo)));
+  S.otSel=id;touch(t.n);render();document.getElementById('otCard')?.scrollIntoView({block:'start'});return}
+ if(d.jerdel){const t=T();t.jerExtra=(t.jerExtra||[]).filter(x=>x.id!==d.jerdel);S.jerSel=JIDX[d.jerdel]?.par.at(-1)?.id||'edif';touch(t.n);render();return}
+ if(d.act==='dashMas'){S.dashN=(S.dashN||25)+50;render();return}
+ if(d.act==='sensCsv'){const t=T(),L=sensoresDe(t);const nf2=x=>String(x).replace('.',',');const csv=['Fecha;'+L.map(x=>`${x.c.n} (${x.c.u})`).join(';'),...Array.from({length:DIAS},(_,i)=>fechaDia(i).toISOString().slice(0,10)+';'+L.map(x=>nf2(x.v[i])).join(';'))].join('\r\n');saveFile(`Sensores-${slug(t.activo.nombre)}.csv`,'\ufeff'+csv,'text/csv');return}
+ if(d.otsel!=null){S.otSel=d.otsel||null;if(d.go)S.sec=d.go;render();if(S.otSel)document.getElementById('otCard')?.scrollIntoView({block:'start'});return}
+ if(d.otadd){const L=buscarOT(d.otadd);if(!L)return;L.o.materiales.push({n:'',ref:'',cant:'1',pu:''});L.o.modPor=firma();touch(L.d.n);render();return}
+ if(d.otdel){const[id,i]=d.otdel.split('.');const L=buscarOT(id);if(!L)return;L.o.materiales.splice(+i,1);L.o.modPor=firma();touch(L.d.n);render();return}
+ if(d.otborrar){if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Pulsa otra vez para eliminar';setTimeout(()=>{b.dataset.confirm='';b.textContent='Eliminar OT'},4000);return}const L=buscarOT(d.otborrar);if(!L)return;if(!isResp()&&!String(L.o.creadaPor||'').startsWith(S.user?.codigo||'·')){toast('Solo quien creó la OT o la responsable pueden eliminarla.');return}delete L.cont[d.otborrar];S.otSel=null;touch(L.d.n);render();return}
  if(d.tka){const id=b.closest('[data-tk]').dataset.tk,t=T();t.tickets[id]=Object.assign(t.tickets[id]||{},{estado:d.tka});if(d.tka==='corregido'){const p=TICKETS.find(x=>x.id===id).p;const r=t.tickets[id];r.cat=r.cat||p[0];r.sis=r.sis??p[1];r.ubi=r.ubi??p[2];r.urg=r.urg||p[3]}touch(t.n);render();return}
  if(d.abc){const t=T();t.audit[d.abc]=t.audit[d.abc]===d.v?'':d.v;touch(t.n);render();return}
  if(d.tab){S.tab=d.tab;render();return}
@@ -633,7 +1143,8 @@ addEventListener('beforeunload',()=>{if(dirty.size)flush()});
 
 render();
 initDb().then(()=>softRender());
-if(S.ses?.curso&&S.user)api('/entrar',{method:'POST',body:JSON.stringify({rol:isResp()?'resp':'eq'})}).then(({r,j})=>{if(r.status===401){S.user=null;S.ses={curso:'',resp:''};clearInterval(syncI);render()}else if(r.ok){S.ia=!!j.ia;softRender()}}).catch(()=>{});
+if(S.user&&!isResp()&&!S.user.nombre){S.user=null;try{localStorage.removeItem('opera.user')}catch(e){}} // sesión de una versión anterior: pedir los datos de nuevo
+if(S.ses?.curso&&S.user)api('/entrar',{method:'POST',body:JSON.stringify(isResp()?{rol:'resp'}:{rol:'eq',email:S.user.email,nombre:S.user.nombre,apellidos:S.user.apellidos})}).then(({r,j})=>{if(j?.usuario){S.user.codigo=j.usuario.codigo;try{localStorage.setItem('opera.user',JSON.stringify(S.user))}catch(e){}}if(r.status===401||r.status===400){S.user=null;S.ses={curso:'',resp:''};clearInterval(syncI);render()}else if(r.ok){S.ia=!!j.ia;softRender()}}).catch(()=>{});
 })();
 </script>
 </body>
