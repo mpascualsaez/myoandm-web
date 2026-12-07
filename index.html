@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El edificio no se opera solo · O&amp;M con BIM — myoandm.es</title>
-<meta name="description" content="Operación y mantenimiento de edificios con datos BIM, COBie y gemelos digitales. Próximo libro «El edificio no se opera solo» y aplicación Suite O&M, COBie y Gemelo Digital.">
+<meta name="description" content="Operación y mantenimiento de edificios con datos BIM, COBie y gemelos digitales. Próximo libro «El edificio no se opera solo» y aplicación OPERA de operación inteligente de activos.">
 <link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#0A183D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@ a{color:var(--cu2)}.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
 .soon{display:inline-block;margin-top:16px;font-size:14px;color:#c7d0e4;border:1px solid #2d4378;border-radius:20px;padding:6px 14px;text-decoration:none}a.soon:hover{border-color:#5fd0c9;color:#fff}
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{padding-top:100px}.top nav a:not(.cta){display:none}}
 </style>
-<header class="top"><div class="wrap"><a class="logo" href="#" aria-label="my O&amp;M · inicio"><img src="assets/logo-claro.png" srcset="assets/logo-claro.png 1x" alt="my O&amp;M" width="150" height="44" style="display:block;height:46px;width:auto"></a><nav><a href="#oym">O&amp;M con BIM</a><a href="#libro">El libro</a><a href="#interes">Avísame</a><a href="#app">La aplicación</a><a href="#opera">OPERA</a><a href="#autora">La autora</a><a class="cta" href="#acceso">Acceder</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="#" aria-label="my O&amp;M · inicio"><img src="assets/logo-claro.png" srcset="assets/logo-claro.png 1x" alt="my O&amp;M" width="150" height="44" style="display:block;height:46px;width:auto"></a><nav><a href="#oym">O&amp;M con BIM</a><a href="#libro">El libro</a><a href="#interes">Avísame</a><a href="#opera">La aplicación</a><a href="#autora">La autora</a><a class="cta" href="opera/">Acceder</a></nav></div></header>
 
 <section class="hero">
  <div class="wrap">
@@ -51,7 +51,7 @@ a{color:var(--cu2)}.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
    <div class="kick">Operación y mantenimiento de edificios</div>
    <h1>El edificio no se entrega con el modelo. Se entrega con sus datos.</h1>
    <p class="lead">Llevar la información BIM hasta mantenimiento, con COBie, GMAO y gemelos digitales, es lo que convierte un proyecto en un activo que se puede operar, presupuestar y mejorar.</p>
-   <div class="btns"><a class="btn p" href="#libro">Conocer el libro</a><a class="btn s" href="#acceso">Acceder a la aplicación</a></div>
+   <div class="btns"><a class="btn p" href="#libro">Conocer el libro</a><a class="btn s" href="#opera">Acceder a la aplicación</a></div>
   </div>
   <div class="book">
    <div>
@@ -146,50 +146,26 @@ ol.toc li::before{content:counter(c,decimal-leading-zero);font-family:Archivo;fo
  </form>
 </div></section>
 
-<style>
-.app{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:start}
-ul.feat{padding:0;margin:18px 0 0;list-style:none}ul.feat li{padding:10px 0 10px 28px;border-bottom:1px solid var(--line);position:relative}ul.feat li::before{content:"";position:absolute;left:2px;top:19px;width:12px;height:2px;background:var(--cu)}
-.access{background:var(--deep);color:#eef3f5;border-radius:12px;padding:30px;scroll-margin-top:24px}
-.access label{display:block;font-weight:600;margin:16px 0 6px}
-.access input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:8px;border:1px solid #2d4378;background:#081333;color:#fff;letter-spacing:1px;text-transform:uppercase}
-.access input:focus-visible,.btn:focus-visible{outline:3px solid #5fd0c9;outline-offset:2px}
-.access .err{color:#9ee6e0;min-height:1.4em;margin:8px 0 0;font-size:15px}
-.access .btn{width:100%;justify-content:center;margin-top:14px}
-@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band" id="app"><div class="wrap app">
- <div>
-  <h2>La aplicación: Suite O&amp;M, COBie y Gemelo Digital</h2>
-  <p class="mut">Una herramienta de trabajo para preparar los datos de un activo y evaluar su integración con BIM, GMAO, BMS y ERP. Parte del tipo de equipo, su fabricante y su contexto, y nunca inventa datos: lo que no se sabe queda pendiente de verificar.</p>
-  <ul class="feat">
-   <li>Hojas COBie editables con validación de relaciones y origen de cada dato</li>
-   <li>Plan de mantenimiento con tareas, horas, perfiles profesionales y costes</li>
-   <li>Incidencias potenciales y sensores que ayudarían a detectarlas</li>
-   <li>Matriz de preparación para gemelo digital con semáforo de brechas</li>
-   <li>Proyección del coste total de propiedad con escenarios</li>
-   <li>Cuatro informes HTML descargables e imprimibles</li>
-  </ul>
- </div>
- <form class="access" id="acceso" novalidate>
-  <h3 style="color:#fff">Acceso con código</h3>
-  <p style="color:#c7d0e4;margin:0">La aplicación está disponible para participantes de las formaciones con el código facilitado.</p>
-  <label for="code">Código de acceso</label>
-  <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-  <p class="err" id="err" role="alert"></p>
-  <button class="btn p" type="submit">Entrar en la aplicación</button>
- </form>
-</div></section>
 
 <style>
+ul.feat{padding:0;margin:18px 0 0;list-style:none}ul.feat li{padding:10px 0 10px 28px;border-bottom:1px solid var(--line);position:relative}ul.feat li::before{content:"";position:absolute;left:2px;top:19px;width:12px;height:2px;background:var(--cu)}
 .opera{background:var(--card);border-block:1px solid var(--line)}
-.opera .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center}
+.opera .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:start}
 .opera .box{background:#13201B;color:#e4ece8;border-radius:12px;padding:30px}.opera .box b{color:#7fc4a4}
 @media(max-width:820px){.opera .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band opera" id="opera"><div class="wrap">
  <div>
-  <h2>OPERA: operación inteligente de activos</h2>
+  <h2>La aplicación: OPERA</h2>
   <p class="mut">Una plataforma de gestión de activos para trabajar en equipo sobre un edificio: ficha COBie de cada activo, bandeja de incidencias, KPIs de rendimiento, auditoría del ecosistema digital, caso de negocio y gobernanza del dato. Lo que escribe un miembro del equipo lo ven los demás al momento, y la responsable sigue todos los expedientes en paralelo.</p>
+  <ul class="feat">
+   <li>Ficha COBie del activo con nivel de información y origen de cada dato</li>
+   <li>Jerarquía funcional: edificio, sistema, subsistema, equipo y componente</li>
+   <li>Bandeja de incidencias con clasificación asistida</li>
+   <li>KPIs de rendimiento y lectura predictiva</li>
+   <li>Caso de negocio con inversión, ahorro y plazo de recuperación</li>
+   <li>Expediente descargable e imprimible</li>
+  </ul>
  </div>
  <div class="box">
   <h3 style="color:#fff">OPERA<b>.</b> Operación inteligente de activos</h3>
@@ -223,16 +199,14 @@ ul.feat{padding:0;margin:18px 0 0;list-style:none}ul.feat li{padding:10px 0 10px
 </div></section>
 
 <style>
+.normai{display:inline-flex;align-items:center;gap:10px;background:#0d1512;color:#cfdcd5;border-radius:8px;padding:8px 14px;text-decoration:none;font-size:14px}.normai:hover{background:#1c2e27}.normai img{height:22px;width:auto;display:block}
 footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-size:15px}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}@media (prefers-color-scheme:dark){.flogo{content:url(assets/logo-claro.png)}}
 </style>
-<footer><div class="wrap"><img src="assets/logo.png" alt="my O&amp;M" style="height:30px;width:auto" class="flogo"><span>© <span id="y"></span> María Pascual Sáez · myoandm.es · <a href="https://www.linkedin.com/in/mar%C3%ADa-pascual-s%C3%A1ez/" target="_blank" rel="noopener">LinkedIn</a></span></div></footer>
+<footer><div class="wrap"><img src="assets/logo.png" alt="my O&amp;M" style="height:30px;width:auto" class="flogo"><a class="normai" href="https://normai.es/colaboradores" target="_blank" rel="noopener"><span>Colaboradora de</span><img src="assets/normai-logo.png" alt="NORMAI" width="97" height="22"></a><span>© <span id="y"></span> María Pascual Sáez · myoandm.es · <a href="https://www.linkedin.com/in/mar%C3%ADa-pascual-s%C3%A1ez/" target="_blank" rel="noopener">LinkedIn</a></span></div></footer>
 
 <script>
 {
-  const HASH = 'c2bc14c57832a84c026a2b83d11167bbd2e6ac4ed6dd625cb690de7a4e04f527';
   document.getElementById('y').textContent = new Date().getFullYear();
-  const f = document.getElementById('acceso'), inp = document.getElementById('code'), err = document.getElementById('err');
-  const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, '0')).join('');
   const FORM_URL = 'https://myoandm-ia.mpascualsaez.workers.dev/interes';
   const fi = document.getElementById('fInteres'), msg = document.getElementById('iMsg');
   fi.addEventListener('submit', async (e) => {
@@ -251,19 +225,6 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-siz
     } catch (x) {
       msg.className = 'fmsg full ko'; msg.textContent = x.message === 'Failed to fetch' ? 'No se ha podido enviar. Inténtalo más tarde.' : x.message;
     } finally { b.disabled = false; }
-  });
-  f.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const code = inp.value.trim().toUpperCase();
-    if (!code) { err.textContent = 'Escribe el código de acceso.'; inp.focus(); return; }
-    if ((await sha(code)) !== HASH) { err.textContent = 'El código no es correcto.'; inp.select(); return; }
-    try {
-      localStorage.setItem('myoandm.acceso', HASH);
-      const ai = JSON.parse(sessionStorage.getItem('suiteOM.ai') || '{}');
-      sessionStorage.setItem('suiteOM.ai', JSON.stringify({ ...ai, code }));
-      localStorage.setItem('myoandm.codigo', code);
-    } catch (x) {}
-    location.href = './app/';
   });
 }
 </script>
