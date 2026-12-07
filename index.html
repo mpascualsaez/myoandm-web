@@ -39,10 +39,10 @@ a{color:var(--cu2)}.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
 .book{perspective:1400px;display:flex;justify-content:center}
 .book .cov{width:min(340px,78vw);aspect-ratio:2/3;transform:rotateY(-14deg) rotateX(2deg);box-shadow:-2px 0 0 #0a1d28,18px 26px 50px rgb(0 0 0/.45),inset 6px 0 10px rgb(0 0 0/.35);border-radius:3px 6px 6px 3px;overflow:hidden;transition:transform .6s ease}
 .book:hover .cov{transform:rotateY(-4deg)}.book svg{display:block;width:100%;height:100%}
-.soon{display:inline-block;margin-top:16px;font-size:14px;color:#c9d7de;border:1px solid #3b6176;border-radius:20px;padding:4px 12px}
+.soon{display:inline-block;margin-top:16px;font-size:14px;color:#c9d7de;border:1px solid #3b6176;border-radius:20px;padding:6px 14px;text-decoration:none}a.soon:hover{border-color:#e0a06c;color:#fff}
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{padding-top:100px}.top nav a:not(.cta){display:none}}
 </style>
-<header class="top"><div class="wrap"><a class="logo" href="#">my<span>O&amp;M</span></a><nav><a href="#oym">O&amp;M con BIM</a><a href="#libro">El libro</a><a href="#app">La aplicación</a><a class="cta" href="#acceso">Acceder</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="#">my<span>O&amp;M</span></a><nav><a href="#oym">O&amp;M con BIM</a><a href="#libro">El libro</a><a href="#interes">Avísame</a><a href="#app">La aplicación</a><a class="cta" href="#acceso">Acceder</a></nav></div></header>
 
 <section class="hero">
  <div class="wrap">
@@ -87,7 +87,7 @@ a{color:var(--cu2)}.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
      <text x="40" y="586" font-family="Archivo,Arial,sans-serif" font-size="15" font-weight="600" fill="#ffffff">María Pascual Sáez</text>
     </svg>
    </div>
-   <div style="text-align:center"><span class="soon">Próximamente</span></div>
+   <div style="text-align:center"><a class="soon" href="#interes">Próximamente · Avísame cuando salga</a></div>
    </div>
   </div>
  </div>
@@ -125,7 +125,7 @@ ol.toc li::before{content:counter(c,decimal-leading-zero);font-family:Archivo;fo
   <h2>El libro: <em style="font-style:normal;color:var(--cu2)">O&amp;M con BIM</em></h2>
   <p>Una guía práctica para que la información de proyecto y obra llegue a quien opera y mantiene el edificio: qué pedir, cómo estructurarlo, cómo comprobarlo y cómo convertirlo en planes, presupuestos y decisiones.</p>
   <p class="mut">Pensado para responsables de facility management, ingenierías, propiedades, constructoras y docentes que necesitan pasar del modelo al mantenimiento real.</p>
-  <span class="soon" style="color:var(--mut);border-color:var(--line)">En preparación</span>
+  <a class="btn p" href="#interes" style="margin-top:8px">Próximamente · Quiero que me avises</a>
  </div>
  <div>
   <h3>Índice provisional</h3>
@@ -141,6 +141,36 @@ ol.toc li::before{content:counter(c,decimal-leading-zero);font-family:Archivo;fo
   </ol>
   <p class="tag">Índice orientativo, sujeto a cambios.</p>
  </div>
+</div></section>
+
+<style>
+.int{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:44px;align-items:start}
+.fform{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.fform .full{grid-column:1/-1}.fform label{display:block;font-weight:600;font-size:15px;margin-bottom:5px}
+.fform input,.fform select,.fform textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fform input:focus-visible,.fform select:focus-visible,.fform textarea:focus-visible{outline:3px solid var(--cu);outline-offset:1px}
+.fform .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}.fform .chk input{width:22px;height:22px;flex:none;margin-top:2px}
+.priv{font-size:13.5px;color:var(--mut);line-height:1.5}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fmsg{min-height:1.5em;font-weight:600}.fmsg.ok{color:light-dark(#1f6a4a,#7fd1a8)}.fmsg.ko{color:var(--cu2)}
+@media(max-width:820px){.int,.fform{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="interes" style="scroll-margin-top:10px"><div class="wrap int">
+ <div>
+  <h2>Avísame cuando salga el libro</h2>
+  <p class="mut">Déjanos tus datos y te escribiremos cuando <strong>O&amp;M con BIM</strong> esté disponible. Si nos cuentas tu perfil y qué te interesa, nos ayudas a orientar el contenido.</p>
+ </div>
+ <form class="fform" id="fInteres" novalidate>
+  <div><label for="iNombre">Nombre</label><input id="iNombre" name="nombre" autocomplete="name" maxlength="120"></div>
+  <div><label for="iEmail">Correo electrónico *</label><input id="iEmail" name="email" type="email" autocomplete="email" required maxlength="160"></div>
+  <div><label for="iOrg">Organización</label><input id="iOrg" name="organizacion" autocomplete="organization" maxlength="160"></div>
+  <div><label for="iPerfil">Perfil</label><select id="iPerfil" name="perfil"><option value="">Selecciona</option><option>Facility management / mantenimiento</option><option>Propiedad o gestión de activos</option><option>Ingeniería o arquitectura</option><option>Constructora</option><option>Docente o investigador/a</option><option>Estudiante</option><option>Otro</option></select></div>
+  <div class="full"><label for="iCom">¿Qué te gustaría encontrar en el libro?</label><textarea id="iCom" name="comentario" rows="3" maxlength="1000"></textarea></div>
+  <div class="hp" aria-hidden="true"><label for="iWeb">Web</label><input id="iWeb" name="web" tabindex="-1" autocomplete="off"></div>
+  <label class="chk full" for="iOk"><input type="checkbox" id="iOk" name="consentimiento" required><span>Acepto que se guarden mis datos para avisarme de la publicación del libro y de novedades relacionadas. *</span></label>
+  <p class="priv full">Responsable: María Pascual Sáez. Finalidad: avisarte de la publicación de «O&amp;M con BIM» y novedades relacionadas. Legitimación: tu consentimiento, que puedes retirar en cualquier momento. Los datos se alojan en Cloudflare como proveedor técnico y no se ceden a terceros. Puedes ejercer tus derechos de acceso, rectificación y supresión escribiendo a mpascualsaez@gmail.com.</p>
+  <div class="full"><button class="btn p" type="submit">Quiero que me avises</button></div>
+  <p class="fmsg full" id="iMsg" role="status"></p>
+ </form>
 </div></section>
 
 <style>
@@ -188,6 +218,25 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-siz
   document.getElementById('y').textContent = new Date().getFullYear();
   const f = document.getElementById('acceso'), inp = document.getElementById('code'), err = document.getElementById('err');
   const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const FORM_URL = 'https://myoandm-ia.mpascualsaez.workers.dev/interes';
+  const fi = document.getElementById('fInteres'), msg = document.getElementById('iMsg');
+  fi.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(fi));
+    d.consentimiento = document.getElementById('iOk').checked;
+    msg.className = 'fmsg full ko';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((d.email || '').trim())) { msg.textContent = 'Revisa el correo electrónico.'; document.getElementById('iEmail').focus(); return; }
+    if (!d.consentimiento) { msg.textContent = 'Marca la casilla de consentimiento para poder guardar tus datos.'; return; }
+    const b = fi.querySelector('button'); b.disabled = true; msg.className = 'fmsg full'; msg.textContent = 'Enviando…';
+    try {
+      const r = await fetch(FORM_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j?.error?.message || 'No se ha podido enviar. Inténtalo más tarde.');
+      fi.reset(); msg.className = 'fmsg full ok'; msg.textContent = 'Gracias. Te avisaremos cuando el libro esté disponible.';
+    } catch (x) {
+      msg.className = 'fmsg full ko'; msg.textContent = x.message === 'Failed to fetch' ? 'No se ha podido enviar. Inténtalo más tarde.' : x.message;
+    } finally { b.disabled = false; }
+  });
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const code = inp.value.trim().toUpperCase();
