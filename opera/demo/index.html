@@ -1803,6 +1803,7 @@ document.addEventListener('click',async e=>{if(e.target.matches?.('.otback')){S.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.otVer){S.otVer=null;render()}});
 addEventListener('beforeunload',()=>{if(dirty.size)flush()});
 
+const DEMO_VER='f474ba777ee6';try{if(localStorage.getItem('operademo.ver')!==DEMO_VER){['teams','control','user','edif'].forEach(k=>localStorage.removeItem('operademo.'+k));S.teams={};S.control={bloq:{}};S.user=null;S.edif=null;localStorage.setItem('operademo.ver',DEMO_VER)}}catch(x){}
 if(!IDS().length)seedDemo();
 const METEO={t:null,h:null,hora:'',err:false};
 function vMeteo(){return `<a class="chip meteo" href="https://open-meteo.com/" target="_blank" rel="noopener" title="Referencia exterior en tiempo real: Madrid, datos públicos de Open-Meteo. Se actualiza cada 15 minutos.">Madrid ahora · ${METEO.t==null?(METEO.err?'sin datos':'cargando…'):nf(METEO.t,1)+' °C · '+METEO.h+' % HR'}${METEO.hora?' · '+METEO.hora+' h':''}</a>`}
