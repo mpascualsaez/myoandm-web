@@ -557,10 +557,10 @@ const ICO={tec:SV('<circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5
 // Aviso rojo cuando un sensor entra en alarma (o salta una alerta combinada): lleva directo al sensor.
 function alertasSensor(){const D=isResp()?DOCS():[T()].filter(t=>t&&t!==VACIO),out=[];
  D.forEach(d=>misActivos(d).forEach(([k])=>{const a=datosActivo(d,k);if(!a?.sens?.lista?.length)return;
-  a.sens.lista.forEach(s=>{const c=defSensor(k,s),v=serie(k,s,a.sens.dec?.[s.id]);if(!v.length)return;const A=analiza(c,v);if(A.estado==='alarma')out.push({d,k,sid:s.id,txt:`${c.n}: ${nf(A.last,c.d??2)} ${c.u} (alarma en ${nf(c.al,c.d??2)} ${c.u})`})});
+  a.sens.lista.forEach(s=>{const c=defSensor(k,s),v=serie(k,s,a.sens.dec?.[s.id]);if(!v.length)return;const A=analiza(c,v);if(A.estado==='alarma')out.push({d,k,sid:s.id,txt:`${c.n}: ${nf(A.last,c.d??2)} ${c.u} (alarma en ${nf(c.al,c.d??2)} ${c.u})${A.recAl30>=2?` · recurrente: ${A.recAl30} alarmas en 30 días`:''}`});else if(A.recAl30>=2)out.push({d,k,sid:s.id,rec:true,txt:`${c.n}: alerta recurrente, ${A.recAl30} alarmas en 30 días`})});
   (typeof reglasAlerta==='function'?reglasAlerta(d,k):[]).forEach(x=>out.push({d,k,sid:x.sid,txt:x.txt,comb:true}))}));return out}
 function vAlertas(){const L=alertasSensor();if(!L.length)return'';
- return `<div class="alerta-roja" role="alert" id="alertas"><b>⚠ ${L.length===1?'Un sensor ha generado una alerta':L.length+' alertas de sensores'}</b><ul>${L.slice(0,4).map(x=>`<li>${x.comb?'<span class="st al">Combinada</span> ':''}${esc(x.txt)} · <span class="small">${esc(nombreNodo(x.k))}${isResp()?' · '+esc(quienDoc(x.d)):''}</span> <button class="sm" data-irsens="${esc(x.d.n)}|${esc(x.k)}|${esc(x.sid)}" data-free>Ir al sensor</button></li>`).join('')}</ul>${L.length>4?`<p class="small" style="margin:4px 0 0">Y ${L.length-4} más.</p>`:''}</div>`}
+ return `<div class="alerta-roja" role="alert" id="alertas"><b>⚠ ${L.length===1?'Un sensor ha generado una alerta':L.length+' alertas de sensores'}</b><ul>${L.slice(0,4).map(x=>`<li>${x.comb?'<span class="st al">Combinada</span> ':''}${x.rec?'<span class="st al">Recurrente</span> ':''}${esc(x.txt)} · <span class="small">${esc(nombreNodo(x.k))}${isResp()?' · '+esc(quienDoc(x.d)):''}</span> <button class="sm" data-irsens="${esc(x.d.n)}|${esc(x.k)}|${esc(x.sid)}" data-free>Ir al sensor</button></li>`).join('')}</ul>${L.length>4?`<p class="small" style="margin:4px 0 0">Y ${L.length-4} más.</p>`:''}</div>`}
 function vShell(){const resp=isResp();const t=T();const a=t.activo;
  const ED=EDIFICIOS.find(e=>e.id===S.edif)||EDIFICIOS[0];const nav=resp?[['panel','Panel de equipos'],['usuarios','Fichas de usuarios'],...(S.user.sup||typeof DEMO!=='undefined'?[['traza','Trazabilidad']]:[]),['jer','Jerarquía funcional'],...MACRO]:[['jer','Jerarquía funcional'],...MACRO];const micro=SECS.some(x=>x[0]===S.sec);const numOf=k=>['panel','usuarios','yo','traza','tec'].includes(k)?'··':k==='jer'?'E0':MACRO.some(m=>m[0]===k)?'E'+(MACRO.findIndex(m=>m[0]===k)+1):String(SECS.findIndex(s=>s[0]===k)+1).padStart(2,'0');
  const ini=(S.user.name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase(),pleg=S.lateral===false;
@@ -1265,13 +1265,23 @@ function defSensor(nodo,s){if(s.propio){const b=num(s.base),al=num(s.al);return{
 const AVANCE=()=>Math.max(0,Math.round(num(S.control?.avance)||0));
 function serie(nodo,s,dec){const c=defSensor(nodo,s);if(!isFinite(c.base))return[];const av=AVANCE(),g=rnd(nodo+'|'+s.id+'|'+(s.cat||s.n)),e=ESCEN[nodo]?.[s.cat];const k=10**(c.d??2);
  const rep=dec&&(dec.accion==='ot'||dec.accion==='sol')?DIAS-1+(isFinite(num(dec.dia))?num(dec.dia):0)+7:Infinity;
- return Array.from({length:DIAS+av},(_,i)=>{const z=Math.sqrt(-2*Math.log(g()||1e-9))*Math.cos(2*Math.PI*g());let v=c.base+z*c.r;if(e&&i>=e[0]&&i<rep)v+=(e[1]-c.base)*((i-e[0])/(DIAS-1-e[0]))**1.6;return Math.round(v*k)/k}).slice(av)}
+ const EP=episodios(nodo,s,c);
+ return Array.from({length:DIAS+av},(_,i)=>{const z=Math.sqrt(-2*Math.log(g()||1e-9))*Math.cos(2*Math.PI*g());let v=c.base+z*c.r;if(e&&i>=e[0]&&i<rep)v+=(e[1]-c.base)*((i-e[0])/(DIAS-1-e[0]))**1.6;
+  if(i<rep){const x=EP(i);if(isFinite(x)&&(c.dir||1)*(x-v)>0)v=x}return Math.round(v*k)/k}).slice(av)}
+// Alertas recurrentes: cada sensor montado tiene picos que se repiten cada 10–21 días (fallo intermitente). Unos se quedan en aviso y otros pasan la alarma.
+// Tras una OT predictiva o una solución técnica, los picos desaparecen como el resto de la deriva.
+function episodios(nodo,s,c){const h=rnd(nodo+'|'+s.id+'|rec'),P=10+Math.floor(h()*12),dur=1+Math.floor(h()*3),hoyEn=h()<.55,fa=isFinite(c.av)&&c.al!==c.base?(c.av-c.base)/(c.al-c.base):.7,
+  off=hoyEn?((DIAS-dur)%P+P)%P:Math.floor(h()*P),pf=[...Array(12)].map(()=>fa+(1.18-fa)*(.15+.85*h())),W=[.8,1,.85];
+ return i=>{if(!isFinite(c.al)||i<off)return NaN;const j=(i-off)%P;if(j>=dur)return NaN;const n=Math.floor((i-off)/P);return c.base+(c.al-c.base)*pf[n%12]*(dur===1?1:W[j]||.85)}}
 const fechaDia=i=>{const f=new Date();f.setHours(12,0,0,0);f.setDate(f.getDate()+AVANCE()-(DIAS-1-i));return f};
-function analiza(c,v){const last=v.at(-1),w=v.slice(-30),mx=(w.length-1)/2,my=w.reduce((a,b)=>a+b,0)/w.length;
+// La tendencia se calcula sobre la mediana móvil de 7 días: los picos cortos de las alertas recurrentes no la falsean.
+const mediana7=v=>v.map((_,i)=>{const q=v.slice(Math.max(0,i-3),i+4).sort((a,b)=>a-b);return q[q.length>>1]});
+function analiza(c,v){const last=v.at(-1),w=mediana7(v.slice(-36)).slice(-30),mx=(w.length-1)/2,my=w.reduce((a,b)=>a+b,0)/w.length;
  const pend=w.reduce((a,y,i)=>a+(i-mx)*(y-my),0)/w.reduce((a,_,i)=>a+(i-mx)**2,0);const dir=c.dir||1;
  const estado=dir*(last-c.al)>=0?'alarma':dir*(last-c.av)>=0?'aviso':'normal';
  const hasta=u=>dir*(u-last)<=0?0:(dir*pend>1e-9?(u-last)/pend:Infinity);
- return{last,pend,estado,dAviso:hasta(c.av),dAlarma:hasta(c.al),media30:my,mediaIni:v.slice(0,30).reduce((a,b)=>a+b,0)/30}}
+ const cruza=(u,L)=>L.reduce((a,y,i)=>a+(i>0&&dir*(y-u)>=0&&dir*(L[i-1]-u)<0?1:0),0),w31=v.slice(-31);
+ return{last,pend,estado,dAviso:hasta(c.av),dAlarma:hasta(c.al),media30:my,mediaIni:v.slice(0,30).reduce((a,b)=>a+b,0)/30,recAv30:cruza(c.av,w31),recAl30:cruza(c.al,w31),recAl90:cruza(c.al,v.slice(-91))}}
 function pearson(a,b){const n=Math.min(a.length,b.length),ma=a.reduce((x,y)=>x+y,0)/n,mb=b.reduce((x,y)=>x+y,0)/n;let sab=0,sa=0,sb=0;for(let i=0;i<n;i++){sab+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)**2;sb+=(b[i]-mb)**2}return sab/Math.sqrt(sa*sb)}
 function grafica(c,v,A){const W=640,H=170,P=40,pr=isFinite(A.dAlarma)&&A.dAlarma>0?Math.min(30,Math.ceil(A.dAlarma)):0,tot=v.length+pr,dd=c.d??2;
  const ys=[...v,c.av,c.al,...(pr?[A.last+A.pend*pr]:[])];let lo=Math.min(...ys),hi=Math.max(...ys);const m=(hi-lo)*.08||1;lo-=m;hi+=m;
@@ -1323,7 +1333,7 @@ function vSens(){const t=T(),nodo=nodoDe(t),n=JIDX[nodo]?.n;t.sens=t.sens||{list
  ${L.length>=2?vSuperponer(t,L)+vReglas(t,L):''}
  ${L.map(({s,c,v,A})=>{const dec=t.sens.dec?.[s.id]||{};return `<div class="card sens ${A.estado}" id="sens-${esc(s.id)}"><div class="row"><h3 style="margin:0">${esc(c.n)}</h3><span class="st ${A.estado==='normal'?'c':A.estado==='aviso'?'e':'al'}">${A.estado[0].toUpperCase()+A.estado.slice(1)}</span><span class="grow"></span><button class="sm" data-sdel="${s.id}" aria-label="Quitar ${esc(c.n)}">Quitar</button></div>
   ${grafica(c,v,A)}
-  <div class="g4 small"><div>Último valor<br><b>${nf(A.last,c.d??2)} ${esc(c.u)}</b></div><div>Media últimos 30 días<br><b>${nf(A.media30,c.d??2)}</b> <span class="mut">(al inicio: ${nf(A.mediaIni,c.d??2)})</span></div><div>Tendencia<br><b>${A.pend>=0?'+':''}${nf(A.pend*30,c.d??2)} ${esc(c.u)}/mes</b></div><div>Alarma prevista<br><b>${cuando(A)}</b></div></div>
+  <div class="g4 small"><div>Último valor<br><b>${nf(A.last,c.d??2)} ${esc(c.u)}</b></div><div>Media últimos 30 días<br><b>${nf(A.media30,c.d??2)}</b> <span class="mut">(al inicio: ${nf(A.mediaIni,c.d??2)})</span></div><div>Tendencia<br><b>${A.pend>=0?'+':''}${nf(A.pend*30,c.d??2)} ${esc(c.u)}/mes</b></div><div>Alarma prevista<br><b>${cuando(A)}</b></div></div>${A.recAv30>=2?`<p class="small note ${A.recAl30>=2?'w':'i'} recur" style="margin:8px 0 0">⟳ <b>Alerta recurrente:</b> ${A.recAv30} avisos${A.recAl30?` y ${A.recAl30} alarmas`:''} en los últimos 30 días (${A.recAl90} alarmas en 90 días). Un valor que va y viene apunta a un fallo intermitente: ${esc(c.fallo||'revisa el equipo')}.</p>`:''}
   <p class="small mut" style="margin:8px 0 0">Vigila: ${esc(c.fallo||'—')}</p>
   ${enRiesgo(A)?`<div class="dec"><b>¿Qué decides?</b>${c.sol?`<p class="small" style="margin:4px 0 0">Solución habitual: ${esc(c.sol)}</p>`:''}<div class="row" style="margin:8px 0">${[['ot','Generar OT predictiva'],['sol','Aplicar una solución técnica'],['umbral','Revisar umbrales'],['obs','Seguir observando']].map(([k,l])=>`<button class="sm ${dec.accion===k?'pri':''}" data-sdec="${s.id}.${k}">${l}</button>`).join('')}${dec.ot?`<button class="sm" data-sec="tickets" data-free>${esc(dec.ot)}</button>`:''}</div>
   <label class="f" for="sm_${s.id}">Justificación con los datos</label><textarea id="sm_${s.id}" data-smot="${s.id}" rows="2" placeholder="Qué indican las lecturas, qué riesgo hay y por qué esta decisión">${esc(dec.motivo||'')}</textarea></div>`:'<p class="small" style="margin:8px 0 0">Sin riesgo previsto en los próximos 60 días.</p>'}</div>`}).join('')}
@@ -2164,7 +2174,7 @@ document.addEventListener('click',async e=>{if(e.target.matches?.('.otback')){S.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.otVer){S.otVer=null;render()}});
 addEventListener('beforeunload',()=>{if(dirty.size)flush()});
 
-const DEMO_VER='0e0512781490';try{if(localStorage.getItem('operademo.ver')!==DEMO_VER){['teams','control','user','edif'].forEach(k=>localStorage.removeItem('operademo.'+k));S.teams={};S.control={bloq:{}};S.user=null;S.edif=null;localStorage.setItem('operademo.ver',DEMO_VER)}}catch(x){}
+const DEMO_VER='bfadf3e1ea35';try{if(localStorage.getItem('operademo.ver')!==DEMO_VER){['teams','control','user','edif'].forEach(k=>localStorage.removeItem('operademo.'+k));S.teams={};S.control={bloq:{}};S.user=null;S.edif=null;localStorage.setItem('operademo.ver',DEMO_VER)}}catch(x){}
 if(!IDS().length)seedDemo();
 const METEO={t:null,h:null,hora:'',err:false};
 function vMeteo(){return `<a class="chip meteo" href="https://open-meteo.com/" target="_blank" rel="noopener" title="Referencia exterior en tiempo real: Madrid, datos públicos de Open-Meteo. Se actualiza cada 15 minutos.">Madrid ahora · ${METEO.t==null?(METEO.err?'sin datos':'cargando…'):nf(METEO.t,1)+' °C · '+METEO.h+' % HR'}${METEO.hora?' · '+METEO.hora+' h':''}</a>`}
